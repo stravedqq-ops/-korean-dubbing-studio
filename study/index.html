@@ -1077,8 +1077,11 @@
       <div class="freq-row" id="freqRow"></div>
     </div>
     <div class="field">
-      <label for="memberPinInput" id="memberPinLabel">프로필 비밀번호 (숫자 4자리)</label>
-      <input id="memberPinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••">
+      <label for="memberPinInput" id="memberPinLabel">프로필 비밀번호 (숫자 4자리 · 기본 0000)</label>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input id="memberPinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" style="flex:1;">
+        <button class="btn-ghost" id="togglePinVisBtn" type="button" style="flex-shrink:0; height:42px;">보기</button>
+      </div>
     </div>
     <div class="field">
       <label>아이콘 (100종)</label>
@@ -1882,10 +1885,12 @@
     document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
     document.getElementById("memberNameInput").value = member ? member.name : "";
     document.getElementById("memberGoalInput").value = member ? member.goal : "";
-    document.getElementById("memberPinInput").value = member ? (member.pin || "") : "";
+    document.getElementById("memberPinInput").value = member ? (member.pin || "0000") : "0000";
+    document.getElementById("memberPinInput").type = "password";
+    document.getElementById("togglePinVisBtn").textContent = "보기";
     document.getElementById("memberPinLabel").textContent = member
-      ? "프로필 비밀번호 (숫자 4자리 · 변경 시 수정)"
-      : "프로필 비밀번호 설정 (숫자 4자리 필수)";
+      ? "프로필 비밀번호 (숫자 4자리 · 새 번호로 바꾸고 저장)"
+      : "프로필 비밀번호 설정 (숫자 4자리 · 기본 0000)";
     document.getElementById("memberModalErr").textContent = "";
 
     selectedTarget = (member && member.target) || 5;
@@ -1906,6 +1911,18 @@
 
   document.getElementById("memberPinInput").addEventListener("input", (e) => {
     e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  document.getElementById("togglePinVisBtn").addEventListener("click", () => {
+    const inp = document.getElementById("memberPinInput");
+    const btn = document.getElementById("togglePinVisBtn");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.textContent = "숨김";
+    } else {
+      inp.type = "password";
+      btn.textContent = "보기";
+    }
   });
 
   document.getElementById("addMemberBtn").addEventListener("click", () => openMemberModal(null));
