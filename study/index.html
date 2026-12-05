@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>오이네 스터디 인증표</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --surface-2: #f3ede3;
+    --ink: #1f1d1a;
+    --ink-muted: #6f685f;
+    --line: #e6ddd0;
+    --accent: #2f6f4e;
+    --accent-soft: #e3f1e8;
+    --accent-ink: #ffffff;
+    --warm: #d96b38;
+    --warm-soft: #fcebe2;
+    --today-bg: #fff8eb;
+    --today-ring: #e8b349;
+    --gold: #d99b1e;
+    --gold-soft: #fdf3dc;
+    --danger: #c63b3b;
+    --shadow: 0 2px 10px rgba(31, 29, 26, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --surface: #211f1c;
+      --surface-2: #2b2824;
+      --ink: #f3efe9;
+      --ink-muted: #a39b90;
+      --line: #36322c;
+      --accent: #4c9a70;
+      --accent-soft: #1f3629;
+      --accent-ink: #0f1612;
+      --warm: #e68252;
+      --warm-soft: #3a241a;
+      --today-bg: #2a2417;
+      --today-ring: #d29c35;
+      --gold: #eab340;
+      --gold-soft: #332914;
+      --danger: #e25b5b;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  /* Hero Banner */
+  .hero-banner {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-banner img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center 45%;
+  }
+
+  @media (min-width: 640px) {
+    .hero-banner img {
+      height: 280px;
+    }
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 2px;
+  }
+
+  .title-block {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .study-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .sync-dot.loading {
+    background: var(--warm);
+    opacity: 0.7;
+  }
+
+  .study-title {
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .edit-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 9px 13px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+
+  .btn-master {
+    background: var(--surface);
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-master.active {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  /* Rankings at top */
+  .rank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .rank-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rank-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rank-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .rank-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .rank-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .rank-pill.top1 {
+    background: var(--gold-soft);
+    color: var(--ink);
+  }
+
+  .rank-time {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .rank-empty {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Compact Monthly Performance Chart */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chart-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .chart-who {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chart-bar-bg {
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .chart-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    min-width: 0;
+    transition: width 0.25s ease;
+  }
+
+  .chart-bar-fill.top {
+    background: var(--warm);
+  }
+
+  .chart-val {
+    text-align: right;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Summary bar */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .stat-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Controls bar */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    gap: 8px;
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .week-label {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+
+  .today-btn {
+    background: var(--warm-soft);
+    color: var(--warm);
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .view-tabs {
+    display: inline-flex;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+
+  .view-tab {
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .view-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Board card */
+  .board-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .slot-board {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slot-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .slot-row:last-child {
+    border-bottom: none;
+  }
+
+  @media (min-width: 640px) {
+    .slot-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+    .slot-row-head {
+      width: 225px;
+      flex-shrink: 0;
+    }
+    .slot-track {
+      flex: 1;
+    }
+  }
+
+  .slot-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .slot-row-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .slot-track {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .slot-cell {
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--line);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+    padding: 0 4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .slot-cell.done {
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 6px rgba(47, 111, 78, 0.22);
+  }
+
+  .slot-cell.bonus {
+    background: var(--warm);
+    border-color: var(--warm);
+    color: #fff;
+  }
+
+  /* Matrix table */
+  .board-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+  }
+
+  table.matrix th,
+  table.matrix td {
+    border-bottom: 1px solid var(--line);
+    padding: 10px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table.matrix thead th {
+    background: var(--surface-2);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 10px 4px;
+  }
+
+  table.matrix th.col-member,
+  table.matrix td.col-member {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    text-align: left;
+    padding: 10px 12px;
+    min-width: 165px;
+    max-width: 220px;
+    border-right: 1px solid var(--line);
+  }
+
+  table.matrix thead th.col-member {
+    background: var(--surface-2);
+    z-index: 3;
+  }
+
+  table.matrix th.is-today {
+    background: var(--today-bg);
+    color: var(--warm);
+    box-shadow: inset 0 -2px 0 var(--today-ring);
+  }
+
+  table.matrix td.is-today {
+    background: var(--today-bg);
+  }
+
+  .day-name {
+    display: block;
+    font-size: 11px;
+  }
+
+  .day-num {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  th.is-today .day-num {
+    color: var(--warm);
+  }
+
+  .member-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    background: var(--surface-2);
+  }
+
+  .member-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .member-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .member-name {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lock-icon {
+    font-size: 11px;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .member-rate {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .member-rate.goal-met {
+    background: var(--warm-soft);
+    color: var(--warm);
+  }
+
+  .member-goal {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: keep-all;
+  }
+
+  /* Stamp button */
+  .stamp-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--line);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.14s ease;
+  }
+
+  .stamp-btn.done {
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 6px rgba(47, 111, 78, 0.25);
+  }
+
+  /* Goals detail list */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 0;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .goal-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .goal-card-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .goal-card-text {
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface-2);
+    padding: 9px 11px;
+    border-radius: 10px;
+    word-break: break-word;
+  }
+
+  .goal-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .quick-check-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .quick-check-pill.done {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Modal sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  @media (min-width: 600px) {
+    .modal-backdrop {
+      align-items: center;
+    }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .modal-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .pin-input {
+    letter-spacing: 0.4em;
+    font-weight: 700;
+    text-align: center;
+    font-size: 18px !important;
+  }
+
+  .error-text {
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 16px;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+
+  .freq-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .freq-opt {
+    height: 36px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1.5px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .freq-opt.selected {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .emoji-row {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+    max-height: 168px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  @media (max-width: 420px) {
+    .emoji-row {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  .emoji-opt {
+    height: 36px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emoji-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .modal-actions .spacer {
+    flex: 1;
+  }
+
+  .empty-note {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  .foot-tip {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+    padding: 4px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero-banner">
+    <img src="banner.jpg" alt="오이네 English Study Club">
+  </div>
+
+  <header class="header">
+    <div class="title-block">
+      <div class="study-badge">
+        <span class="sync-dot" id="syncDot"></span>
+        <span>🥒 Study Together Grow Together</span>
+      </div>
+      <h1 class="study-title" id="studyTitleBtn" title="클릭해서 스터디 이름 수정">
+        <span id="studyTitleText">오이네 스터디 인증표</span>
+        <span class="edit-hint">수정</span>
+      </h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn-master" id="masterBtn" type="button">👑 관리자</button>
+      <button class="btn-primary" id="addMemberBtn" type="button">+ 멤버 추가</button>
+    </div>
+  </header>
+
+  <!-- Top Rankings: Today Order & Monthly Total -->
+  <section class="rank-grid" aria-label="오늘과 이달의 인증 순위">
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>⚡ 오늘의 인증 순서</span>
+        <span class="rank-sub" id="todayRankDate"></span>
+      </div>
+      <div class="rank-list" id="todayRankList"></div>
+    </div>
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>🏆 이달의 인증 순위</span>
+        <span class="rank-sub" id="monthRankLabel"></span>
+      </div>
+      <div class="rank-list" id="monthRankList"></div>
+    </div>
+  </section>
+
+  <!-- Compact Monthly Performance Graph -->
+  <section class="chart-card" aria-label="이번 달 전체 멤버 성과 그래프">
+    <div class="rank-head">
+      <span>📊 이번 달 전체 멤버 성과</span>
+      <span class="rank-sub" id="monthChartSub"></span>
+    </div>
+    <div class="chart-rows" id="monthChartRows"></div>
+  </section>
+
+  <section class="stats-grid" aria-label="스터디 요약">
+    <div class="stat-card">
+      <div class="stat-label">오늘 인증</div>
+      <div class="stat-val" id="statToday">0 / 0</div>
+      <div class="stat-sub" id="statTodaySub">불러오는 중</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">이번 주 목표 달성</div>
+      <div class="stat-val" id="statWeek">0%</div>
+      <div class="stat-sub" id="statWeekSub">0 / 0회</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">참여 인원</div>
+      <div class="stat-val" id="statMembers">0명</div>
+      <div class="stat-sub" id="statGoalDone">목표 달성 0명</div>
+    </div>
+  </section>
+
+  <div class="controls-bar">
+    <div class="week-nav">
+      <button class="icon-btn" id="prevWeekBtn" type="button" aria-label="이전 주">‹</button>
+      <span class="week-label" id="weekRangeLabel"></span>
+      <button class="icon-btn" id="nextWeekBtn" type="button" aria-label="다음 주">›</button>
+      <button class="today-btn" id="thisWeekBtn" type="button">이번 주</button>
+    </div>
+    <div class="view-tabs" role="tablist">
+      <button class="view-tab active" id="tabSlots" type="button" role="tab">목표 칸 표</button>
+      <button class="view-tab" id="tabDays" type="button" role="tab">요일별 표</button>
+    </div>
+  </div>
+
+  <section class="board-card" aria-label="주간 한눈에 보기 표">
+    <div class="slot-board" id="slotBoard"></div>
+    <div class="board-scroll" id="dayBoardWrap" style="display:none;">
+      <table class="matrix">
+        <thead>
+          <tr id="matrixHeadRow"></tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2 class="section-title">멤버별 목표 & 오늘 인증</h2>
+    <span class="edit-hint">프로필·인증은 4자리 비번 입력</span>
+  </div>
+  <section class="goals-grid" id="goalsGrid"></section>
+
+  <div class="foot-tip">목표 횟수(주 1~7회)에 따라 인증 칸 크기가 자동으로 달라져요</div>
+</div>
+
+<!-- Edit / Add Member Modal -->
+<div class="modal-backdrop" id="memberModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <h3 id="memberModalTitle">멤버 추가</h3>
+    <div class="field">
+      <label for="memberNameInput">이름 또는 닉네임</label>
+      <input id="memberNameInput" type="text" maxlength="20" placeholder="예: 하영">
+    </div>
+    <div class="field">
+      <label for="memberGoalInput">나의 스터디 목표</label>
+      <textarea id="memberGoalInput" maxlength="120" placeholder="예: 매일 영단어 20개 암기 + 30분 독서"></textarea>
+    </div>
+    <div class="field">
+      <label>주간 목표 횟수 (칸 개수·크기 자동 조정)</label>
+      <div class="freq-row" id="freqRow"></div>
+    </div>
+    <div class="field">
+      <label for="memberPinInput" id="memberPinLabel">프로필 비밀번호 (숫자 4자리)</label>
+      <input id="memberPinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••">
+    </div>
+    <div class="field">
+      <label>아이콘 (100종)</label>
+      <div class="emoji-row" id="emojiRow"></div>
+    </div>
+    <div class="error-text" id="memberModalErr"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteMemberBtn" type="button" style="display:none;">삭제</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="cancelMemberBtn" type="button">취소</button>
+      <button class="btn-primary" id="saveMemberBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN Unlock Modal (Member or Master) -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <h3 id="pinModalTitle">비밀번호 입력</h3>
+    <p class="modal-desc" id="pinModalDesc">숫자 4자리를 입력해 주세요.</p>
+    <div class="field">
+      <input id="pinVerifyInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••">
+    </div>
+    <div class="error-text" id="pinModalErr"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelPinBtn" type="button">취소</button>
+      <button class="btn-primary" id="confirmPinBtn" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Study Title Modal -->
+<div class="modal-backdrop" id="titleModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>스터디 이름 바꾸기</h3>
+    <div class="field">
+      <label for="studyTitleInput">스터디 이름</label>
+      <input id="studyTitleInput" type="text" maxlength="30" placeholder="예: 오이네 English Study Club">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelTitleBtn" type="button">취소</button>
+      <button class="btn-primary" id="saveTitleBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DB_URL = "https://study-cucumber-default-rtdb.firebaseio.com";
+
+  const EMOJIS = [
+    "🥒", "🐱", "🐶", "🐰", "🐻", "🐼", "🐨", "🦊", "🐸", "🐥",
+    "🐧", "🐳", "🦄", "🐝", "🦋", "🐢", "🐙", "🦀", "🐹", "🦔",
+    "🦭", "🐣", "🦆", "🦉", "🐬", "🦈", "🐞", "🐌", "🐑", "🐷",
+    "🐮", "🐯", "🦁", "🐵", "🐿️", "🦘", "🦙", "🦩", "🐾", "🧸",
+    "🍓", "🍑", "🍒", "🍊", "🍋", "🍉", "🍇", "🍍", "🥝", "🥑",
+    "🥐", "🥞", "🧇", "🧁", "🍩", "🍪", "🍮", "🍦", "🍰", "🍫",
+    "🍵", "☕", "🧋", "🥛", "🍯", "🌸", "🌷", "🌻", "🌼", "🌺",
+    "🍀", "🌿", "🌱", "🌵", "🍁", "🌈", "⭐", "🌟", "🌙", "☁️",
+    "🎀", "🎈", "🎉", "🎁", "🎨", "🎵", "🎧", "📷", "📚", "📖",
+    "✏️", "🖍️", "📌", "💡", "🎯", "🔥", "💖", "✨", "💎", "👑"
+  ];
+  const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+  const MEDALS = ["🥇", "🥈", "🥉"];
+
+  let state = {
+    title: "오이네 스터디 인증표",
+    masterPin: "",
+    members: {},
+    checks: {}
+  };
+
+  let weekOffset = Number(sessionStorage.getItem("study:weekOffset") || "0");
+  let viewMode = sessionStorage.getItem("study:viewMode") || "slots";
+  let editingMemberId = null;
+  let selectedEmoji = EMOJIS[0];
+  let selectedTarget = 5;
+  let deleteConfirmArmed = false;
+
+  let pinMode = null;
+  let pendingMember = null;
+  let pendingAction = null;
+
+  function setSyncing(on) {
+    document.getElementById("syncDot").classList.toggle("loading", on);
+  }
+
+  async function fbRequest(path, method = "GET", body = undefined) {
+    setSyncing(true);
+    try {
+      const opts = { method, headers: {} };
+      if (body !== undefined) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(`${DB_URL}${path}.json`, opts);
+      if (!res.ok) throw new Error("DB error " + res.status);
+      return await res.json();
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function syncFromServer() {
+    try {
+      const data = await fbRequest("");
+      if (data && typeof data === "object") {
+        state.title = data.title || "오이네 스터디 인증표";
+        state.masterPin = data.masterPin || "";
+        state.members = data.members && typeof data.members === "object" ? data.members : {};
+        state.checks = data.checks && typeof data.checks === "object" ? data.checks : {};
+      } else {
+        state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {} };
+      }
+      render();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function isMasterUnlocked() {
+    return sessionStorage.getItem("study:masterUnlocked") === "1";
+  }
+
+  function isMemberUnlocked(member) {
+    if (isMasterUnlocked()) return true;
+    if (!member || !member.pin) return true;
+    return sessionStorage.getItem(`study:unlocked:${member.id}`) === "1";
+  }
+
+  function formatDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getTodayStr() {
+    return formatDate(new Date());
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function getWeekDates(offset) {
+    const now = new Date();
+    const day = now.getDay();
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + offset * 7);
+    const dates = [];
+    for (let i = 0; i < 7; i++) {
+      dates.push(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+    }
+    return dates;
+  }
+
+  function getMembersList() {
+    return Object.values(state.members)
+      .filter((m) => m && m.id)
+      .map((m) => ({
+        ...m,
+        target: (Number(m.target) >= 1 && Number(m.target) <= 7) ? Number(m.target) : 7,
+        pin: typeof m.pin === "string" ? m.pin : ""
+      }))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  }
+
+  function getCheckRaw(memberId, dateStr) {
+    return (state.checks[memberId] && state.checks[memberId][dateStr]) || null;
+  }
+
+  function isChecked(memberId, dateStr) {
+    return Boolean(getCheckRaw(memberId, dateStr));
+  }
+
+  function getCheckTimestamp(memberId, dateStr) {
+    const raw = getCheckRaw(memberId, dateStr);
+    if (!raw) return null;
+    const num = Number(raw);
+    return num > 1000000000000 ? num : 0;
+  }
+
+  async function toggleCheck(memberId, dateStr) {
+    const members = getMembersList();
+    const member = members.find((m) => m.id === memberId);
+    if (member && !isMemberUnlocked(member)) {
+      requestUnlockMember(member, () => toggleCheck(memberId, dateStr));
+      return;
+    }
+    if (!state.checks[memberId]) state.checks[memberId] = {};
+    if (state.checks[memberId][dateStr]) {
+      delete state.checks[memberId][dateStr];
+      render();
+      await fbRequest(`/checks/${encodeURIComponent(memberId)}/${encodeURIComponent(dateStr)}`, "DELETE");
+    } else {
+      const ts = Date.now();
+      state.checks[memberId][dateStr] = ts;
+      render();
+      await fbRequest(`/checks/${encodeURIComponent(memberId)}/${encodeURIComponent(dateStr)}`, "PUT", ts);
+    }
+  }
+
+  function getCheckedDatesInWeek(memberId, dates) {
+    return dates.map((d) => formatDate(d)).filter((ds) => isChecked(memberId, ds));
+  }
+
+  function toggleSlotInWeek(memberId, dates, slotIndex) {
+    const members = getMembersList();
+    const member = members.find((m) => m.id === memberId);
+    if (member && !isMemberUnlocked(member)) {
+      requestUnlockMember(member, () => toggleSlotInWeek(memberId, dates, slotIndex));
+      return;
+    }
+    const checked = getCheckedDatesInWeek(memberId, dates);
+    const todayStr = getTodayStr();
+    const inThisWeek = dates.some((d) => formatDate(d) === todayStr);
+
+    if (slotIndex < checked.length) {
+      toggleCheck(memberId, checked[slotIndex]);
+    } else {
+      const unchecked = dates.map((d) => formatDate(d)).filter((ds) => !isChecked(memberId, ds));
+      if (unchecked.length === 0) return;
+      const pick = inThisWeek && unchecked.includes(todayStr) ? todayStr : unchecked[0];
+      toggleCheck(memberId, pick);
+    }
+  }
+
+  function getMonthCount(memberId, year, monthZeroBased) {
+    const prefix = `${year}-${String(monthZeroBased + 1).padStart(2, "0")}-`;
+    let count = 0;
+    for (let day = 1; day <= 31; day++) {
+      const ds = `${prefix}${String(day).padStart(2, "0")}`;
+      if (isChecked(memberId, ds)) count++;
+    }
+    return count;
+  }
+
+  function renderRankingsAndChart(members) {
+    const now = new Date();
+    const todayStr = getTodayStr();
+    document.getElementById("todayRankDate").textContent = `${now.getMonth() + 1}/${now.getDate()}`;
+    document.getElementById("monthRankLabel").textContent = `${now.getMonth() + 1}월 누적`;
+    document.getElementById("monthChartSub").textContent = `${now.getMonth() + 1}월 전체`;
+
+    const todayEntries = [];
+    members.forEach((m) => {
+      const ts = getCheckTimestamp(m.id, todayStr);
+      if (ts !== null) {
+        todayEntries.push({ member: m, ts });
+      }
+    });
+    todayEntries.sort((a, b) => {
+      if (a.ts === 0 && b.ts === 0) return 0;
+      if (a.ts === 0) return 1;
+      if (b.ts === 0) return -1;
+      return a.ts - b.ts;
+    });
+
+    const todayListEl = document.getElementById("todayRankList");
+    todayListEl.textContent = "";
+    if (todayEntries.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "아직 오늘 인증한 멤버가 없어요. 1등에 도전!";
+      todayListEl.appendChild(empty);
+    } else {
+      todayEntries.forEach((entry, idx) => {
+        const pill = document.createElement("span");
+        pill.className = idx === 0 ? "rank-pill top1" : "rank-pill";
+        const badge = idx < 3 ? MEDALS[idx] : `${idx + 1}등`;
+        const label = document.createElement("span");
+        label.textContent = `${badge} ${entry.member.emoji || ""} ${entry.member.name}`;
+        pill.appendChild(label);
+        if (entry.ts > 0) {
+          const tSpan = document.createElement("span");
+          tSpan.className = "rank-time";
+          tSpan.textContent = formatTime(entry.ts);
+          pill.appendChild(tSpan);
+        }
+        todayListEl.appendChild(pill);
+      });
+    }
+
+    const monthEntries = members.map((m) => ({
+      member: m,
+      count: getMonthCount(m.id, now.getFullYear(), now.getMonth())
+    }));
+    monthEntries.sort((a, b) => b.count - a.count);
+
+    const monthListEl = document.getElementById("monthRankList");
+    monthListEl.textContent = "";
+    const activeMonth = monthEntries.filter((e) => e.count > 0);
+    if (activeMonth.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "이번 달 첫 인증을 기다리고 있어요.";
+      monthListEl.appendChild(empty);
+    } else {
+      activeMonth.forEach((entry, idx) => {
+        const pill = document.createElement("span");
+        pill.className = idx === 0 ? "rank-pill top1" : "rank-pill";
+        const badge = idx < 3 ? MEDALS[idx] : `${idx + 1}위`;
+        const label = document.createElement("span");
+        label.textContent = `${badge} ${entry.member.emoji || ""} ${entry.member.name}`;
+        const cSpan = document.createElement("span");
+        cSpan.className = "rank-time";
+        cSpan.textContent = `${entry.count}회`;
+        pill.appendChild(label);
+        pill.appendChild(cSpan);
+        monthListEl.appendChild(pill);
+      });
+    }
+
+    const chartRows = document.getElementById("monthChartRows");
+    chartRows.textContent = "";
+    const maxCount = Math.max(5, ...monthEntries.map((e) => e.count));
+    if (monthEntries.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "멤버를 추가하면 월간 성과 그래프가 표시돼요.";
+      chartRows.appendChild(empty);
+    } else {
+      const topVal = monthEntries[0].count;
+      monthEntries.forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "chart-row";
+
+        const who = document.createElement("div");
+        who.className = "chart-who";
+        who.textContent = `${entry.member.emoji || "📚"} ${entry.member.name}`;
+
+        const bg = document.createElement("div");
+        bg.className = "chart-bar-bg";
+        const fill = document.createElement("div");
+        fill.className = (topVal > 0 && entry.count === topVal) ? "chart-bar-fill top" : "chart-bar-fill";
+        const pct = entry.count > 0 ? Math.max(6, Math.round((entry.count / maxCount) * 100)) : 0;
+        fill.style.width = `${pct}%`;
+        bg.appendChild(fill);
+
+        const val = document.createElement("div");
+        val.className = "chart-val";
+        val.textContent = `${entry.count}회`;
+
+        row.appendChild(who);
+        row.appendChild(bg);
+        row.appendChild(val);
+        chartRows.appendChild(row);
+      });
+    }
+  }
+
+  function render() {
+    const members = getMembersList();
+    const dates = getWeekDates(weekOffset);
+    const todayStr = getTodayStr();
+    const masterOn = isMasterUnlocked();
+
+    document.getElementById("studyTitleText").textContent = state.title || "오이네 스터디 인증표";
+    const masterBtn = document.getElementById("masterBtn");
+    masterBtn.classList.toggle("active", masterOn);
+    masterBtn.textContent = masterOn ? "👑 관리자 ON" : "👑 관리자";
+
+    renderRankingsAndChart(members);
+
+    const first = dates[0];
+    const last = dates[6];
+    document.getElementById("weekRangeLabel").textContent =
+      `${first.getMonth() + 1}.${first.getDate()} ~ ${last.getMonth() + 1}.${last.getDate()}`;
+
+    document.getElementById("tabSlots").classList.toggle("active", viewMode === "slots");
+    document.getElementById("tabDays").classList.toggle("active", viewMode === "days");
+    document.getElementById("slotBoard").style.display = viewMode === "slots" ? "flex" : "none";
+    document.getElementById("dayBoardWrap").style.display = viewMode === "days" ? "block" : "none";
+
+    let todayDone = 0;
+    let totalChecks = 0;
+    let totalTarget = 0;
+    let goalMetCount = 0;
+
+    members.forEach((m) => {
+      const checked = getCheckedDatesInWeek(m.id, dates);
+      const t = m.target || 7;
+      totalChecks += Math.min(checked.length, t);
+      totalTarget += t;
+      if (checked.length >= t) goalMetCount++;
+      if (isChecked(m.id, todayStr)) todayDone++;
+    });
+
+    const slotBoard = document.getElementById("slotBoard");
+    slotBoard.textContent = "";
+    if (members.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-note";
+      empty.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
+      slotBoard.appendChild(empty);
+    } else {
+      members.forEach((m) => {
+        const checked = getCheckedDatesInWeek(m.id, dates);
+        const t = m.target || 7;
+        const met = checked.length >= t;
+
+        const row = document.createElement("div");
+        row.className = "slot-row";
+
+        const head = document.createElement("div");
+        head.className = "slot-row-head";
+        head.addEventListener("click", () => requestOpenMember(m));
+
+        const who = document.createElement("div");
+        who.className = "slot-row-who";
+
+        const av = document.createElement("span");
+        av.className = "avatar";
+        av.textContent = m.emoji || "📚";
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "member-name-row";
+        const nm = document.createElement("span");
+        nm.className = "member-name";
+        nm.textContent = m.name;
+        nameRow.appendChild(nm);
+
+        if (m.pin && !masterOn) {
+          const lk = document.createElement("span");
+          lk.className = "lock-icon";
+          lk.textContent = "🔒";
+          nameRow.appendChild(lk);
+        }
+
+        const rate = document.createElement("span");
+        rate.className = met ? "member-rate goal-met" : "member-rate";
+        rate.textContent = met ? `${checked.length}/${t} 달성` : `${checked.length}/${t}회`;
+        nameRow.appendChild(rate);
+
+        const goal = document.createElement("div");
+        goal.className = "member-goal";
+        goal.textContent = m.goal || "목표 미입력";
+
+        info.appendChild(nameRow);
+        info.appendChild(goal);
+        who.appendChild(av);
+        who.appendChild(info);
+        head.appendChild(who);
+
+        const track = document.createElement("div");
+        track.className = "slot-track";
+        const slotCount = Math.max(t, checked.length);
+        track.style.gridTemplateColumns = `repeat(${slotCount}, minmax(0, 1fr))`;
+
+        for (let i = 0; i < slotCount; i++) {
+          const isFilled = i < checked.length;
+          const isBonus = isFilled && i >= t;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isBonus ? "slot-cell done bonus" : (isFilled ? "slot-cell done" : "slot-cell");
+          if (isFilled) {
+            const parts = checked[i].split("-");
+            btn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
+          } else {
+            btn.textContent = `${i + 1}회`;
+          }
+          btn.addEventListener("click", () => toggleSlotInWeek(m.id, dates, i));
+          track.appendChild(btn);
+        }
+
+        row.appendChild(head);
+        row.appendChild(track);
+        slotBoard.appendChild(row);
+      });
+    }
+
+    const headRow = document.getElementById("matrixHeadRow");
+    headRow.textContent = "";
+    const thMember = document.createElement("th");
+    thMember.className = "col-member";
+    thMember.textContent = "스터디원 / 목표";
+    headRow.appendChild(thMember);
+
+    dates.forEach((d) => {
+      const ds = formatDate(d);
+      const th = document.createElement("th");
+      if (ds === todayStr) th.className = "is-today";
+      const dn = document.createElement("span");
+      dn.className = "day-name";
+      dn.textContent = DAY_NAMES[d.getDay()];
+      const num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = String(d.getDate());
+      th.appendChild(dn);
+      th.appendChild(num);
+      headRow.appendChild(th);
+    });
+
+    const tbody = document.getElementById("matrixBody");
+    tbody.textContent = "";
+    if (members.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 8;
+      td.className = "empty-note";
+      td.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      members.forEach((m) => {
+        const tr = document.createElement("tr");
+        const checked = getCheckedDatesInWeek(m.id, dates);
+        const t = m.target || 7;
+        const met = checked.length >= t;
+
+        const tdMem = document.createElement("td");
+        tdMem.className = "col-member";
+        const cellWrap = document.createElement("div");
+        cellWrap.className = "member-cell";
+        cellWrap.addEventListener("click", () => requestOpenMember(m));
+
+        const av = document.createElement("span");
+        av.className = "avatar";
+        av.textContent = m.emoji || "📚";
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "member-name-row";
+        const nameEl = document.createElement("span");
+        nameEl.className = "member-name";
+        nameEl.textContent = m.name;
+        nameRow.appendChild(nameEl);
+
+        if (m.pin && !masterOn) {
+          const lk = document.createElement("span");
+          lk.className = "lock-icon";
+          lk.textContent = "🔒";
+          nameRow.appendChild(lk);
+        }
+
+        const rateEl = document.createElement("span");
+        rateEl.className = met ? "member-rate goal-met" : "member-rate";
+        rateEl.textContent = `${checked.length}/${t}`;
+        nameRow.appendChild(rateEl);
+
+        const goalEl = document.createElement("div");
+        goalEl.className = "member-goal";
+        goalEl.textContent = m.goal || "목표 미입력";
+
+        info.appendChild(nameRow);
+        info.appendChild(goalEl);
+        cellWrap.appendChild(av);
+        cellWrap.appendChild(info);
+        tdMem.appendChild(cellWrap);
+        tr.appendChild(tdMem);
+
+        dates.forEach((d) => {
+          const ds = formatDate(d);
+          const done = isChecked(m.id, ds);
+          const td = document.createElement("td");
+          if (ds === todayStr) td.className = "is-today";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = done ? "stamp-btn done" : "stamp-btn";
+          btn.setAttribute("aria-label", `${m.name} ${ds} 인증`);
+          btn.setAttribute("aria-pressed", done ? "true" : "false");
+          btn.textContent = done ? "✓" : "";
+          btn.addEventListener("click", () => toggleCheck(m.id, ds));
+
+          td.appendChild(btn);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("statToday").textContent = `${todayDone} / ${members.length}`;
+    document.getElementById("statTodaySub").textContent =
+      members.length === 0 ? "멤버를 추가해 주세요" :
+      todayDone === members.length ? "오늘 전원 인증!" :
+      `${members.length - todayDone}명 남았어요`;
+
+    const weekPct = totalTarget > 0 ? Math.round((totalChecks / totalTarget) * 100) : 0;
+    document.getElementById("statWeek").textContent = `${weekPct}%`;
+    document.getElementById("statWeekSub").textContent = `${totalChecks} / ${totalTarget}회`;
+    document.getElementById("statMembers").textContent = `${members.length}명`;
+    document.getElementById("statGoalDone").textContent = `목표 달성 ${goalMetCount}명`;
+
+    const grid = document.getElementById("goalsGrid");
+    grid.textContent = "";
+    members.forEach((m) => {
+      const doneToday = isChecked(m.id, todayStr);
+      const checked = getCheckedDatesInWeek(m.id, dates);
+      const t = m.target || 7;
+
+      const card = document.createElement("div");
+      card.className = "goal-card";
+      card.addEventListener("click", () => requestOpenMember(m));
+
+      const top = document.createElement("div");
+      top.className = "goal-card-top";
+
+      const who = document.createElement("div");
+      who.className = "goal-card-who";
+      const av = document.createElement("span");
+      av.className = "avatar";
+      av.textContent = m.emoji || "📚";
+      const nm = document.createElement("span");
+      nm.className = "member-name";
+      nm.textContent = m.name;
+      who.appendChild(av);
+      who.appendChild(nm);
+      if (m.pin && !masterOn) {
+        const lk = document.createElement("span");
+        lk.className = "lock-icon";
+        lk.textContent = "🔒";
+        who.appendChild(lk);
+      }
+
+      const quick = document.createElement("button");
+      quick.type = "button";
+      quick.className = doneToday ? "quick-check-pill done" : "quick-check-pill";
+      quick.textContent = doneToday ? "✓ 오늘 완료" : "오늘 인증하기";
+      quick.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleCheck(m.id, todayStr);
+      });
+
+      top.appendChild(who);
+      top.appendChild(quick);
+
+      const gText = document.createElement("div");
+      gText.className = "goal-card-text";
+      gText.textContent = m.goal || "목표가 아직 없어요. 눌러서 입력해 주세요.";
+
+      const foot = document.createElement("div");
+      foot.className = "goal-card-foot";
+      const wSpan = document.createElement("span");
+      wSpan.textContent = `주 ${t}회 목표 · ${checked.length}/${t} 완료`;
+      const eSpan = document.createElement("span");
+      eSpan.textContent = masterOn ? "관리자 수정" : (m.pin ? "비번 입력 후 수정" : "눌러서 수정");
+      foot.appendChild(wSpan);
+      foot.appendChild(eSpan);
+
+      card.appendChild(top);
+      card.appendChild(gText);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  // PIN Gate
+  function requestUnlockMember(member, onUnlocked) {
+    if (isMemberUnlocked(member)) {
+      onUnlocked();
+      return;
+    }
+    pinMode = "member";
+    pendingMember = member;
+    pendingAction = onUnlocked;
+    document.getElementById("pinModalTitle").textContent = `${member.name} 본인 확인`;
+    document.getElementById("pinModalDesc").textContent = "인증 체크나 프로필 수정을 하려면 숫자 4자리 비밀번호를 입력해 주세요.";
+    document.getElementById("pinVerifyInput").value = "";
+    document.getElementById("pinModalErr").textContent = "";
+    document.getElementById("pinModal").classList.add("open");
+    setTimeout(() => document.getElementById("pinVerifyInput").focus(), 50);
+  }
+
+  function requestOpenMember(member) {
+    requestUnlockMember(member, () => openMemberModal(member));
+  }
+
+  document.getElementById("masterBtn").addEventListener("click", () => {
+    if (isMasterUnlocked()) {
+      sessionStorage.removeItem("study:masterUnlocked");
+      render();
+      return;
+    }
+    if (!state.masterPin) {
+      pinMode = "master-setup";
+      document.getElementById("pinModalTitle").textContent = "👑 관리자 비밀번호 설정";
+      document.getElementById("pinModalDesc").textContent = "방장(마스터)만 사용할 숫자 4자리 비밀번호를 정해 주세요.";
+    } else {
+      pinMode = "master-login";
+      document.getElementById("pinModalTitle").textContent = "👑 관리자 모드 로그인";
+      document.getElementById("pinModalDesc").textContent = "마스터 숫자 4자리 비밀번호를 입력해 주세요.";
+    }
+    document.getElementById("pinVerifyInput").value = "";
+    document.getElementById("pinModalErr").textContent = "";
+    document.getElementById("pinModal").classList.add("open");
+    setTimeout(() => document.getElementById("pinVerifyInput").focus(), 50);
+  });
+
+  function closePinModal() {
+    document.getElementById("pinModal").classList.remove("open");
+  }
+
+  document.getElementById("cancelPinBtn").addEventListener("click", closePinModal);
+  document.getElementById("pinModal").addEventListener("click", (e) => {
+    if (e.target.id === "pinModal") closePinModal();
+  });
+
+  document.getElementById("pinVerifyInput").addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  document.getElementById("confirmPinBtn").addEventListener("click", async () => {
+    const val = document.getElementById("pinVerifyInput").value.trim();
+    const errEl = document.getElementById("pinModalErr");
+    if (!/^\d{4}$/.test(val)) {
+      errEl.textContent = "숫자 4자리를 정확히 입력해 주세요.";
+      return;
+    }
+    if (pinMode === "member" && pendingMember) {
+      if (val !== pendingMember.pin) {
+        errEl.textContent = "비밀번호가 맞지 않아요.";
+        return;
+      }
+      sessionStorage.setItem(`study:unlocked:${pendingMember.id}`, "1");
+      const act = pendingAction;
+      pendingAction = null;
+      closePinModal();
+      if (act) act();
+    } else if (pinMode === "master-setup") {
+      state.masterPin = val;
+      sessionStorage.setItem("study:masterUnlocked", "1");
+      closePinModal();
+      render();
+      await fbRequest("/masterPin", "PUT", val);
+    } else if (pinMode === "master-login") {
+      if (val !== state.masterPin) {
+        errEl.textContent = "관리자 비밀번호가 맞지 않아요.";
+        return;
+      }
+      sessionStorage.setItem("study:masterUnlocked", "1");
+      closePinModal();
+      render();
+    }
+  });
+
+  // Member Modal
+  function renderFreqPicker() {
+    const row = document.getElementById("freqRow");
+    row.textContent = "";
+    for (let n = 1; n <= 7; n++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = n === selectedTarget ? "freq-opt selected" : "freq-opt";
+      btn.textContent = `${n}회`;
+      btn.addEventListener("click", () => {
+        selectedTarget = n;
+        renderFreqPicker();
+      });
+      row.appendChild(btn);
+    }
+  }
+
+  function renderEmojiPicker() {
+    const row = document.getElementById("emojiRow");
+    row.textContent = "";
+    EMOJIS.forEach((em) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = em === selectedEmoji ? "emoji-opt selected" : "emoji-opt";
+      btn.textContent = em;
+      btn.addEventListener("click", () => {
+        selectedEmoji = em;
+        renderEmojiPicker();
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  function openMemberModal(member) {
+    editingMemberId = member ? member.id : null;
+    deleteConfirmArmed = false;
+    document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
+    document.getElementById("memberNameInput").value = member ? member.name : "";
+    document.getElementById("memberGoalInput").value = member ? member.goal : "";
+    document.getElementById("memberPinInput").value = member ? (member.pin || "") : "";
+    document.getElementById("memberPinLabel").textContent = member
+      ? "프로필 비밀번호 (숫자 4자리 · 변경 시 수정)"
+      : "프로필 비밀번호 설정 (숫자 4자리 필수)";
+    document.getElementById("memberModalErr").textContent = "";
+
+    selectedTarget = (member && member.target) || 5;
+    selectedEmoji = (member && member.emoji) || EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    renderFreqPicker();
+    renderEmojiPicker();
+
+    const delBtn = document.getElementById("deleteMemberBtn");
+    delBtn.style.display = member ? "inline-flex" : "none";
+    delBtn.textContent = "삭제";
+
+    document.getElementById("memberModal").classList.add("open");
+  }
+
+  function closeMemberModal() {
+    document.getElementById("memberModal").classList.remove("open");
+  }
+
+  document.getElementById("memberPinInput").addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  document.getElementById("addMemberBtn").addEventListener("click", () => openMemberModal(null));
+  document.getElementById("cancelMemberBtn").addEventListener("click", closeMemberModal);
+  document.getElementById("memberModal").addEventListener("click", (e) => {
+    if (e.target.id === "memberModal") closeMemberModal();
+  });
+
+  document.getElementById("saveMemberBtn").addEventListener("click", async () => {
+    const name = document.getElementById("memberNameInput").value.trim();
+    const goal = document.getElementById("memberGoalInput").value.trim();
+    const pin = document.getElementById("memberPinInput").value.trim();
+    const errEl = document.getElementById("memberModalErr");
+
+    if (!name) {
+      errEl.textContent = "이름을 입력해 주세요.";
+      document.getElementById("memberNameInput").focus();
+      return;
+    }
+    if (!editingMemberId && !/^\d{4}$/.test(pin)) {
+      errEl.textContent = "비밀번호는 숫자 4자리로 설정해 주세요.";
+      document.getElementById("memberPinInput").focus();
+      return;
+    }
+    if (pin && !/^\d{4}$/.test(pin)) {
+      errEl.textContent = "비밀번호는 숫자 4자리만 가능해요.";
+      document.getElementById("memberPinInput").focus();
+      return;
+    }
+
+    if (editingMemberId) {
+      const existing = state.members[editingMemberId] || {};
+      const updated = {
+        id: editingMemberId,
+        name,
+        goal,
+        emoji: selectedEmoji,
+        target: selectedTarget,
+        pin,
+        createdAt: existing.createdAt || Date.now()
+      };
+      state.members[editingMemberId] = updated;
+      closeMemberModal();
+      render();
+      await fbRequest(`/members/${encodeURIComponent(editingMemberId)}`, "PUT", updated);
+    } else {
+      const id = "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+      const created = {
+        id,
+        name,
+        goal,
+        emoji: selectedEmoji,
+        target: selectedTarget,
+        pin,
+        createdAt: Date.now()
+      };
+      state.members[id] = created;
+      sessionStorage.setItem(`study:unlocked:${id}`, "1");
+      closeMemberModal();
+      render();
+      await fbRequest(`/members/${encodeURIComponent(id)}`, "PUT", created);
+    }
+  });
+
+  document.getElementById("deleteMemberBtn").addEventListener("click", async () => {
+    if (!editingMemberId) return;
+    const delBtn = document.getElementById("deleteMemberBtn");
+    if (!deleteConfirmArmed) {
+      deleteConfirmArmed = true;
+      delBtn.textContent = "한번 더 누르면 삭제";
+      return;
+    }
+    const targetId = editingMemberId;
+    delete state.members[targetId];
+    delete state.checks[targetId];
+    closeMemberModal();
+    render();
+    await Promise.all([
+      fbRequest(`/members/${encodeURIComponent(targetId)}`, "DELETE"),
+      fbRequest(`/checks/${encodeURIComponent(targetId)}`, "DELETE")
+    ]);
+  });
+
+  // Title Modal
+  document.getElementById("studyTitleBtn").addEventListener("click", () => {
+    document.getElementById("studyTitleInput").value = state.title || "오이네 스터디 인증표";
+    document.getElementById("titleModal").classList.add("open");
+  });
+  document.getElementById("cancelTitleBtn").addEventListener("click", () => {
+    document.getElementById("titleModal").classList.remove("open");
+  });
+  document.getElementById("titleModal").addEventListener("click", (e) => {
+    if (e.target.id === "titleModal") document.getElementById("titleModal").classList.remove("open");
+  });
+  document.getElementById("saveTitleBtn").addEventListener("click", async () => {
+    const val = document.getElementById("studyTitleInput").value.trim();
+    if (val) {
+      state.title = val;
+      document.getElementById("titleModal").classList.remove("open");
+      render();
+      await fbRequest("/title", "PUT", val);
+    } else {
+      document.getElementById("titleModal").classList.remove("open");
+    }
+  });
+
+  // Week & View Navigation
+  document.getElementById("prevWeekBtn").addEventListener("click", () => {
+    weekOffset--;
+    sessionStorage.setItem("study:weekOffset", String(weekOffset));
+    render();
+  });
+  document.getElementById("nextWeekBtn").addEventListener("click", () => {
+    weekOffset++;
+    sessionStorage.setItem("study:weekOffset", String(weekOffset));
+    render();
+  });
+  document.getElementById("thisWeekBtn").addEventListener("click", () => {
+    weekOffset = 0;
+    sessionStorage.setItem("study:weekOffset", "0");
+    render();
+  });
+
+  document.getElementById("tabSlots").addEventListener("click", () => {
+    viewMode = "slots";
+    sessionStorage.setItem("study:viewMode", "slots");
+    render();
+  });
+  document.getElementById("tabDays").addEventListener("click", () => {
+    viewMode = "days";
+    sessionStorage.setItem("study:viewMode", "days");
+    render();
+  });
+
+  render();
+  syncFromServer();
+  setInterval(syncFromServer, 12000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncFromServer();
+  });
+})();
+</script>
+</body>
+</html>
