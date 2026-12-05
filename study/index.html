@@ -1031,7 +1031,7 @@
       <button class="icon-btn" id="prevWeekBtn" type="button" aria-label="이전 주">‹</button>
       <span class="week-label" id="weekRangeLabel"></span>
       <button class="icon-btn" id="nextWeekBtn" type="button" aria-label="다음 주">›</button>
-      <button class="today-btn" id="thisWeekBtn" type="button">1주차로</button>
+      <button class="today-btn" id="thisWeekBtn" type="button">오늘로</button>
     </div>
     <div class="view-tabs" role="tablist">
       <button class="view-tab active" id="tabSlots" type="button" role="tab">목표 칸 표</button>
@@ -1161,13 +1161,17 @@
     return new Date(y, m - 1, d);
   }
 
-  function getDefaultWeekOffset() {
+  function getTodayWeekOffset() {
     const startMon = parseLocalDate(STUDY_START_STR);
     const now = new Date();
     const day = now.getDay();
     const diffToMon = day === 0 ? -6 : 1 - day;
     const curMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
-    const diffWeeks = Math.round((curMon - startMon) / (7 * 86400000));
+    return Math.round((curMon - startMon) / (7 * 86400000));
+  }
+
+  function getDefaultWeekOffset() {
+    const diffWeeks = getTodayWeekOffset();
     return diffWeeks < 0 ? 0 : diffWeeks;
   }
 
@@ -2041,7 +2045,7 @@
     render();
   });
   document.getElementById("thisWeekBtn").addEventListener("click", () => {
-    weekOffset = getDefaultWeekOffset();
+    weekOffset = getTodayWeekOffset();
     sessionStorage.setItem("study:weekOffset", String(weekOffset));
     render();
   });
