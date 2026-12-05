@@ -1031,7 +1031,7 @@
       <button class="icon-btn" id="prevWeekBtn" type="button" aria-label="이전 주">‹</button>
       <span class="week-label" id="weekRangeLabel"></span>
       <button class="icon-btn" id="nextWeekBtn" type="button" aria-label="다음 주">›</button>
-      <button class="today-btn" id="thisWeekBtn" type="button">이번 주</button>
+      <button class="today-btn" id="thisWeekBtn" type="button">1주차로</button>
     </div>
     <div class="view-tabs" role="tablist">
       <button class="view-tab active" id="tabSlots" type="button" role="tab">목표 칸 표</button>
@@ -1151,7 +1151,26 @@
     checks: {}
   };
 
-  let weekOffset = Number(sessionStorage.getItem("study:weekOffset") || "0");
+  const STUDY_START_STR = "2026-12-07"; // 2주 스터디 시작일 (월요일)
+
+  function parseLocalDate(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function getDefaultWeekOffset() {
+    const startMon = parseLocalDate(STUDY_START_STR);
+    const now = new Date();
+    const day = now.getDay();
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    const curMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+    const diffWeeks = Math.round((curMon - startMon) / (7 * 86400000));
+    return diffWeeks < 0 ? 0 : diffWeeks;
+  }
+
+  let weekOffset = sessionStorage.getItem("study:weekOffset") !== null
+    ? Number(sessionStorage.getItem("study:weekOffset"))
+    : getDefaultWeekOffset();
   let viewMode = sessionStorage.getItem("study:viewMode") || "slots";
   let editingMemberId = null;
   let selectedEmoji = EMOJIS[0];
@@ -1228,10 +1247,8 @@
   }
 
   function getWeekDates(offset) {
-    const now = new Date();
-    const day = now.getDay();
-    const diffToMon = day === 0 ? -6 : 1 - day;
-    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + offset * 7);
+    const startMon = parseLocalDate(STUDY_START_STR);
+    const mon = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + offset * 7);
     const dates = [];
     for (let i = 0; i < 7; i++) {
       dates.push(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
@@ -1449,8 +1466,9 @@
 
     const first = dates[0];
     const last = dates[6];
+    const weekNumLabel = weekOffset >= 0 ? `${weekOffset + 1}주차 · ` : "";
     document.getElementById("weekRangeLabel").textContent =
-      `${first.getMonth() + 1}.${first.getDate()} ~ ${last.getMonth() + 1}.${last.getDate()}`;
+      `${weekNumLabel}${first.getMonth() + 1}.${first.getDate()}(월) ~ ${last.getMonth() + 1}.${last.getDate()}(일)`;
 
     document.getElementById("tabSlots").classList.toggle("active", viewMode === "slots");
     document.getElementById("tabDays").classList.toggle("active", viewMode === "days");
@@ -2006,8 +2024,8 @@
     render();
   });
   document.getElementById("thisWeekBtn").addEventListener("click", () => {
-    weekOffset = 0;
-    sessionStorage.setItem("study:weekOffset", "0");
+    weekOffset = getDefaultWeekOffset();
+    sessionStorage.setItem("study:weekOffset", String(weekOffset));
     render();
   });
 
