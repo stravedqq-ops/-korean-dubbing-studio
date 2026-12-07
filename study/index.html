@@ -1423,6 +1423,7 @@
 
         <div class="q-bottom-bar">
           <button class="q-btn-reveal" id="qRevealBtn" type="button">✓ 정답 보기</button>
+          <button class="q-btn-reveal" id="qGiveUpBtn" type="button" style="background:#EF4444;">😭 포기하기</button>
           <button class="q-btn-check" id="qCheckBtn" type="button" disabled>확인</button>
           <button class="q-btn-check next" id="qNextBtn" type="button" style="display:none;">다음 문제 →</button>
         </div>
@@ -2827,6 +2828,9 @@
     const nxt = document.getElementById("qNextBtn");
     if (nxt) nxt.style.display = "none";
 
+    const gup = document.getElementById("qGiveUpBtn");
+    if (gup) gup.style.display = "";
+
     renderQuizTiles(punct);
   }
 
@@ -2978,10 +2982,34 @@
     fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>👀 정답</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
     const fbs = document.getElementById("fbSpeakBtn");
     if (fbs) fbs.onclick = () => speakEn(item.en);
+    const gup = document.getElementById("qGiveUpBtn");
+    if (gup) gup.style.display = "none";
     document.getElementById("qCheckBtn").style.display = "none";
     const nxt = document.getElementById("qNextBtn");
     nxt.style.display = "block";
     nxt.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
+  });
+
+  document.getElementById("qGiveUpBtn").addEventListener("click", () => {
+    if (qChecked || !qQueue.length) return;
+    const item = qQueue[qIndex];
+    qChecked = true;
+    qStreak = 0;
+    document.getElementById("qStreakNum").textContent = "0";
+    if (!qWrongInRound.some((w) => w.id === item.id)) qWrongInRound.push(item);
+    const activeMember = getLoggedInMember();
+    if (activeMember) {
+      const prev = state.quizScores[activeMember.id] || { correct: 0, attempts: 0, bestStreak: 0 };
+      const updated = {
+        correct: Number(prev.correct || 0),
+        attempts: Number(prev.attempts || 0) + 1,
+        bestStreak: Number(prev.bestStreak || 0),
+        updatedAt: Date.now()
+      };
+      state.quizScores[activeMember.id] = updated;
+      fbRequest(`/quiz_scores/${encodeURIComponent(activeMember.id)}`, "PUT", updated).catch(() => {});
+    }
+    goToNextQuizQuestion();
   });
 
   function goToNextQuizQuestion() {
@@ -3019,6 +3047,8 @@
     const ok = userWords.join(" ") === words.join(" ");
     qChecked = true;
 
+    const gup = document.getElementById("qGiveUpBtn");
+    if (gup) gup.style.display = "none";
     document.getElementById("qCheckBtn").style.display = "none";
     const nxt = document.getElementById("qNextBtn");
     nxt.style.display = "block";
