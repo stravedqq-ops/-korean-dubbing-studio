@@ -2373,6 +2373,7 @@
       const act = pendingAction;
       pendingAction = null;
       closePinModal();
+      render();
       if (typeof updateQuizAuthUI === "function") updateQuizAuthUI();
       if (act) act();
     } else if (pinMode === "master-setup") {
@@ -2675,6 +2676,7 @@
   document.getElementById("quizSwitchUserBtn").addEventListener("click", () => {
     sessionStorage.removeItem("study:currentMemberId");
     getMembersList().forEach((m) => sessionStorage.removeItem(`study:unlocked:${m.id}`));
+    render();
     updateQuizAuthUI();
   });
 
