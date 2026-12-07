@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>오이네 스터디 인증표</title>
 <style>
   :root {
@@ -1563,6 +1565,14 @@
   const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
   const MEDALS = ["🥇", "🥈", "🥉"];
 
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   let state = {
     title: "오이네 스터디 인증표",
     masterPin: "",
@@ -2849,8 +2859,8 @@
     }
   }
 
-  function speakEn(text) {
-    if (!text) return;
+  let currentTtsAudio = null;
+  function speakEnFallback(text) {
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -2864,6 +2874,26 @@
         if (enVoice) u.voice = enVoice;
         window.speechSynthesis.speak(u);
       } catch (e) {}
+    }
+  }
+  function speakEn(text) {
+    if (!text) return;
+    try {
+      if (currentTtsAudio) {
+        currentTtsAudio.pause();
+        currentTtsAudio = null;
+      }
+      const q = String(text).slice(0, 190);
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(q)}`;
+      const audio = new Audio(url);
+      currentTtsAudio = audio;
+      audio.onerror = () => speakEnFallback(text);
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => speakEnFallback(text));
+      }
+    } catch (e) {
+      speakEnFallback(text);
     }
   }
   if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
