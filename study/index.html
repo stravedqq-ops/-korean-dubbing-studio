@@ -1231,13 +1231,22 @@
     </div>
   </section>
 
-  <!-- Quiz Ranking Summary on Study Tab -->
-  <section class="rank-card" aria-label="영어 문장 퀴즈 랭킹">
-    <div class="rank-head">
-      <span>🧩 영어 문장 퀴즈 랭킹</span>
-      <span class="rank-sub" id="quizRankSubStudy">누적 정답 수</span>
+  <!-- Quiz Ranking & Hall of Fame on Study Tab -->
+  <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>🧩 영어 문장 퀴즈 랭킹</span>
+        <span class="rank-sub" id="quizRankSubStudy">누적 정답 수</span>
+      </div>
+      <div class="rank-list" id="quizRankListStudy"></div>
     </div>
-    <div class="rank-list" id="quizRankListStudy"></div>
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>🏛️ 예문 기여 명예의 전당</span>
+        <span class="rank-sub">추가한 영어 글자 수</span>
+      </div>
+      <div class="rank-list" id="contribRankListStudy"></div>
+    </div>
   </section>
 
   <!-- Compact Monthly Performance Graph -->
@@ -1325,12 +1334,21 @@
       </div>
     </section>
 
-    <section class="rank-card">
-      <div class="rank-head">
-        <span>🏆 퀴즈 정답 랭킹</span>
-        <span class="rank-sub">맞힐 때마다 자동 누적</span>
+    <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
+      <div class="rank-card">
+        <div class="rank-head">
+          <span>🏆 퀴즈 정답 랭킹</span>
+          <span class="rank-sub">맞힐 때마다 자동 누적</span>
+        </div>
+        <div class="rank-list" id="quizRankList"></div>
       </div>
-      <div class="rank-list" id="quizRankList"></div>
+      <div class="rank-card">
+        <div class="rank-head">
+          <span>🏛️ 예문 기여 명예의 전당</span>
+          <span class="rank-sub">추가한 영어 글자 수</span>
+        </div>
+        <div class="rank-list" id="contribRankList"></div>
+      </div>
     </section>
 
     <section class="rank-card" id="quizLoginGate" style="display:none; padding:14px 14px;">
@@ -1893,6 +1911,43 @@
         pill.className = "rank-pill" + (idx === 0 ? " top1" : "");
         const medal = MEDALS[idx] || `${idx + 1}위`;
         pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.correct}문제</span>`;
+        el.appendChild(pill);
+      });
+    });
+
+    // Hall of Fame by contributed English character count
+    const sents = Object.values(state.quizSentences || {}).filter((s) => s && s.en);
+    const charsByMember = {};
+    sents.forEach((s) => {
+      const len = String(s.en || "").replace(/\s+/g, "").length;
+      if (!len) return;
+      let mid = s.authorId || "";
+      if (!mid && s.authorName) {
+        const found = members.find((m) => s.authorName.includes(m.name));
+        if (found) mid = found.id;
+      }
+      if (mid) charsByMember[mid] = (charsByMember[mid] || 0) + len;
+    });
+    const contribRanked = members
+      .map((m) => ({ member: m, chars: charsByMember[m.id] || 0 }))
+      .filter((x) => x.chars > 0)
+      .sort((a, b) => b.chars - a.chars);
+
+    [document.getElementById("contribRankListStudy"), document.getElementById("contribRankList")].forEach((el) => {
+      if (!el) return;
+      el.innerHTML = "";
+      if (!contribRanked.length) {
+        const empty = document.createElement("span");
+        empty.className = "rank-empty";
+        empty.textContent = "아직 등록된 예문이 없어요.";
+        el.appendChild(empty);
+        return;
+      }
+      contribRanked.slice(0, 8).forEach((item, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill" + (idx === 0 ? " top1" : "");
+        const medal = MEDALS[idx] || `${idx + 1}위`;
+        pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.chars.toLocaleString()}자</span>`;
         el.appendChild(pill);
       });
     });
@@ -2988,6 +3043,12 @@
   }
 
   function openQuizModal(tab) {
+    if ((tab === "add" || tab === "bulk") && !getLoggedInMember()) {
+      setMainMode("quiz");
+      const gate = document.getElementById("quizLoginGate");
+      if (gate) gate.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     populateUnitDropdowns();
     document.getElementById("qEditId").value = "";
     document.getElementById("qInputEn").value = "";
