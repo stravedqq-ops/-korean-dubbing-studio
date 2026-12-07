@@ -3136,6 +3136,20 @@
     return m ? `${m.emoji || ""} ${m.name}`.trim() : "스터디원";
   }
 
+  function normalizeEnKey(en) {
+    return String(en || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function isDuplicateEn(en, excludeId) {
+    const key = normalizeEnKey(en);
+    if (!key) return false;
+    return Object.values(state.quizSentences || {}).some((s) => {
+      if (!s || !s.en) return false;
+      if (excludeId && s.id === excludeId) return false;
+      return normalizeEnKey(s.en) === key;
+    });
+  }
+
   document.getElementById("qSaveBtn").addEventListener("click", async () => {
     const unit = Number(document.getElementById("qInputUnit").value || 1);
     const en = document.getElementById("qInputEn").value.trim();
@@ -3147,6 +3161,12 @@
     if (!en || !ko) {
       msg.style.color = "#DC2626";
       msg.textContent = "영어 문장과 한국어 뜻을 모두 입력해 주세요.";
+      return;
+    }
+
+    if (isDuplicateEn(en, editId)) {
+      msg.style.color = "#DC2626";
+      msg.textContent = "이미 있는 예문입니다.";
       return;
     }
 
@@ -3183,6 +3203,12 @@
     if (!raw) return;
 
     const lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const seenKeys = new Set(
+      Object.values(state.quizSentences || {})
+        .filter((s) => s && s.en)
+        .map((s) => normalizeEnKey(s.en))
+    );
+    let skippedDup = 0;
     const tasks = [];
     lines.forEach((line, idx) => {
       const parts = line.split(/\s*\|\s*/);
@@ -3198,6 +3224,12 @@
         ko = parts[1];
       }
       if (en && ko) {
+        const key = normalizeEnKey(en);
+        if (key && seenKeys.has(key)) {
+          skippedDup++;
+          return;
+        }
+        if (key) seenKeys.add(key);
         const id = "qs_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000);
         const activeMember = getLoggedInMember();
         const obj = {
@@ -3217,13 +3249,15 @@
 
     if (!tasks.length) {
       msg.style.color = "#DC2626";
-      msg.textContent = "형식(영어 문장 | 한국어 뜻)을 확인해 주세요.";
+      msg.textContent = skippedDup ? "이미 있는 예문입니다." : "형식(영어 문장 | 한국어 뜻)을 확인해 주세요.";
       return;
     }
     await Promise.all(tasks);
     document.getElementById("qBulkText").value = "";
     msg.style.color = "#16A34A";
-    msg.textContent = `${tasks.length}개 예문을 모두 등록했어요!`;
+    msg.textContent = skippedDup
+      ? `중복 ${skippedDup}개 제외, ${tasks.length}개 예문을 등록했어요!`
+      : `${tasks.length}개 예문을 모두 등록했어요!`;
     syncQuizSelectors(getMembersList());
     startQuizRound();
   });
