@@ -1335,11 +1335,12 @@
 
     <div class="quiz-sky-box" id="quizPlayBox">
       <div class="q-top-bar">
-        <div class="q-streak">🔥 <span id="qStreakNum">0</span></div>
+        <div class="q-streak" title="연속 정답">🥒 <span id="qStreakNum">0</span></div>
         <div class="q-progress-wrap">
           <div class="q-progress-fill" id="qProgressFill" style="width:20%;"></div>
         </div>
         <span class="q-progress-txt" id="qProgressTxt">0/0</span>
+        <button class="btn-ghost" id="qStopBtn" type="button" style="padding:5px 10px; font-size:12px; background:rgba(255,255,255,0.88); color:#1E293B; border-color:rgba(255,255,255,0.95);">그만하기</button>
       </div>
 
       <div id="qEmptyBox" class="q-card" style="display:none; text-align:center; padding:28px 16px;">
@@ -1384,6 +1385,7 @@
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button class="btn-primary" id="qRetryWrongBtn" type="button" style="display:none; justify-content:center;">틀린 문제만 다시 풀기</button>
           <button class="btn-primary" id="qRestartBtn" type="button" style="justify-content:center; background:#2563EB;">다시 풀기</button>
+          <button class="btn-ghost" id="qBackToStudyBtn" type="button" style="justify-content:center;">📋 스터디 인증표로 나가기</button>
         </div>
       </div>
     </div>
@@ -2825,10 +2827,7 @@
     if (ok) {
       qStreak++;
       qRoundCorrect++;
-      fb.className = "q-feedback show ok";
-      fb.innerHTML = `<strong>🎉 정답이에요!</strong><br/>${escapeHtml(item.en)}`;
-      speakEn(item.en);
-
+      let totalCorrectTxt = "";
       if (selectedQuizMemberId) {
         const prev = state.quizScores[selectedQuizMemberId] || { correct: 0, attempts: 0, bestStreak: 0 };
         const updated = {
@@ -2838,9 +2837,13 @@
           updatedAt: Date.now()
         };
         state.quizScores[selectedQuizMemberId] = updated;
+        totalCorrectTxt = ` (누적 ${updated.correct}문제!)`;
         renderQuizRankings(getMembersList());
         await fbRequest(`/quiz_scores/${encodeURIComponent(selectedQuizMemberId)}`, "PUT", updated);
       }
+      fb.className = "q-feedback show ok";
+      fb.innerHTML = `<strong>🎉 정답이에요!${escapeHtml(totalCorrectTxt)}</strong><br/>${escapeHtml(item.en)}`;
+      speakEn(item.en);
     } else {
       qStreak = 0;
       qWrongInRound.push(item);
@@ -2856,6 +2859,28 @@
 
   document.getElementById("qRetryWrongBtn").addEventListener("click", () => startQuizRound([...qWrongInRound]));
   document.getElementById("qRestartBtn").addEventListener("click", () => startQuizRound());
+  document.getElementById("qBackToStudyBtn").addEventListener("click", () => setMainMode("study"));
+  document.getElementById("qStopBtn").addEventListener("click", () => {
+    if (!qQueue.length) {
+      setMainMode("study");
+      return;
+    }
+    document.getElementById("qActiveWrap").style.display = "none";
+    document.getElementById("qSummaryBox").style.display = "block";
+    document.getElementById("qSumEmoji").textContent = "🥒";
+    document.getElementById("qSumTitle").textContent = "오늘 퀴즈 기록 완료!";
+    const totalAcc = selectedQuizMemberId ? Number(state.quizScores[selectedQuizMemberId]?.correct || 0) : qRoundCorrect;
+    document.getElementById("qSumSub").textContent = selectedQuizMemberId
+      ? `이번에 ${qRoundCorrect}문제 맞혔어요 · 내 누적 정답 ${totalAcc}문제`
+      : `이번에 ${qRoundCorrect}문제 맞혔어요 (내 이름을 선택하면 랭킹에 기록돼요)`;
+    const rBtn = document.getElementById("qRetryWrongBtn");
+    if (qWrongInRound.length) {
+      rBtn.style.display = "flex";
+      rBtn.textContent = `틀린 ${qWrongInRound.length}문제만 다시 풀기`;
+    } else {
+      rBtn.style.display = "none";
+    }
+  });
 
   // Collaborative Sentence Add / Bulk / List Modal
   function switchQuizModalTab(name) {
