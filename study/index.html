@@ -1386,12 +1386,11 @@
             <p class="q-ko" id="qKoPrompt"></p>
             <div class="q-answer-line" id="qAnswerLine"></div>
             <div class="q-feedback" id="qFeedbackBox"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <div style="display:flex; justify-content:flex-start; align-items:center; margin-top:12px;">
               <div style="display:flex; gap:6px;">
                 <button class="btn-ghost" id="qClearBtn" type="button" style="padding:5px 10px; font-size:12px;">↺ 비우기</button>
                 <button class="btn-ghost" id="qHintBtn" type="button" style="padding:5px 10px; font-size:12px;">💡 첫 단어</button>
               </div>
-              <button class="btn-ghost" id="qSpeakBtn" type="button" disabled style="padding:6px 11px; font-size:13px; opacity:0.45;">🔊 듣기</button>
             </div>
           </div>
         </div>
@@ -2792,12 +2791,6 @@
     const nxt = document.getElementById("qNextBtn");
     if (nxt) nxt.style.display = "none";
 
-    const spk = document.getElementById("qSpeakBtn");
-    if (spk) {
-      spk.disabled = true;
-      spk.style.opacity = "0.45";
-    }
-
     renderQuizTiles(punct);
   }
 
@@ -2878,22 +2871,38 @@
   }
   function speakEn(text) {
     if (!text) return;
-    try {
-      if (currentTtsAudio) {
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (currentTtsAudio) {
+      try {
         currentTtsAudio.pause();
-        currentTtsAudio = null;
-      }
+        currentTtsAudio.onended = null;
+        currentTtsAudio.onerror = null;
+      } catch (e) {}
+      currentTtsAudio = null;
+    }
+    let fallbackDone = false;
+    let audioStarted = false;
+    const runFallback = () => {
+      if (fallbackDone || audioStarted) return;
+      fallbackDone = true;
+      speakEnFallback(text);
+    };
+    try {
       const q = String(text).slice(0, 190);
       const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(q)}`;
       const audio = new Audio(url);
       currentTtsAudio = audio;
-      audio.onerror = () => speakEnFallback(text);
+      audio.onplaying = () => { audioStarted = true; };
+      audio.onended = () => { if (currentTtsAudio === audio) currentTtsAudio = null; };
+      audio.onerror = runFallback;
       const p = audio.play();
       if (p && typeof p.catch === "function") {
-        p.catch(() => speakEnFallback(text));
+        p.catch(runFallback);
       }
     } catch (e) {
-      speakEnFallback(text);
+      runFallback();
     }
   }
   if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
@@ -2922,10 +2931,6 @@
     }
   });
 
-  document.getElementById("qSpeakBtn").addEventListener("click", () => {
-    if (qQueue[qIndex]) speakEn(qQueue[qIndex].en);
-  });
-
   document.getElementById("qRevealBtn").addEventListener("click", () => {
     if (qChecked || !qQueue.length) return;
     const item = qQueue[qIndex];
@@ -2934,12 +2939,9 @@
     document.getElementById("qStreakNum").textContent = "0";
     const fb = document.getElementById("qFeedbackBox");
     fb.className = "q-feedback show rev";
-    fb.innerHTML = `<strong>👀 정답</strong><br/>${escapeHtml(item.en)}`;
-    const spk = document.getElementById("qSpeakBtn");
-    if (spk) {
-      spk.disabled = false;
-      spk.style.opacity = "1";
-    }
+    fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>👀 정답</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+    const fbs = document.getElementById("fbSpeakBtn");
+    if (fbs) fbs.onclick = () => speakEn(item.en);
     document.getElementById("qCheckBtn").style.display = "none";
     const nxt = document.getElementById("qNextBtn");
     nxt.style.display = "block";
@@ -2980,12 +2982,6 @@
     const userWords = qPlacedIds.map((id) => qTokens.find((t) => t.id === id)?.word || "");
     const ok = userWords.join(" ") === words.join(" ");
     qChecked = true;
-
-    const spk = document.getElementById("qSpeakBtn");
-    if (spk) {
-      spk.disabled = false;
-      spk.style.opacity = "1";
-    }
 
     document.getElementById("qCheckBtn").style.display = "none";
     const nxt = document.getElementById("qNextBtn");
