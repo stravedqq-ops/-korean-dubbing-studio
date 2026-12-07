@@ -146,6 +146,27 @@
     cursor: pointer;
   }
 
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .member-welcome {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+    background: #edf7f0;
+    border: 1px solid #cce3d3;
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(20, 35, 25, 0.04);
+  }
+
   .edit-hint {
     font-size: 12px;
     color: var(--ink-muted);
@@ -1197,10 +1218,13 @@
         <span class="sync-dot" id="syncDot"></span>
         <span>🥒 Study Together Grow Together</span>
       </div>
-      <h1 class="study-title" id="studyTitleBtn" title="클릭해서 스터디 이름 수정">
-        <span id="studyTitleText">오이네 스터디 인증표</span>
-        <span class="edit-hint">수정</span>
-      </h1>
+      <div class="title-row">
+        <h1 class="study-title" id="studyTitleBtn" title="클릭해서 스터디 이름 수정">
+          <span id="studyTitleText">오이네 스터디 인증표</span>
+          <span class="edit-hint">수정</span>
+        </h1>
+        <span class="member-welcome" id="memberWelcomeText" style="display:none;"></span>
+      </div>
     </div>
     <div class="header-actions">
       <button class="btn-master" id="masterBtn" type="button">👑 관리자</button>
@@ -1971,6 +1995,16 @@
     if (typeof syncQuizSelectors === "function") syncQuizSelectors(members);
 
     document.getElementById("studyTitleText").textContent = state.title || "오이네 스터디 인증표";
+    const welcomeEl = document.getElementById("memberWelcomeText");
+    if (welcomeEl) {
+      const lm = typeof getLoggedInMember === "function" ? getLoggedInMember() : null;
+      if (lm) {
+        welcomeEl.textContent = `${lm.emoji || "🥒"} ${lm.name} 조원아 어서와!`;
+        welcomeEl.style.display = "inline-flex";
+      } else {
+        welcomeEl.style.display = "none";
+      }
+    }
     const masterBtn = document.getElementById("masterBtn");
     masterBtn.classList.toggle("active", masterOn);
     masterBtn.textContent = masterOn ? "👑 관리자 ON" : "👑 관리자";
