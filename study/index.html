@@ -1805,6 +1805,19 @@
     return count;
   }
 
+  function getMonthLastTimestamp(memberId, year, monthZeroBased) {
+    const prefix = `${year}-${String(monthZeroBased + 1).padStart(2, "0")}-`;
+    let lastTs = 0;
+    for (let day = 1; day <= 31; day++) {
+      const ds = `${prefix}${String(day).padStart(2, "0")}`;
+      if (isChecked(memberId, ds)) {
+        const ts = getCheckTimestamp(memberId, ds);
+        if (ts && ts > lastTs) lastTs = ts;
+      }
+    }
+    return lastTs;
+  }
+
   function renderRankingsAndChart(members) {
     const now = new Date();
     const todayStr = getTodayStr();
@@ -1853,9 +1866,16 @@
 
     const monthEntries = members.map((m) => ({
       member: m,
-      count: getMonthCount(m.id, now.getFullYear(), now.getMonth())
+      count: getMonthCount(m.id, now.getFullYear(), now.getMonth()),
+      lastTs: getMonthLastTimestamp(m.id, now.getFullYear(), now.getMonth())
     }));
-    monthEntries.sort((a, b) => b.count - a.count);
+    monthEntries.sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      if (a.lastTs === 0 && b.lastTs === 0) return 0;
+      if (a.lastTs === 0) return 1;
+      if (b.lastTs === 0) return -1;
+      return a.lastTs - b.lastTs;
+    });
 
     const monthListEl = document.getElementById("monthRankList");
     monthListEl.textContent = "";
