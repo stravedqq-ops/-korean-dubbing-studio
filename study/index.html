@@ -2940,7 +2940,6 @@
       spk.disabled = false;
       spk.style.opacity = "1";
     }
-    speakEn(item.en);
     document.getElementById("qCheckBtn").style.display = "none";
     const nxt = document.getElementById("qNextBtn");
     nxt.style.display = "block";
@@ -2997,7 +2996,6 @@
     if (ok) {
       qStreak++;
       qRoundCorrect++;
-      speakEn(item.en);
       const activeMember = getLoggedInMember();
       let totalCorrectTxt = "";
       if (activeMember) {
