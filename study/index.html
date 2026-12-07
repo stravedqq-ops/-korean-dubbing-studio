@@ -2487,13 +2487,6 @@
     render();
   });
 
-  render();
-  syncFromServer();
-  setInterval(syncFromServer, 12000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) syncFromServer();
-  });
-
   // --- Collaborative Unit 1~75 English Sentence Quiz ---
   let mainMode = sessionStorage.getItem("study:mainMode") || "study";
   let quizUnitStart = Number(localStorage.getItem("study:quizUnitStart") || 1);
@@ -3045,6 +3038,13 @@
   }
 
   document.getElementById("qListFilterUnit").addEventListener("change", renderQuizSentenceList);
+
+  render();
+  syncFromServer();
+  setInterval(syncFromServer, 12000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncFromServer();
+  });
   if (mainMode === "quiz") setMainMode("quiz");
 })();
 </script>
