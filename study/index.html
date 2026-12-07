@@ -1833,6 +1833,18 @@
     return lastTs;
   }
 
+  function getMemberLatestCheckTs(memberId) {
+    const map = (state.checks && state.checks[memberId]) || {};
+    let latest = 0;
+    Object.keys(map).forEach((ds) => {
+      if (!isChecked(memberId, ds)) return;
+      const ts = getCheckTimestamp(memberId, ds);
+      if (ts && ts > latest) latest = ts;
+      else if (latest === 0) latest = 1;
+    });
+    return latest;
+  }
+
   function renderRankingsAndChart(members) {
     const now = new Date();
     const todayStr = getTodayStr();
@@ -2072,15 +2084,19 @@
       if (isChecked(m.id, todayStr)) todayDone++;
     });
 
+    const sortedMembers = [...members].sort(
+      (a, b) => getMemberLatestCheckTs(b.id) - getMemberLatestCheckTs(a.id)
+    );
+
     const slotBoard = document.getElementById("slotBoard");
     slotBoard.textContent = "";
-    if (members.length === 0) {
+    if (sortedMembers.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-note";
       empty.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
       slotBoard.appendChild(empty);
     } else {
-      members.forEach((m) => {
+      sortedMembers.forEach((m) => {
         const checked = getCheckedDatesInWeek(m.id, dates);
         const t = m.target || 7;
         const met = checked.length >= t;
@@ -2182,7 +2198,7 @@
 
     const tbody = document.getElementById("matrixBody");
     tbody.textContent = "";
-    if (members.length === 0) {
+    if (sortedMembers.length === 0) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
       td.colSpan = 8;
@@ -2191,7 +2207,7 @@
       tr.appendChild(td);
       tbody.appendChild(tr);
     } else {
-      members.forEach((m) => {
+      sortedMembers.forEach((m) => {
         const tr = document.createElement("tr");
         const checked = getCheckedDatesInWeek(m.id, dates);
         const t = m.target || 7;
