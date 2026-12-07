@@ -1306,8 +1306,8 @@
     <section class="quiz-toolbar">
       <div class="quiz-toolbar-row">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <label for="quizMemberSelect" style="font-size:12.5px; font-weight:700; color:var(--ink-muted);">내 이름</label>
-          <select class="quiz-select" id="quizMemberSelect"></select>
+          <span id="quizLoginBadge" style="font-size:13px; font-weight:800; color:var(--accent);">🔒 로그인 필요</span>
+          <button class="btn-ghost" id="quizSwitchUserBtn" type="button" style="padding:4px 9px; font-size:11.5px; display:none;">계정 전환</button>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn-primary" id="openQuizAddBtn" type="button">+ 예문 추가</button>
@@ -1328,9 +1328,15 @@
     <section class="rank-card">
       <div class="rank-head">
         <span>🏆 퀴즈 정답 랭킹</span>
-        <span class="rank-sub">이름 선택 후 맞히면 자동 누적</span>
+        <span class="rank-sub">맞힐 때마다 자동 누적</span>
       </div>
       <div class="rank-list" id="quizRankList"></div>
+    </section>
+
+    <section class="rank-card" id="quizLoginGate" style="display:none; padding:18px 16px;">
+      <div style="font-size:16px; font-weight:800; margin-bottom:4px;">🔐 내 이름으로 로그인하고 시작하기</div>
+      <div style="font-size:13px; color:var(--ink-muted); margin-bottom:12px;">본인 이름을 누르고 4자리 비밀번호를 입력하면 바로 퀴즈 점수가 랭킹에 기록돼요!</div>
+      <div id="quizLoginMemberList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
     </section>
 
     <div class="quiz-sky-box" id="quizPlayBox">
@@ -2257,9 +2263,11 @@
         return;
       }
       sessionStorage.setItem(`study:unlocked:${pendingMember.id}`, "1");
+      sessionStorage.setItem("study:currentMemberId", pendingMember.id);
       const act = pendingAction;
       pendingAction = null;
       closePinModal();
+      if (typeof updateQuizAuthUI === "function") updateQuizAuthUI();
       if (act) act();
     } else if (pinMode === "master-setup") {
       state.masterPin = val;
@@ -2413,6 +2421,7 @@
       };
       state.members[id] = created;
       sessionStorage.setItem(`study:unlocked:${id}`, "1");
+      sessionStorage.setItem("study:currentMemberId", id);
       closeMemberModal();
       render();
       await fbRequest(`/members/${encodeURIComponent(id)}`, "PUT", created);
@@ -2504,6 +2513,65 @@
   let qWrongInRound = [];
   let qChecked = false;
 
+  function getLoggedInMember() {
+    const members = getMembersList();
+    const curId = sessionStorage.getItem("study:currentMemberId") || "";
+    if (curId) {
+      const m = members.find((x) => x.id === curId);
+      if (m && isMemberUnlocked(m)) return m;
+    }
+    const unlocked = members.find((m) => sessionStorage.getItem(`study:unlocked:${m.id}`) === "1");
+    if (unlocked) {
+      sessionStorage.setItem("study:currentMemberId", unlocked.id);
+      return unlocked;
+    }
+    return null;
+  }
+
+  function updateQuizAuthUI() {
+    const m = getLoggedInMember();
+    const badge = document.getElementById("quizLoginBadge");
+    const switchBtn = document.getElementById("quizSwitchUserBtn");
+    const gate = document.getElementById("quizLoginGate");
+    const playBox = document.getElementById("quizPlayBox");
+    if (!badge || !gate || !playBox) return;
+
+    if (m) {
+      badge.textContent = `${m.emoji || "🥒"} ${m.name}님 로그인됨`;
+      switchBtn.style.display = "inline-flex";
+      gate.style.display = "none";
+      playBox.style.display = "flex";
+    } else {
+      badge.textContent = "🔒 로그인 후 퀴즈 시작";
+      switchBtn.style.display = "none";
+      gate.style.display = "flex";
+      playBox.style.display = "none";
+      const listEl = document.getElementById("quizLoginMemberList");
+      listEl.innerHTML = "";
+      getMembersList().forEach((mem) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-ghost";
+        b.style.cssText = "padding:8px 12px; font-size:13px;";
+        b.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
+        b.onclick = () => {
+          requestUnlockMember(mem, () => {
+            sessionStorage.setItem("study:currentMemberId", mem.id);
+            updateQuizAuthUI();
+            if (!qQueue.length) startQuizRound();
+          });
+        };
+        listEl.appendChild(b);
+      });
+    }
+  }
+
+  document.getElementById("quizSwitchUserBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("study:currentMemberId");
+    getMembersList().forEach((m) => sessionStorage.removeItem(`study:unlocked:${m.id}`));
+    updateQuizAuthUI();
+  });
+
   function setMainMode(mode) {
     mainMode = mode;
     sessionStorage.setItem("study:mainMode", mode);
@@ -2511,7 +2579,10 @@
     document.getElementById("quizMainView").style.display = mode === "quiz" ? "flex" : "none";
     document.getElementById("navStudyBtn").className = "main-nav-btn" + (mode === "study" ? " active" : "");
     document.getElementById("navQuizBtn").className = "main-nav-btn" + (mode === "quiz" ? " quiz-active" : "");
-    if (mode === "quiz" && !qQueue.length) startQuizRound();
+    if (mode === "quiz") {
+      updateQuizAuthUI();
+      if (!qQueue.length) startQuizRound();
+    }
   }
 
   document.getElementById("navStudyBtn").addEventListener("click", () => setMainMode("study"));
@@ -2553,49 +2624,11 @@
 
   function syncQuizSelectors(members) {
     populateUnitDropdowns();
-    const sel = document.getElementById("quizMemberSelect");
-    const prev = selectedQuizMemberId || sel.value;
-    sel.innerHTML = "";
-    const guest = document.createElement("option");
-    guest.value = "";
-    guest.textContent = "이름 선택 (랭킹 기록)";
-    sel.appendChild(guest);
-    members.forEach((m) => {
-      const opt = document.createElement("option");
-      opt.value = m.id;
-      opt.textContent = `${m.emoji || "🥒"} ${m.name}`;
-      sel.appendChild(opt);
-    });
-    if (prev && members.some((m) => m.id === prev)) {
-      sel.value = prev;
-      selectedQuizMemberId = prev;
-    }
+    updateQuizAuthUI();
     const allSents = getQuizSentencesList();
     const filledUnits = new Set(allSents.map((s) => s.unit));
     document.getElementById("unitCoverageInfo").textContent = `${filledUnits.size} / 75 유닛 채워짐 (총 ${allSents.length}문장)`;
   }
-
-  document.getElementById("quizMemberSelect").addEventListener("change", (e) => {
-    const val = e.target.value;
-    if (!val) {
-      selectedQuizMemberId = "";
-      localStorage.removeItem("study:quizMemberId");
-      return;
-    }
-    const member = getMembersList().find((m) => m.id === val);
-    if (member && !isMemberUnlocked(member)) {
-      requestUnlockMember(member, () => {
-        selectedQuizMemberId = val;
-        localStorage.setItem("study:quizMemberId", val);
-      });
-      if (!isMemberUnlocked(member)) {
-        e.target.value = selectedQuizMemberId || "";
-      }
-    } else {
-      selectedQuizMemberId = val;
-      localStorage.setItem("study:quizMemberId", val);
-    }
-  });
 
   function onUnitRangeChange() {
     let s = Number(document.getElementById("quizUnitStart").value || 1);
@@ -2840,19 +2873,20 @@
       qStreak++;
       qRoundCorrect++;
       speakEn(item.en);
+      const activeMember = getLoggedInMember();
       let totalCorrectTxt = "";
-      if (selectedQuizMemberId) {
-        const prev = state.quizScores[selectedQuizMemberId] || { correct: 0, attempts: 0, bestStreak: 0 };
+      if (activeMember) {
+        const prev = state.quizScores[activeMember.id] || { correct: 0, attempts: 0, bestStreak: 0 };
         const updated = {
           correct: Number(prev.correct || 0) + 1,
           attempts: Number(prev.attempts || 0) + 1,
           bestStreak: Math.max(Number(prev.bestStreak || 0), qStreak),
           updatedAt: Date.now()
         };
-        state.quizScores[selectedQuizMemberId] = updated;
+        state.quizScores[activeMember.id] = updated;
         totalCorrectTxt = ` (누적 ${updated.correct}문제!)`;
         renderQuizRankings(getMembersList());
-        fbRequest(`/quiz_scores/${encodeURIComponent(selectedQuizMemberId)}`, "PUT", updated);
+        await fbRequest(`/quiz_scores/${encodeURIComponent(activeMember.id)}`, "PUT", updated);
       }
       fb.className = "q-feedback show ok";
       fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!${escapeHtml(totalCorrectTxt)}</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
@@ -2883,10 +2917,11 @@
     document.getElementById("qSummaryBox").style.display = "block";
     document.getElementById("qSumEmoji").textContent = "🥒";
     document.getElementById("qSumTitle").textContent = "오늘 퀴즈 기록 완료!";
-    const totalAcc = selectedQuizMemberId ? Number(state.quizScores[selectedQuizMemberId]?.correct || 0) : qRoundCorrect;
-    document.getElementById("qSumSub").textContent = selectedQuizMemberId
-      ? `이번에 ${qRoundCorrect}문제 맞혔어요 · 내 누적 정답 ${totalAcc}문제`
-      : `이번에 ${qRoundCorrect}문제 맞혔어요 (내 이름을 선택하면 랭킹에 기록돼요)`;
+    const activeMember = getLoggedInMember();
+    const totalAcc = activeMember ? Number(state.quizScores[activeMember.id]?.correct || 0) : qRoundCorrect;
+    document.getElementById("qSumSub").textContent = activeMember
+      ? `이번에 ${qRoundCorrect}문제 맞혔어요 · ${activeMember.name}님 누적 정답 ${totalAcc}문제`
+      : `이번에 ${qRoundCorrect}문제 맞혔어요`;
     const rBtn = document.getElementById("qRetryWrongBtn");
     if (qWrongInRound.length) {
       rBtn.style.display = "flex";
@@ -2931,8 +2966,7 @@
   document.getElementById("qTabList").addEventListener("click", () => switchQuizModalTab("list"));
 
   function getCurrentAuthorName() {
-    if (!selectedQuizMemberId) return "스터디원";
-    const m = getMembersList().find((x) => x.id === selectedQuizMemberId);
+    const m = getLoggedInMember();
     return m ? `${m.emoji || ""} ${m.name}`.trim() : "스터디원";
   }
 
@@ -2951,13 +2985,14 @@
     }
 
     const id = editId || ("qs_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
+    const activeMember = getLoggedInMember();
     const obj = {
       id,
       unit,
       en,
       ko,
       distractors: distRaw ? distRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
-      authorId: selectedQuizMemberId || "",
+      authorId: activeMember ? activeMember.id : "",
       authorName: getCurrentAuthorName(),
       createdAt: Date.now()
     };
@@ -2998,13 +3033,14 @@
       }
       if (en && ko) {
         const id = "qs_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000);
+        const activeMember = getLoggedInMember();
         const obj = {
           id,
           unit,
           en: en.trim(),
           ko: ko.trim(),
           distractors: [],
-          authorId: selectedQuizMemberId || "",
+          authorId: activeMember ? activeMember.id : "",
           authorName: getCurrentAuthorName(),
           createdAt: Date.now() + idx
         };
