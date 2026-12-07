@@ -1333,10 +1333,10 @@
       <div class="rank-list" id="quizRankList"></div>
     </section>
 
-    <section class="rank-card" id="quizLoginGate" style="display:none; padding:18px 16px;">
-      <div style="font-size:16px; font-weight:800; margin-bottom:4px;">🔐 내 이름으로 로그인하고 시작하기</div>
-      <div style="font-size:13px; color:var(--ink-muted); margin-bottom:12px;">본인 이름을 누르고 4자리 비밀번호를 입력하면 바로 퀴즈 점수가 랭킹에 기록돼요!</div>
-      <div id="quizLoginMemberList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    <section class="rank-card" id="quizLoginGate" style="display:none; padding:14px 14px;">
+      <div style="font-size:15px; font-weight:800; margin-bottom:4px;">🔐 내 이름으로 로그인하고 시작하기</div>
+      <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:10px;">옆으로 넘기며 본인 이름을 눌러 4자리 비번을 입력해 주세요</div>
+      <div id="quizLoginMemberList" style="display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; padding-bottom:6px; -webkit-overflow-scrolling:touch;"></div>
     </section>
 
     <div class="quiz-sky-box" id="quizPlayBox">
@@ -1371,7 +1371,7 @@
                 <button class="btn-ghost" id="qClearBtn" type="button" style="padding:5px 10px; font-size:12px;">↺ 비우기</button>
                 <button class="btn-ghost" id="qHintBtn" type="button" style="padding:5px 10px; font-size:12px;">💡 첫 단어</button>
               </div>
-              <button class="btn-ghost" id="qSpeakBtn" type="button" style="padding:6px 11px; font-size:14px;">🔊 듣기</button>
+              <button class="btn-ghost" id="qSpeakBtn" type="button" disabled style="padding:6px 11px; font-size:13px; opacity:0.45;">🔊 듣기</button>
             </div>
           </div>
         </div>
@@ -1381,6 +1381,7 @@
         <div class="q-bottom-bar">
           <button class="q-btn-reveal" id="qRevealBtn" type="button">✓ 정답 보기</button>
           <button class="q-btn-check" id="qCheckBtn" type="button" disabled>확인</button>
+          <button class="q-btn-check next" id="qNextBtn" type="button" style="display:none;">다음 문제 →</button>
         </div>
       </div>
 
@@ -1594,7 +1595,7 @@
   async function fbRequest(path, method = "GET", body = undefined) {
     setSyncing(true);
     try {
-      const opts = { method, headers: {} };
+      const opts = { method, headers: {}, keepalive: true };
       if (body !== undefined) {
         opts.headers["Content-Type"] = "application/json";
         opts.body = JSON.stringify(body);
@@ -1616,7 +1617,14 @@
         state.members = data.members && typeof data.members === "object" ? data.members : {};
         state.checks = data.checks && typeof data.checks === "object" ? data.checks : {};
         state.quizSentences = data.quiz_sentences && typeof data.quiz_sentences === "object" ? data.quiz_sentences : {};
-        state.quizScores = data.quiz_scores && typeof data.quiz_scores === "object" ? data.quiz_scores : {};
+        const serverScores = data.quiz_scores && typeof data.quiz_scores === "object" ? data.quiz_scores : {};
+        Object.keys(serverScores).forEach((mid) => {
+          const sv = serverScores[mid];
+          const lc = state.quizScores[mid];
+          if (!lc || Number(sv?.correct || 0) >= Number(lc?.correct || 0)) {
+            state.quizScores[mid] = sv;
+          }
+        });
       } else {
         state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {}, quizSentences: {}, quizScores: {} };
       }
@@ -2552,7 +2560,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn-ghost";
-        b.style.cssText = "padding:8px 12px; font-size:13px;";
+        b.style.cssText = "padding:6px 10px; font-size:12.5px; white-space:nowrap; flex-shrink:0;";
         b.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
         b.onclick = () => {
           requestUnlockMember(mem, () => {
@@ -2711,9 +2719,19 @@
     fb.textContent = "";
 
     const chk = document.getElementById("qCheckBtn");
+    chk.style.display = "block";
     chk.textContent = "확인";
     chk.className = "q-btn-check";
     chk.disabled = true;
+
+    const nxt = document.getElementById("qNextBtn");
+    if (nxt) nxt.style.display = "none";
+
+    const spk = document.getElementById("qSpeakBtn");
+    if (spk) {
+      spk.disabled = true;
+      spk.style.opacity = "0.45";
+    }
 
     renderQuizTiles(punct);
   }
@@ -2832,41 +2850,63 @@
     const fb = document.getElementById("qFeedbackBox");
     fb.className = "q-feedback show rev";
     fb.innerHTML = `<strong>👀 정답</strong><br/>${escapeHtml(item.en)}`;
+    const spk = document.getElementById("qSpeakBtn");
+    if (spk) {
+      spk.disabled = false;
+      spk.style.opacity = "1";
+    }
     speakEn(item.en);
-    const chk = document.getElementById("qCheckBtn");
-    chk.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
-    chk.className = "q-btn-check next";
-    chk.disabled = false;
+    document.getElementById("qCheckBtn").style.display = "none";
+    const nxt = document.getElementById("qNextBtn");
+    nxt.style.display = "block";
+    nxt.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
   });
 
-  document.getElementById("qCheckBtn").addEventListener("click", async () => {
-    if (!qQueue.length) return;
-    const item = qQueue[qIndex];
-    if (qChecked) {
-      qIndex++;
-      if (qIndex >= qQueue.length) {
-        document.getElementById("qActiveWrap").style.display = "none";
-        document.getElementById("qSummaryBox").style.display = "block";
-        document.getElementById("qSumEmoji").textContent = qRoundCorrect === qQueue.length ? "🏆" : "🍉";
-        document.getElementById("qSumTitle").textContent = qRoundCorrect === qQueue.length ? "완벽해요!" : "라운드 완료!";
-        document.getElementById("qSumSub").textContent = `Unit ${quizUnitStart}~${quizUnitEnd} · ${qQueue.length}문제 중 ${qRoundCorrect}문제 정답`;
-        const rBtn = document.getElementById("qRetryWrongBtn");
-        if (qWrongInRound.length) {
-          rBtn.style.display = "flex";
-          rBtn.textContent = `틀린 ${qWrongInRound.length}문제만 다시 풀기`;
-        } else {
-          rBtn.style.display = "none";
-        }
+  function goToNextQuizQuestion() {
+    qIndex++;
+    if (qIndex >= qQueue.length) {
+      document.getElementById("qActiveWrap").style.display = "none";
+      document.getElementById("qSummaryBox").style.display = "block";
+      document.getElementById("qSumEmoji").textContent = qRoundCorrect === qQueue.length ? "🏆" : "🥒";
+      document.getElementById("qSumTitle").textContent = qRoundCorrect === qQueue.length ? "완벽해요!" : "라운드 완료!";
+      const activeMember = getLoggedInMember();
+      const totalAcc = activeMember ? Number(state.quizScores[activeMember.id]?.correct || 0) : qRoundCorrect;
+      document.getElementById("qSumSub").textContent = activeMember
+        ? `Unit ${quizUnitStart}~${quizUnitEnd} · ${qRoundCorrect}문제 맞혔어요 (누적 ${totalAcc}문제)`
+        : `Unit ${quizUnitStart}~${quizUnitEnd} · ${qQueue.length}문제 중 ${qRoundCorrect}문제 정답`;
+      const rBtn = document.getElementById("qRetryWrongBtn");
+      if (qWrongInRound.length) {
+        rBtn.style.display = "flex";
+        rBtn.textContent = `틀린 ${qWrongInRound.length}문제만 다시 풀기`;
       } else {
-        renderQuizQuestion();
+        rBtn.style.display = "none";
       }
-      return;
+    } else {
+      renderQuizQuestion();
     }
+  }
+
+  document.getElementById("qNextBtn").addEventListener("click", goToNextQuizQuestion);
+
+  document.getElementById("qCheckBtn").addEventListener("click", async () => {
+    if (!qQueue.length || qChecked) return;
+    const item = qQueue[qIndex];
 
     const { words } = tokenizeEn(item.en);
     const userWords = qPlacedIds.map((id) => qTokens.find((t) => t.id === id)?.word || "");
     const ok = userWords.join(" ") === words.join(" ");
     qChecked = true;
+
+    const spk = document.getElementById("qSpeakBtn");
+    if (spk) {
+      spk.disabled = false;
+      spk.style.opacity = "1";
+    }
+
+    document.getElementById("qCheckBtn").style.display = "none";
+    const nxt = document.getElementById("qNextBtn");
+    nxt.style.display = "block";
+    nxt.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
 
     const fb = document.getElementById("qFeedbackBox");
     if (ok) {
@@ -2886,23 +2926,28 @@
         state.quizScores[activeMember.id] = updated;
         totalCorrectTxt = ` (누적 ${updated.correct}문제!)`;
         renderQuizRankings(getMembersList());
-        await fbRequest(`/quiz_scores/${encodeURIComponent(activeMember.id)}`, "PUT", updated);
+        fb.className = "q-feedback show ok";
+        fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!${escapeHtml(totalCorrectTxt)}</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+        const fbs = document.getElementById("fbSpeakBtn");
+        if (fbs) fbs.onclick = () => speakEn(item.en);
+        try {
+          await fbRequest(`/quiz_scores/${encodeURIComponent(activeMember.id)}`, "PUT", updated);
+        } catch (e) { console.error(e); }
+      } else {
+        fb.className = "q-feedback show ok";
+        fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+        const fbs = document.getElementById("fbSpeakBtn");
+        if (fbs) fbs.onclick = () => speakEn(item.en);
       }
-      fb.className = "q-feedback show ok";
-      fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!${escapeHtml(totalCorrectTxt)}</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
-      const fbs = document.getElementById("fbSpeakBtn");
-      if (fbs) fbs.onclick = () => speakEn(item.en);
     } else {
       qStreak = 0;
       qWrongInRound.push(item);
       fb.className = "q-feedback show err";
-      fb.innerHTML = `<strong>아쉬워요! 정답은:</strong><br/>${escapeHtml(item.en)}`;
+      fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>아쉬워요! 정답은:</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+      const fbs = document.getElementById("fbSpeakBtn");
+      if (fbs) fbs.onclick = () => speakEn(item.en);
     }
     document.getElementById("qStreakNum").textContent = String(qStreak);
-    const chk = document.getElementById("qCheckBtn");
-    chk.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
-    chk.className = "q-btn-check next";
-    chk.disabled = false;
   });
 
   document.getElementById("qRetryWrongBtn").addEventListener("click", () => startQuizRound([...qWrongInRound]));
