@@ -956,6 +956,231 @@
     text-align: center;
     padding: 4px 8px;
   }
+
+  /* Main Mode Tabs */
+  .main-nav-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: var(--shadow);
+  }
+  .main-nav-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    background: transparent;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .main-nav-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 6px rgba(47, 111, 78, 0.2);
+  }
+  .main-nav-btn.quiz-active {
+    background: #2563EB;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+
+  /* Quiz Section */
+  .quiz-toolbar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .quiz-toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .quiz-select {
+    border: 1.5px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+  }
+  .quiz-sky-box {
+    background: url("quiz-bg.jpg") center / cover no-repeat;
+    border-radius: 18px;
+    padding: 16px 14px 18px;
+    box-shadow: var(--shadow);
+    color: #1E293B;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .q-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .q-streak {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 2px 0 #DC2626;
+  }
+  .q-progress-wrap {
+    flex: 1;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: repeating-linear-gradient(-45deg, #4ADE80, #4ADE80 8px, #22C55E 8px, #22C55E 16px);
+    transition: width 0.25s ease;
+  }
+  .q-progress-txt {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .q-card-wrap {
+    position: relative;
+  }
+  .q-tags {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+    margin-bottom: -2px;
+  }
+  .q-tag {
+    background: #3B82F6;
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px 8px 0 0;
+  }
+  .q-card {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 8px 22px rgba(30, 64, 115, 0.14);
+  }
+  .q-ko {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1E293B;
+    margin: 0 0 14px;
+    line-height: 1.45;
+  }
+  .q-answer-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    min-height: 46px;
+    padding: 10px 0;
+    border-top: 1.5px solid #F1F5F9;
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .q-placeholder {
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .q-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 2px;
+  }
+  .q-tile {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    box-shadow: 0 3px 0 #CBD5E1;
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E293B;
+    cursor: pointer;
+  }
+  .q-tile.used {
+    opacity: 0.22;
+    pointer-events: none;
+    box-shadow: none;
+  }
+  .q-tile.placed {
+    background: #F8FAFC;
+    border-color: #93C5FD;
+    box-shadow: 0 2px 0 #93C5FD;
+    padding: 7px 11px;
+    font-size: 14px;
+  }
+  .q-feedback {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .q-feedback.err { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+  .q-feedback.rev { background: #F3E8FF; color: #581C87; border: 1px solid #D8B4FE; }
+  .q-bottom-bar {
+    display: flex;
+    gap: 10px;
+  }
+  .q-btn-reveal {
+    width: 96px;
+    border-radius: 12px;
+    background: #9333EA;
+    box-shadow: 0 3px 0 #7E22CE;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 6px;
+  }
+  .q-btn-check {
+    flex: 1;
+    border-radius: 12px;
+    background: #94A3B8;
+    box-shadow: 0 3px 0 #64748B;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 12px;
+  }
+  .q-btn-check.ready { background: #22C55E; box-shadow: 0 3px 0 #16A34A; }
+  .q-btn-check.next { background: #2563EB; box-shadow: 0 3px 0 #1D4ED8; }
+  .q-btn-check:disabled { opacity: 0.7; cursor: default; }
 </style>
 </head>
 <body>
@@ -981,6 +1206,13 @@
     </div>
   </header>
 
+  <!-- Main Mode Tabs -->
+  <nav class="main-nav-tabs" aria-label="메뉴 전환">
+    <button class="main-nav-btn active" id="navStudyBtn" type="button">📋 스터디 인증표</button>
+    <button class="main-nav-btn" id="navQuizBtn" type="button">🧩 유닛 1~75 퀴즈</button>
+  </nav>
+
+  <div id="studyMainView" style="display:flex; flex-direction:column; gap:13px;">
   <!-- Top Rankings: Today Order & Monthly Total -->
   <section class="rank-grid" aria-label="오늘과 이달의 인증 순위">
     <div class="rank-card">
@@ -997,6 +1229,15 @@
       </div>
       <div class="rank-list" id="monthRankList"></div>
     </div>
+  </section>
+
+  <!-- Quiz Ranking Summary on Study Tab -->
+  <section class="rank-card" aria-label="영어 문장 퀴즈 랭킹">
+    <div class="rank-head">
+      <span>🧩 영어 문장 퀴즈 랭킹</span>
+      <span class="rank-sub" id="quizRankSubStudy">누적 정답 수</span>
+    </div>
+    <div class="rank-list" id="quizRankListStudy"></div>
   </section>
 
   <!-- Compact Monthly Performance Graph -->
@@ -1058,6 +1299,154 @@
   <section class="goals-grid" id="goalsGrid"></section>
 
   <div class="foot-tip">목표 횟수(주 1~7회)에 따라 인증 칸 크기가 자동으로 달라져요</div>
+  </div><!-- /studyMainView -->
+
+  <!-- Collaborative Unit 1~75 Quiz View -->
+  <div id="quizMainView" style="display:none; flex-direction:column; gap:13px;">
+    <section class="quiz-toolbar">
+      <div class="quiz-toolbar-row">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="quizMemberSelect" style="font-size:12.5px; font-weight:700; color:var(--ink-muted);">내 이름</label>
+          <select class="quiz-select" id="quizMemberSelect"></select>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-primary" id="openQuizAddBtn" type="button">+ 예문 추가</button>
+          <button class="btn-ghost" id="openQuizListBtn" type="button">📚 예문 목록</button>
+        </div>
+      </div>
+      <div class="quiz-toolbar-row">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:12.5px; font-weight:700; color:var(--ink-muted);">문제 범위</span>
+          <select class="quiz-select" id="quizUnitStart" aria-label="시작 유닛"></select>
+          <span style="font-weight:700; color:var(--ink-muted);">~</span>
+          <select class="quiz-select" id="quizUnitEnd" aria-label="끝 유닛"></select>
+        </div>
+        <span class="rank-sub" id="unitCoverageInfo">0 / 75 유닛 채워짐</span>
+      </div>
+    </section>
+
+    <section class="rank-card">
+      <div class="rank-head">
+        <span>🏆 퀴즈 정답 랭킹</span>
+        <span class="rank-sub">이름 선택 후 맞히면 자동 누적</span>
+      </div>
+      <div class="rank-list" id="quizRankList"></div>
+    </section>
+
+    <div class="quiz-sky-box" id="quizPlayBox">
+      <div class="q-top-bar">
+        <div class="q-streak">🔥 <span id="qStreakNum">0</span></div>
+        <div class="q-progress-wrap">
+          <div class="q-progress-fill" id="qProgressFill" style="width:20%;"></div>
+        </div>
+        <span class="q-progress-txt" id="qProgressTxt">0/0</span>
+      </div>
+
+      <div id="qEmptyBox" class="q-card" style="display:none; text-align:center; padding:28px 16px;">
+        <div style="font-size:32px; margin-bottom:6px;">📝</div>
+        <div style="font-weight:800; font-size:16px; margin-bottom:6px;">이 유닛엔 아직 예문이 없어요</div>
+        <div style="font-size:13px; color:#64748B; margin-bottom:14px;">위의 <strong>+ 예문 추가</strong> 버튼을 눌러 다 같이 채워 보세요!</div>
+        <button class="btn-primary" id="qEmptyAddBtn" type="button">+ 이 유닛에 예문 넣기</button>
+      </div>
+
+      <div id="qActiveWrap" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="q-card-wrap">
+          <div class="q-tags">
+            <span class="q-tag" id="qTagUnit">Unit 1</span>
+            <span class="q-tag" id="qTagAuthor" style="background:#0EA5E9;">by 스터디원</span>
+          </div>
+          <div class="q-card">
+            <p class="q-ko" id="qKoPrompt"></p>
+            <div class="q-answer-line" id="qAnswerLine"></div>
+            <div class="q-feedback" id="qFeedbackBox"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+              <div style="display:flex; gap:6px;">
+                <button class="btn-ghost" id="qClearBtn" type="button" style="padding:5px 10px; font-size:12px;">↺ 비우기</button>
+                <button class="btn-ghost" id="qHintBtn" type="button" style="padding:5px 10px; font-size:12px;">💡 첫 단어</button>
+              </div>
+              <button class="btn-ghost" id="qSpeakBtn" type="button" style="padding:6px 11px; font-size:14px;">🔊 듣기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-bank" id="qWordBank"></div>
+
+        <div class="q-bottom-bar">
+          <button class="q-btn-reveal" id="qRevealBtn" type="button">✓ 정답 보기</button>
+          <button class="q-btn-check" id="qCheckBtn" type="button" disabled>확인</button>
+        </div>
+      </div>
+
+      <div id="qSummaryBox" class="q-card" style="display:none; text-align:center; padding:26px 16px;">
+        <div style="font-size:40px; margin-bottom:6px;" id="qSumEmoji">🍉</div>
+        <div style="font-size:20px; font-weight:800; margin-bottom:4px;" id="qSumTitle">라운드 완료!</div>
+        <div style="font-size:13.5px; color:#64748B; margin-bottom:16px;" id="qSumSub"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn-primary" id="qRetryWrongBtn" type="button" style="display:none; justify-content:center;">틀린 문제만 다시 풀기</button>
+          <button class="btn-primary" id="qRestartBtn" type="button" style="justify-content:center; background:#2563EB;">다시 풀기</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /quizMainView -->
+</div>
+
+<!-- Quiz Add / List Modal -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal" role="dialog" aria-modal="true" style="max-height:86vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="quizModalTitle" style="margin:0;">🧩 유닛 1~75 예문 채우기</h3>
+      <button class="btn-ghost" id="closeQuizModalBtn" type="button" style="padding:5px 10px;">✕</button>
+    </div>
+    <div class="view-tabs" style="margin-bottom:12px; width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
+      <button class="view-tab active" id="qTabAdd" type="button">+ 하나씩</button>
+      <button class="view-tab" id="qTabBulk" type="button">📋 여러 줄</button>
+      <button class="view-tab" id="qTabList" type="button">📚 목록</button>
+    </div>
+
+    <div id="qPanelAdd">
+      <input type="hidden" id="qEditId" value="">
+      <div class="field">
+        <label for="qInputUnit">유닛 (1 ~ 75)</label>
+        <select id="qInputUnit" class="quiz-select" style="width:100%;"></select>
+      </div>
+      <div class="field">
+        <label for="qInputEn">영어 문장 *</label>
+        <input id="qInputEn" type="text" placeholder="예: I would go swimming every morning.">
+      </div>
+      <div class="field">
+        <label for="qInputKo">한국어 뜻 *</label>
+        <input id="qInputKo" type="text" placeholder="예: 나는 매일 아침 수영하러 가곤 했어.">
+      </div>
+      <div class="field">
+        <label for="qInputDist">함정 단어 (선택 · 쉼표로 구분)</label>
+        <input id="qInputDist" type="text" placeholder="예: mornings, swim">
+      </div>
+      <div id="qAddMsg" style="font-size:12px; font-weight:700; min-height:18px; margin-bottom:8px;"></div>
+      <button class="btn-primary" id="qSaveBtn" type="button" style="width:100%; justify-content:center;">모두의 퀴즈에 저장</button>
+    </div>
+
+    <div id="qPanelBulk" style="display:none;">
+      <div class="field">
+        <label for="qBulkUnit">기본 유닛 (1 ~ 75)</label>
+        <select id="qBulkUnit" class="quiz-select" style="width:100%;"></select>
+      </div>
+      <p style="font-size:12px; color:var(--ink-muted); margin:0 0 8px;">
+        한 줄에 <strong>영어 문장 | 한국어 뜻</strong> 형식으로 여러 줄 붙여넣으세요.<br>
+        (줄 앞에 <code>3 | 영어 | 뜻</code> 처럼 유닛 번호를 써도 돼요!)
+      </p>
+      <textarea id="qBulkText" rows="6" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-family:inherit;" placeholder="I used to live in Seoul. | 나는 서울에 살곤 했어.&#10;2 | What brings you here? | 무슨 일로 오셨어요?"></textarea>
+      <div id="qBulkMsg" style="font-size:12px; font-weight:700; min-height:18px; margin:6px 0;"></div>
+      <button class="btn-primary" id="qBulkSaveBtn" type="button" style="width:100%; justify-content:center;">한꺼번에 등록하기</button>
+    </div>
+
+    <div id="qPanelList" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12.5px; font-weight:700; color:var(--ink-muted);" id="qListCountTxt">총 0개</span>
+        <select id="qListFilterUnit" class="quiz-select" style="padding:5px 8px; font-size:12px;"></select>
+      </div>
+      <div id="qSentenceList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Edit / Add Member Modal -->
@@ -1151,7 +1540,9 @@
     title: "오이네 스터디 인증표",
     masterPin: "",
     members: {},
-    checks: {}
+    checks: {},
+    quizSentences: {},
+    quizScores: {}
   };
 
   const STUDY_START_STR = "2026-12-07"; // 2주 스터디 시작일 (월요일)
@@ -1216,8 +1607,10 @@
         state.masterPin = data.masterPin || "";
         state.members = data.members && typeof data.members === "object" ? data.members : {};
         state.checks = data.checks && typeof data.checks === "object" ? data.checks : {};
+        state.quizSentences = data.quiz_sentences && typeof data.quiz_sentences === "object" ? data.quiz_sentences : {};
+        state.quizScores = data.quiz_scores && typeof data.quiz_scores === "object" ? data.quiz_scores : {};
       } else {
-        state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {} };
+        state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {}, quizSentences: {}, quizScores: {} };
       }
       render();
     } catch (e) {
@@ -1458,11 +1851,44 @@
     }
   }
 
+  function renderQuizRankings(members) {
+    const scores = state.quizScores || {};
+    const ranked = members
+      .map((m) => ({
+        member: m,
+        correct: Number(scores[m.id]?.correct || 0),
+        bestStreak: Number(scores[m.id]?.bestStreak || 0)
+      }))
+      .filter((x) => x.correct > 0)
+      .sort((a, b) => b.correct - a.correct || b.bestStreak - a.bestStreak);
+
+    [document.getElementById("quizRankListStudy"), document.getElementById("quizRankList")].forEach((el) => {
+      if (!el) return;
+      el.innerHTML = "";
+      if (!ranked.length) {
+        const empty = document.createElement("span");
+        empty.className = "rank-empty";
+        empty.textContent = "아직 퀴즈 정답 기록이 없어요. 첫 도전자에 도전해 보세요!";
+        el.appendChild(empty);
+        return;
+      }
+      ranked.slice(0, 8).forEach((item, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill" + (idx === 0 ? " top1" : "");
+        const medal = MEDALS[idx] || `${idx + 1}위`;
+        pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.correct}문제</span>`;
+        el.appendChild(pill);
+      });
+    });
+  }
+
   function render() {
     const members = getMembersList();
     const dates = getWeekDates(weekOffset);
     const todayStr = getTodayStr();
     const masterOn = isMasterUnlocked();
+    renderQuizRankings(members);
+    if (typeof syncQuizSelectors === "function") syncQuizSelectors(members);
 
     document.getElementById("studyTitleText").textContent = state.title || "오이네 스터디 인증표";
     const masterBtn = document.getElementById("masterBtn");
@@ -2067,6 +2493,559 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) syncFromServer();
   });
+
+  // --- Collaborative Unit 1~75 English Sentence Quiz ---
+  let mainMode = sessionStorage.getItem("study:mainMode") || "study";
+  let quizUnitStart = Number(localStorage.getItem("study:quizUnitStart") || 1);
+  let quizUnitEnd = Number(localStorage.getItem("study:quizUnitEnd") || 75);
+  let selectedQuizMemberId = localStorage.getItem("study:quizMemberId") || "";
+
+  let qQueue = [];
+  let qIndex = 0;
+  let qTokens = [];
+  let qPlacedIds = [];
+  let qStreak = 0;
+  let qRoundCorrect = 0;
+  let qWrongInRound = [];
+  let qChecked = false;
+
+  function setMainMode(mode) {
+    mainMode = mode;
+    sessionStorage.setItem("study:mainMode", mode);
+    document.getElementById("studyMainView").style.display = mode === "study" ? "flex" : "none";
+    document.getElementById("quizMainView").style.display = mode === "quiz" ? "flex" : "none";
+    document.getElementById("navStudyBtn").className = "main-nav-btn" + (mode === "study" ? " active" : "");
+    document.getElementById("navQuizBtn").className = "main-nav-btn" + (mode === "quiz" ? " quiz-active" : "");
+    if (mode === "quiz" && !qQueue.length) startQuizRound();
+  }
+
+  document.getElementById("navStudyBtn").addEventListener("click", () => setMainMode("study"));
+  document.getElementById("navQuizBtn").addEventListener("click", () => setMainMode("quiz"));
+
+  function populateUnitDropdowns() {
+    const startSel = document.getElementById("quizUnitStart");
+    const endSel = document.getElementById("quizUnitEnd");
+    const addSel = document.getElementById("qInputUnit");
+    const bulkSel = document.getElementById("qBulkUnit");
+    const filterSel = document.getElementById("qListFilterUnit");
+    if (startSel.options.length > 0) return;
+
+    const allOpt = document.createElement("option");
+    allOpt.value = "0";
+    allOpt.textContent = "전체 유닛";
+    filterSel.appendChild(allOpt);
+
+    for (let u = 1; u <= 75; u++) {
+      [startSel, endSel, addSel, bulkSel, filterSel].forEach((sel) => {
+        const opt = document.createElement("option");
+        opt.value = String(u);
+        opt.textContent = `Unit ${u}`;
+        sel.appendChild(opt);
+      });
+    }
+    startSel.value = String(quizUnitStart);
+    endSel.value = String(quizUnitEnd);
+    addSel.value = String(quizUnitStart);
+    bulkSel.value = String(quizUnitStart);
+  }
+
+  function getQuizSentencesList() {
+    return Object.values(state.quizSentences || {})
+      .filter((s) => s && s.id && s.en && s.ko)
+      .map((s) => ({ ...s, unit: Number(s.unit) || 1 }))
+      .sort((a, b) => a.unit - b.unit || (a.createdAt || 0) - (b.createdAt || 0));
+  }
+
+  function syncQuizSelectors(members) {
+    populateUnitDropdowns();
+    const sel = document.getElementById("quizMemberSelect");
+    const prev = selectedQuizMemberId || sel.value;
+    sel.innerHTML = "";
+    const guest = document.createElement("option");
+    guest.value = "";
+    guest.textContent = "이름 선택 (랭킹 기록)";
+    sel.appendChild(guest);
+    members.forEach((m) => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = `${m.emoji || "🥒"} ${m.name}`;
+      sel.appendChild(opt);
+    });
+    if (prev && members.some((m) => m.id === prev)) {
+      sel.value = prev;
+      selectedQuizMemberId = prev;
+    }
+    const allSents = getQuizSentencesList();
+    const filledUnits = new Set(allSents.map((s) => s.unit));
+    document.getElementById("unitCoverageInfo").textContent = `${filledUnits.size} / 75 유닛 채워짐 (총 ${allSents.length}문장)`;
+  }
+
+  document.getElementById("quizMemberSelect").addEventListener("change", (e) => {
+    const val = e.target.value;
+    if (!val) {
+      selectedQuizMemberId = "";
+      localStorage.removeItem("study:quizMemberId");
+      return;
+    }
+    const member = getMembersList().find((m) => m.id === val);
+    if (member && !isMemberUnlocked(member)) {
+      requestUnlockMember(member, () => {
+        selectedQuizMemberId = val;
+        localStorage.setItem("study:quizMemberId", val);
+      });
+      if (!isMemberUnlocked(member)) {
+        e.target.value = selectedQuizMemberId || "";
+      }
+    } else {
+      selectedQuizMemberId = val;
+      localStorage.setItem("study:quizMemberId", val);
+    }
+  });
+
+  function onUnitRangeChange() {
+    let s = Number(document.getElementById("quizUnitStart").value || 1);
+    let e = Number(document.getElementById("quizUnitEnd").value || 75);
+    if (s > e) {
+      e = s;
+      document.getElementById("quizUnitEnd").value = String(e);
+    }
+    quizUnitStart = s;
+    quizUnitEnd = e;
+    localStorage.setItem("study:quizUnitStart", String(s));
+    localStorage.setItem("study:quizUnitEnd", String(e));
+    startQuizRound();
+  }
+  document.getElementById("quizUnitStart").addEventListener("change", onUnitRangeChange);
+  document.getElementById("quizUnitEnd").addEventListener("change", onUnitRangeChange);
+
+  function tokenizeEn(en) {
+    const trimmed = en.trim();
+    let punct = "";
+    let core = trimmed;
+    const m = trimmed.match(/([.?!]+)$/);
+    if (m) {
+      punct = m[1];
+      core = trimmed.slice(0, -punct.length).trim();
+    }
+    return { words: core.split(/\s+/).filter(Boolean), punct };
+  }
+
+  function shuffleArr(arr) {
+    const c = [...arr];
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  }
+
+  function startQuizRound(customList) {
+    const all = getQuizSentencesList();
+    const filtered = customList || all.filter((s) => s.unit >= quizUnitStart && s.unit <= quizUnitEnd);
+    document.getElementById("qSummaryBox").style.display = "none";
+
+    if (!filtered.length) {
+      qQueue = [];
+      document.getElementById("qEmptyBox").style.display = "block";
+      document.getElementById("qActiveWrap").style.display = "none";
+      document.getElementById("qProgressTxt").textContent = "0/0";
+      document.getElementById("qProgressFill").style.width = "0%";
+      return;
+    }
+
+    document.getElementById("qEmptyBox").style.display = "none";
+    document.getElementById("qActiveWrap").style.display = "flex";
+    qQueue = shuffleArr(filtered);
+    qIndex = 0;
+    qRoundCorrect = 0;
+    qWrongInRound = [];
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    qChecked = false;
+    qPlacedIds = [];
+    const item = qQueue[qIndex];
+    const { words, punct } = tokenizeEn(item.en);
+    const dist = Array.isArray(item.distractors) ? item.distractors.filter(Boolean) : [];
+    qTokens = shuffleArr([...words, ...dist].map((w, i) => ({ id: "qt_" + i + "_" + w, word: w, used: false })));
+
+    const total = qQueue.length;
+    document.getElementById("qProgressTxt").textContent = `${qIndex + 1}/${total}`;
+    document.getElementById("qProgressFill").style.width = `${Math.max(10, Math.round(((qIndex + 1) / total) * 100))}%`;
+    document.getElementById("qStreakNum").textContent = String(qStreak);
+    document.getElementById("qTagUnit").textContent = `Unit ${item.unit}`;
+    document.getElementById("qTagAuthor").textContent = `by ${item.authorName || "스터디원"}`;
+    document.getElementById("qKoPrompt").textContent = item.ko;
+
+    const fb = document.getElementById("qFeedbackBox");
+    fb.className = "q-feedback";
+    fb.textContent = "";
+
+    const chk = document.getElementById("qCheckBtn");
+    chk.textContent = "확인";
+    chk.className = "q-btn-check";
+    chk.disabled = true;
+
+    renderQuizTiles(punct);
+  }
+
+  function renderQuizTiles(punctOverride) {
+    const item = qQueue[qIndex];
+    const punct = punctOverride !== undefined ? punctOverride : tokenizeEn(item.en).punct;
+    const line = document.getElementById("qAnswerLine");
+    line.innerHTML = "";
+
+    if (!qPlacedIds.length) {
+      const ph = document.createElement("span");
+      ph.className = "q-placeholder";
+      ph.textContent = "아래 단어 카드를 순서대로 눌러 보세요";
+      line.appendChild(ph);
+    } else {
+      qPlacedIds.forEach((tid) => {
+        const tok = qTokens.find((t) => t.id === tid);
+        if (!tok) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-tile placed";
+        b.textContent = tok.word;
+        b.onclick = () => {
+          if (qChecked) return;
+          tok.used = false;
+          qPlacedIds = qPlacedIds.filter((x) => x !== tid);
+          renderQuizTiles(punct);
+        };
+        line.appendChild(b);
+      });
+    }
+    if (punct) {
+      const p = document.createElement("span");
+      p.style.cssText = "font-size:18px;font-weight:800;color:#334155;margin-left:2px;";
+      p.textContent = punct;
+      line.appendChild(p);
+    }
+
+    const bank = document.getElementById("qWordBank");
+    bank.innerHTML = "";
+    qTokens.forEach((tok) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "q-tile" + (tok.used ? " used" : "");
+      b.textContent = tok.word;
+      b.onclick = () => {
+        if (qChecked || tok.used) return;
+        tok.used = true;
+        qPlacedIds.push(tok.id);
+        renderQuizTiles(punct);
+      };
+      bank.appendChild(b);
+    });
+
+    const chk = document.getElementById("qCheckBtn");
+    if (!qChecked) {
+      chk.disabled = qPlacedIds.length === 0;
+      chk.className = qPlacedIds.length > 0 ? "q-btn-check ready" : "q-btn-check";
+    }
+  }
+
+  function speakEn(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  document.getElementById("qClearBtn").addEventListener("click", () => {
+    if (qChecked) return;
+    qTokens.forEach((t) => (t.used = false));
+    qPlacedIds = [];
+    renderQuizTiles();
+  });
+
+  document.getElementById("qHintBtn").addEventListener("click", () => {
+    if (qChecked || !qQueue.length) return;
+    const { words } = tokenizeEn(qQueue[qIndex].en);
+    const nextW = words[qPlacedIds.length];
+    if (!nextW) return;
+    const cand = qTokens.find((t) => !t.used && t.word === nextW);
+    if (cand) {
+      cand.used = true;
+      qPlacedIds.push(cand.id);
+      renderQuizTiles();
+    }
+  });
+
+  document.getElementById("qSpeakBtn").addEventListener("click", () => {
+    if (qQueue[qIndex]) speakEn(qQueue[qIndex].en);
+  });
+
+  document.getElementById("qRevealBtn").addEventListener("click", () => {
+    if (qChecked || !qQueue.length) return;
+    const item = qQueue[qIndex];
+    qChecked = true;
+    qStreak = 0;
+    document.getElementById("qStreakNum").textContent = "0";
+    const fb = document.getElementById("qFeedbackBox");
+    fb.className = "q-feedback show rev";
+    fb.innerHTML = `<strong>👀 정답</strong><br/>${escapeHtml(item.en)}`;
+    speakEn(item.en);
+    const chk = document.getElementById("qCheckBtn");
+    chk.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
+    chk.className = "q-btn-check next";
+    chk.disabled = false;
+  });
+
+  document.getElementById("qCheckBtn").addEventListener("click", async () => {
+    if (!qQueue.length) return;
+    const item = qQueue[qIndex];
+    if (qChecked) {
+      qIndex++;
+      if (qIndex >= qQueue.length) {
+        document.getElementById("qActiveWrap").style.display = "none";
+        document.getElementById("qSummaryBox").style.display = "block";
+        document.getElementById("qSumEmoji").textContent = qRoundCorrect === qQueue.length ? "🏆" : "🍉";
+        document.getElementById("qSumTitle").textContent = qRoundCorrect === qQueue.length ? "완벽해요!" : "라운드 완료!";
+        document.getElementById("qSumSub").textContent = `Unit ${quizUnitStart}~${quizUnitEnd} · ${qQueue.length}문제 중 ${qRoundCorrect}문제 정답`;
+        const rBtn = document.getElementById("qRetryWrongBtn");
+        if (qWrongInRound.length) {
+          rBtn.style.display = "flex";
+          rBtn.textContent = `틀린 ${qWrongInRound.length}문제만 다시 풀기`;
+        } else {
+          rBtn.style.display = "none";
+        }
+      } else {
+        renderQuizQuestion();
+      }
+      return;
+    }
+
+    const { words } = tokenizeEn(item.en);
+    const userWords = qPlacedIds.map((id) => qTokens.find((t) => t.id === id)?.word || "");
+    const ok = userWords.join(" ") === words.join(" ");
+    qChecked = true;
+
+    const fb = document.getElementById("qFeedbackBox");
+    if (ok) {
+      qStreak++;
+      qRoundCorrect++;
+      fb.className = "q-feedback show ok";
+      fb.innerHTML = `<strong>🎉 정답이에요!</strong><br/>${escapeHtml(item.en)}`;
+      speakEn(item.en);
+
+      if (selectedQuizMemberId) {
+        const prev = state.quizScores[selectedQuizMemberId] || { correct: 0, attempts: 0, bestStreak: 0 };
+        const updated = {
+          correct: Number(prev.correct || 0) + 1,
+          attempts: Number(prev.attempts || 0) + 1,
+          bestStreak: Math.max(Number(prev.bestStreak || 0), qStreak),
+          updatedAt: Date.now()
+        };
+        state.quizScores[selectedQuizMemberId] = updated;
+        renderQuizRankings(getMembersList());
+        await fbRequest(`/quiz_scores/${encodeURIComponent(selectedQuizMemberId)}`, "PUT", updated);
+      }
+    } else {
+      qStreak = 0;
+      qWrongInRound.push(item);
+      fb.className = "q-feedback show err";
+      fb.innerHTML = `<strong>아쉬워요! 정답은:</strong><br/>${escapeHtml(item.en)}`;
+    }
+    document.getElementById("qStreakNum").textContent = String(qStreak);
+    const chk = document.getElementById("qCheckBtn");
+    chk.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
+    chk.className = "q-btn-check next";
+    chk.disabled = false;
+  });
+
+  document.getElementById("qRetryWrongBtn").addEventListener("click", () => startQuizRound([...qWrongInRound]));
+  document.getElementById("qRestartBtn").addEventListener("click", () => startQuizRound());
+
+  // Collaborative Sentence Add / Bulk / List Modal
+  function switchQuizModalTab(name) {
+    document.getElementById("qTabAdd").classList.toggle("active", name === "add");
+    document.getElementById("qTabBulk").classList.toggle("active", name === "bulk");
+    document.getElementById("qTabList").classList.toggle("active", name === "list");
+    document.getElementById("qPanelAdd").style.display = name === "add" ? "block" : "none";
+    document.getElementById("qPanelBulk").style.display = name === "bulk" ? "block" : "none";
+    document.getElementById("qPanelList").style.display = name === "list" ? "block" : "none";
+    if (name === "list") renderQuizSentenceList();
+  }
+
+  function openQuizModal(tab) {
+    populateUnitDropdowns();
+    document.getElementById("qEditId").value = "";
+    document.getElementById("qInputEn").value = "";
+    document.getElementById("qInputKo").value = "";
+    document.getElementById("qInputDist").value = "";
+    document.getElementById("qAddMsg").textContent = "";
+    document.getElementById("qBulkMsg").textContent = "";
+    switchQuizModalTab(tab || "add");
+    document.getElementById("quizModal").classList.add("open");
+  }
+
+  document.getElementById("openQuizAddBtn").addEventListener("click", () => openQuizModal("add"));
+  document.getElementById("qEmptyAddBtn").addEventListener("click", () => openQuizModal("add"));
+  document.getElementById("openQuizListBtn").addEventListener("click", () => openQuizModal("list"));
+  document.getElementById("closeQuizModalBtn").addEventListener("click", () => document.getElementById("quizModal").classList.remove("open"));
+  document.getElementById("quizModal").addEventListener("click", (e) => {
+    if (e.target.id === "quizModal") document.getElementById("quizModal").classList.remove("open");
+  });
+  document.getElementById("qTabAdd").addEventListener("click", () => switchQuizModalTab("add"));
+  document.getElementById("qTabBulk").addEventListener("click", () => switchQuizModalTab("bulk"));
+  document.getElementById("qTabList").addEventListener("click", () => switchQuizModalTab("list"));
+
+  function getCurrentAuthorName() {
+    if (!selectedQuizMemberId) return "스터디원";
+    const m = getMembersList().find((x) => x.id === selectedQuizMemberId);
+    return m ? `${m.emoji || ""} ${m.name}`.trim() : "스터디원";
+  }
+
+  document.getElementById("qSaveBtn").addEventListener("click", async () => {
+    const unit = Number(document.getElementById("qInputUnit").value || 1);
+    const en = document.getElementById("qInputEn").value.trim();
+    const ko = document.getElementById("qInputKo").value.trim();
+    const distRaw = document.getElementById("qInputDist").value.trim();
+    const editId = document.getElementById("qEditId").value.trim();
+    const msg = document.getElementById("qAddMsg");
+
+    if (!en || !ko) {
+      msg.style.color = "#DC2626";
+      msg.textContent = "영어 문장과 한국어 뜻을 모두 입력해 주세요.";
+      return;
+    }
+
+    const id = editId || ("qs_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
+    const obj = {
+      id,
+      unit,
+      en,
+      ko,
+      distractors: distRaw ? distRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+      authorId: selectedQuizMemberId || "",
+      authorName: getCurrentAuthorName(),
+      createdAt: Date.now()
+    };
+    state.quizSentences[id] = obj;
+    msg.style.color = "#16A34A";
+    msg.textContent = `Unit ${unit}에 저장했어요!`;
+    await fbRequest(`/quiz_sentences/${encodeURIComponent(id)}`, "PUT", obj);
+    syncQuizSelectors(getMembersList());
+    startQuizRound();
+    setTimeout(() => {
+      document.getElementById("qInputEn").value = "";
+      document.getElementById("qInputKo").value = "";
+      document.getElementById("qInputDist").value = "";
+      document.getElementById("qEditId").value = "";
+    }, 350);
+  });
+
+  document.getElementById("qBulkSaveBtn").addEventListener("click", async () => {
+    const defaultUnit = Number(document.getElementById("qBulkUnit").value || 1);
+    const raw = document.getElementById("qBulkText").value.trim();
+    const msg = document.getElementById("qBulkMsg");
+    if (!raw) return;
+
+    const lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const tasks = [];
+    lines.forEach((line, idx) => {
+      const parts = line.split(/\s*\|\s*/);
+      let unit = defaultUnit;
+      let en = "";
+      let ko = "";
+      if (parts.length >= 3 && /^\d+$/.test(parts[0])) {
+        unit = Math.min(75, Math.max(1, Number(parts[0])));
+        en = parts[1];
+        ko = parts[2];
+      } else if (parts.length >= 2) {
+        en = parts[0];
+        ko = parts[1];
+      }
+      if (en && ko) {
+        const id = "qs_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000);
+        const obj = {
+          id,
+          unit,
+          en: en.trim(),
+          ko: ko.trim(),
+          distractors: [],
+          authorId: selectedQuizMemberId || "",
+          authorName: getCurrentAuthorName(),
+          createdAt: Date.now() + idx
+        };
+        state.quizSentences[id] = obj;
+        tasks.push(fbRequest(`/quiz_sentences/${encodeURIComponent(id)}`, "PUT", obj));
+      }
+    });
+
+    if (!tasks.length) {
+      msg.style.color = "#DC2626";
+      msg.textContent = "형식(영어 문장 | 한국어 뜻)을 확인해 주세요.";
+      return;
+    }
+    await Promise.all(tasks);
+    document.getElementById("qBulkText").value = "";
+    msg.style.color = "#16A34A";
+    msg.textContent = `${tasks.length}개 예문을 모두 등록했어요!`;
+    syncQuizSelectors(getMembersList());
+    startQuizRound();
+  });
+
+  function renderQuizSentenceList() {
+    const filterU = Number(document.getElementById("qListFilterUnit").value || 0);
+    const list = getQuizSentencesList().filter((s) => !filterU || s.unit === filterU);
+    document.getElementById("qListCountTxt").textContent = `총 ${list.length}개`;
+    const box = document.getElementById("qSentenceList");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.innerHTML = `<div class="empty-note">등록된 예문이 없어요.</div>`;
+      return;
+    }
+    list.forEach((item) => {
+      const el = document.createElement("div");
+      el.style.cssText = "border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--surface-2);";
+      el.innerHTML = `
+        <div style="font-size:11px; font-weight:700; color:var(--accent); margin-bottom:2px;">Unit ${item.unit} · ${escapeHtml(item.authorName || "스터디원")}</div>
+        <div style="font-size:13.5px; font-weight:700;">${escapeHtml(item.en)}</div>
+        <div style="font-size:12.5px; color:var(--ink-muted); margin:2px 0 6px;">${escapeHtml(item.ko)}</div>
+        <div style="display:flex; gap:6px; justify-content:flex-end;">
+          <button class="btn-ghost" type="button" style="padding:3px 8px; font-size:11px;" data-qedit="${escapeHtml(item.id)}">수정</button>
+          <button class="btn-danger" type="button" style="padding:3px 8px; font-size:11px;" data-qdel="${escapeHtml(item.id)}">삭제</button>
+        </div>
+      `;
+      box.appendChild(el);
+    });
+
+    box.querySelectorAll("[data-qedit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const it = state.quizSentences[btn.dataset.qedit];
+        if (!it) return;
+        switchQuizModalTab("add");
+        document.getElementById("qEditId").value = it.id;
+        document.getElementById("qInputUnit").value = String(it.unit || 1);
+        document.getElementById("qInputEn").value = it.en;
+        document.getElementById("qInputKo").value = it.ko;
+        document.getElementById("qInputDist").value = (it.distractors || []).join(", ");
+      });
+    });
+
+    box.querySelectorAll("[data-qdel]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.qdel;
+        delete state.quizSentences[id];
+        renderQuizSentenceList();
+        syncQuizSelectors(getMembersList());
+        await fbRequest(`/quiz_sentences/${encodeURIComponent(id)}`, "DELETE");
+        startQuizRound();
+      });
+    });
+  }
+
+  document.getElementById("qListFilterUnit").addEventListener("change", renderQuizSentenceList);
+  if (mainMode === "quiz") setMainMode("quiz");
 })();
 </script>
 </body>
