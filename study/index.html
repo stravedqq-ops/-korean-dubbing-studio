@@ -2573,7 +2573,13 @@
       const foot = document.createElement("div");
       foot.className = "goal-card-foot";
       const wSpan = document.createElement("span");
-      wSpan.textContent = `주 ${t}회 목표 · ${checked.length}/${t} 완료`;
+      let statusNote = "";
+      if (checked.length >= t) {
+        statusNote = ` ❤️👼 자랑스러워! ${m.name}오이야!`;
+      } else if (checked.length === 0) {
+        statusNote = ` 😈🔥 똑똑.. ${m.name} 오이 자니..?`;
+      }
+      wSpan.textContent = `주 ${t}회 목표 · ${checked.length}/${t} 완료${statusNote}`;
       const eSpan = document.createElement("span");
       eSpan.textContent = masterOn ? "관리자 수정" : (m.pin ? "비번 입력 후 수정" : "눌러서 수정");
       foot.appendChild(wSpan);
