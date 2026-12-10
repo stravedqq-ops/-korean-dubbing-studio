@@ -316,6 +316,55 @@
     color: var(--ink-muted);
   }
 
+  .penalty-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .penalty-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .penalty-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .rank-pill.warn {
+    background: var(--warm-soft);
+    color: var(--warm);
+  }
+
+  .rank-pill.warn .rank-time {
+    color: var(--warm);
+    opacity: 0.85;
+  }
+
+  .rank-pill.expel {
+    background: rgba(198, 59, 59, 0.14);
+    color: var(--danger);
+    border: 1px solid rgba(198, 59, 59, 0.35);
+  }
+
+  .rank-pill.expel .rank-time {
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .rank-pill.ok {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
   /* Compact Monthly Performance Chart */
   .chart-card {
     background: var(--surface);
@@ -1290,6 +1339,22 @@
     </div>
   </section>
 
+  <!-- Weekly Penalty & Monthly Expulsion Board -->
+  <section class="penalty-card" aria-label="주간 벌점 및 퇴출 현황">
+    <div class="rank-head">
+      <span>🚨 주간 벌점 · 퇴출 현황</span>
+      <span class="rank-sub" id="penaltyRuleSub">주간 목표 미달 경고 1점 · 월 3점 퇴출</span>
+    </div>
+    <div class="penalty-block">
+      <div class="penalty-label" id="lastWeekPenaltyLabel">지난주 벌점 정산 (매주 월 00:00)</div>
+      <div class="rank-list" id="lastWeekPenaltyList"></div>
+    </div>
+    <div class="penalty-block">
+      <div class="penalty-label" id="monthPenaltyLabel">이번 달 누적 경고</div>
+      <div class="rank-list" id="monthPenaltyList"></div>
+    </div>
+  </section>
+
   <!-- Quiz Ranking & Hall of Fame on Study Tab -->
   <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
     <div class="rank-card">
@@ -1962,6 +2027,119 @@
         row.appendChild(bg);
         row.appendChild(val);
         chartRows.appendChild(row);
+      });
+    }
+
+    renderPenaltyBoard(members);
+  }
+
+  function renderPenaltyBoard(members) {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const startMon = parseLocalDate(STUDY_START_STR);
+
+    const settledWeeks = [];
+    for (let offset = 0; offset < 200; offset++) {
+      const weekDates = getWeekDates(offset);
+      const sun = weekDates[6];
+      const settleTime = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 1, 0, 0, 0, 0);
+      if (now < settleTime) break;
+
+      const penalties = [];
+      members.forEach((m) => {
+        if (m.createdAt && m.createdAt >= settleTime.getTime()) return;
+        const checked = getCheckedDatesInWeek(m.id, weekDates).length;
+        const target = m.target || 7;
+        if (checked < target) {
+          penalties.push({ member: m, checked, target });
+        }
+      });
+      settledWeeks.push({ offset, weekDates, settleTime, penalties });
+    }
+
+    const lastLabelEl = document.getElementById("lastWeekPenaltyLabel");
+    const lastListEl = document.getElementById("lastWeekPenaltyList");
+    const monthLabelEl = document.getElementById("monthPenaltyLabel");
+    const monthListEl = document.getElementById("monthPenaltyList");
+    if (!lastLabelEl || !lastListEl || !monthLabelEl || !monthListEl) return;
+
+    monthLabelEl.textContent = `${curMonth + 1}월 누적 경고 · 퇴출 (3점 퇴출)`;
+    lastListEl.textContent = "";
+    monthListEl.textContent = "";
+
+    if (settledWeeks.length === 0) {
+      const firstSettle = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + 7, 0, 0, 0, 0);
+      lastLabelEl.textContent = `첫 벌점 정산 예정 · ${firstSettle.getMonth() + 1}.${firstSettle.getDate()}(월) 00:00`;
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "1주차(12.7~12.13) 종료 후 월요일 00시에 벌점자가 표시돼요.";
+      lastListEl.appendChild(empty);
+
+      const mEmpty = document.createElement("span");
+      mEmpty.className = "rank-empty";
+      mEmpty.textContent = "아직 이번 달 누적 경고자가 없어요.";
+      monthListEl.appendChild(mEmpty);
+      return;
+    }
+
+    const lastSettled = settledWeeks[settledWeeks.length - 1];
+    const wf = lastSettled.weekDates[0];
+    const wl = lastSettled.weekDates[6];
+    lastLabelEl.textContent = `${lastSettled.offset + 1}주차 (${wf.getMonth() + 1}.${wf.getDate()}~${wl.getMonth() + 1}.${wl.getDate()}) 정산 결과`;
+
+    if (lastSettled.penalties.length === 0) {
+      const okPill = document.createElement("span");
+      okPill.className = "rank-pill ok";
+      okPill.textContent = "🎉 전원 목표 달성! 벌점자 없음";
+      lastListEl.appendChild(okPill);
+    } else {
+      lastSettled.penalties.forEach(({ member, checked, target }) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill warn";
+        const label = document.createElement("span");
+        label.textContent = `⚠️ ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = `${checked}/${target}회 (+1점)`;
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        lastListEl.appendChild(pill);
+      });
+    }
+
+    const monthWarnMap = {};
+    settledWeeks.forEach((w) => {
+      if (w.settleTime.getFullYear() === curYear && w.settleTime.getMonth() === curMonth) {
+        w.penalties.forEach(({ member }) => {
+          monthWarnMap[member.id] = (monthWarnMap[member.id] || 0) + 1;
+        });
+      }
+    });
+
+    const monthWarnList = members
+      .map((m) => ({ member: m, points: monthWarnMap[m.id] || 0 }))
+      .filter((x) => x.points > 0)
+      .sort((a, b) => b.points - a.points || (a.member.createdAt || 0) - (b.member.createdAt || 0));
+
+    if (monthWarnList.length === 0) {
+      const mEmpty = document.createElement("span");
+      mEmpty.className = "rank-empty";
+      mEmpty.textContent = "이번 달 누적 경고자가 없어요.";
+      monthListEl.appendChild(mEmpty);
+    } else {
+      monthWarnList.forEach(({ member, points }) => {
+        const isExpel = points >= 3;
+        const pill = document.createElement("span");
+        pill.className = isExpel ? "rank-pill expel" : "rank-pill warn";
+        const label = document.createElement("span");
+        label.textContent = `${isExpel ? "🚨" : "⚠️"} ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`;
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        monthListEl.appendChild(pill);
       });
     }
   }
