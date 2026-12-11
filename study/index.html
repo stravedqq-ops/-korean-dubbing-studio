@@ -2120,6 +2120,34 @@
     return latest;
   }
 
+  // 인증 최신순 정렬용 정보: 가장 최근 인증 시각(ms)과 가장 최근 인증 날짜(YYYY-MM-DD)
+  function getMemberLatestCheckInfo(memberId) {
+    const map = (state.checks && state.checks[memberId]) || {};
+    let latestTs = 0;
+    let latestDate = "";
+    Object.keys(map).forEach((ds) => {
+      if (!isChecked(memberId, ds)) return;
+      const ts = getCheckTimestamp(memberId, ds);
+      if (ts > latestTs) latestTs = ts;
+      if (ds > latestDate) latestDate = ds;
+    });
+    return { ts: latestTs, date: latestDate, has: latestTs > 0 || latestDate !== "" };
+  }
+
+  // 가장 최근에 인증한 사람이 맨 위. 시각이 같거나 없으면 최근 날짜순, 인증이 아예 없으면 뒤로(원래 순서 유지)
+  function sortMembersByRecentCheck(members) {
+    return members
+      .map((m, idx) => ({ m, idx, info: getMemberLatestCheckInfo(m.id) }))
+      .sort((a, b) => {
+        if (a.info.has !== b.info.has) return a.info.has ? -1 : 1;
+        if (!a.info.has) return a.idx - b.idx;
+        if (a.info.ts !== b.info.ts) return b.info.ts - a.info.ts;
+        if (a.info.date !== b.info.date) return a.info.date < b.info.date ? 1 : -1;
+        return a.idx - b.idx;
+      })
+      .map((x) => x.m);
+  }
+
   function renderRankingsAndChart(members) {
     const now = new Date();
     const todayStr = getTodayStr();
@@ -2487,9 +2515,7 @@
       if (isChecked(m.id, todayStr)) todayDone++;
     });
 
-    const sortedMembers = [...members].sort(
-      (a, b) => getMemberLatestCheckTs(b.id) - getMemberLatestCheckTs(a.id)
-    );
+    const sortedMembers = sortMembersByRecentCheck(members);
 
     const headRow = document.getElementById("matrixHeadRow");
     headRow.textContent = "";
@@ -2615,7 +2641,7 @@
       emptyNote.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
       grid.appendChild(emptyNote);
     }
-    members.forEach((m) => {
+    sortedMembers.forEach((m) => {
       const doneToday = isChecked(m.id, todayStr);
       const checked = getCheckedDatesInWeek(m.id, dates);
       const t = m.target || 7;
