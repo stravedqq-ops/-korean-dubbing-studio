@@ -667,6 +667,7 @@
     padding: 0 4px;
     overflow: hidden;
     white-space: nowrap;
+    cursor: pointer;
   }
 
   .slot-cell.done {
@@ -919,6 +920,19 @@
     padding: 9px 11px;
     border-radius: 10px;
     word-break: break-word;
+  }
+
+  .goal-card-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+
+  .goal-card-slots .slot-cell {
+    height: 34px;
+    font-size: 11.5px;
+    padding: 0 3px;
   }
 
   .goal-card-foot {
@@ -1566,6 +1580,11 @@
     <div class="chart-rows" id="monthChartRows"></div>
   </section>
 
+  <div class="section-head">
+    <h2 class="section-title">멤버별 목표 & 오늘 인증</h2>
+    <span class="edit-hint">프로필·인증은 4자리 비번 입력</span>
+  </div>
+
   <div class="controls-bar">
     <div class="week-nav">
       <button class="icon-btn" id="prevWeekBtn" type="button" aria-label="이전 주">‹</button>
@@ -1573,15 +1592,13 @@
       <button class="icon-btn" id="nextWeekBtn" type="button" aria-label="다음 주">›</button>
       <button class="today-btn" id="thisWeekBtn" type="button">오늘로</button>
     </div>
-    <div class="view-tabs" role="tablist">
-      <button class="view-tab active" id="tabSlots" type="button" role="tab">🎯 Setting goals</button>
-      <button class="view-tab" id="tabDays" type="button" role="tab">👀 Weekly view</button>
+    <div class="view-tabs">
+      <button class="view-tab" id="tabDays" type="button" aria-pressed="false" aria-controls="dayBoardWrap">👀 Weekly view</button>
     </div>
   </div>
 
-  <section class="board-card" aria-label="주간 한눈에 보기 표">
-    <div class="slot-board" id="slotBoard"></div>
-    <div class="board-scroll" id="dayBoardWrap" style="display:none;">
+  <section class="board-card" id="weeklyViewCard" aria-label="주간 한눈에 보기 표" style="display:none;">
+    <div class="board-scroll" id="dayBoardWrap">
       <table class="matrix">
         <thead>
           <tr id="matrixHeadRow"></tr>
@@ -1591,13 +1608,9 @@
     </div>
   </section>
 
-  <div class="section-head">
-    <h2 class="section-title">멤버별 목표 & 오늘 인증</h2>
-    <span class="edit-hint">프로필·인증은 4자리 비번 입력</span>
-  </div>
   <section class="goals-grid" id="goalsGrid"></section>
 
-  <div class="foot-tip">목표 횟수(주 1~7회)에 따라 인증 칸 크기가 자동으로 달라져요</div>
+  <div class="foot-tip">목표 횟수(주 1~7회)만큼 인증 칸이 생겨요 · 칸을 눌러 그 주 인증을 체크/취소할 수 있어요</div>
   </div><!-- /studyMainView -->
 
   <!-- Collaborative Unit 1~75 Quiz View -->
@@ -2456,10 +2469,9 @@
     document.getElementById("weekRangeLabel").textContent =
       `${weekNumLabel}${first.getMonth() + 1}.${first.getDate()}(월) ~ ${last.getMonth() + 1}.${last.getDate()}(일)`;
 
-    document.getElementById("tabSlots").classList.toggle("active", viewMode === "slots");
     document.getElementById("tabDays").classList.toggle("active", viewMode === "days");
-    document.getElementById("slotBoard").style.display = viewMode === "slots" ? "flex" : "none";
-    document.getElementById("dayBoardWrap").style.display = viewMode === "days" ? "block" : "none";
+    document.getElementById("tabDays").setAttribute("aria-pressed", viewMode === "days" ? "true" : "false");
+    document.getElementById("weeklyViewCard").style.display = viewMode === "days" ? "block" : "none";
 
     let todayDone = 0;
     let totalChecks = 0;
@@ -2478,92 +2490,6 @@
     const sortedMembers = [...members].sort(
       (a, b) => getMemberLatestCheckTs(b.id) - getMemberLatestCheckTs(a.id)
     );
-
-    const slotBoard = document.getElementById("slotBoard");
-    slotBoard.textContent = "";
-    if (sortedMembers.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-note";
-      empty.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
-      slotBoard.appendChild(empty);
-    } else {
-      sortedMembers.forEach((m) => {
-        const checked = getCheckedDatesInWeek(m.id, dates);
-        const t = m.target || 7;
-        const met = checked.length >= t;
-
-        const row = document.createElement("div");
-        row.className = "slot-row";
-
-        const head = document.createElement("div");
-        head.className = "slot-row-head";
-        head.addEventListener("click", () => requestOpenMember(m));
-
-        const who = document.createElement("div");
-        who.className = "slot-row-who";
-
-        const av = document.createElement("span");
-        av.className = "avatar";
-        av.textContent = m.emoji || "📚";
-
-        const info = document.createElement("div");
-        info.className = "member-info";
-
-        const nameRow = document.createElement("div");
-        nameRow.className = "member-name-row";
-        const nm = document.createElement("span");
-        nm.className = "member-name";
-        nm.textContent = m.name;
-        nameRow.appendChild(nm);
-
-        if (m.pin && !masterOn) {
-          const lk = document.createElement("span");
-          lk.className = "lock-icon";
-          lk.textContent = "🔒";
-          nameRow.appendChild(lk);
-        }
-
-        const rate = document.createElement("span");
-        rate.className = met ? "member-rate goal-met" : "member-rate";
-        rate.textContent = met ? `${checked.length}/${t} 달성` : `${checked.length}/${t}회`;
-        nameRow.appendChild(rate);
-
-        const goal = document.createElement("div");
-        goal.className = "member-goal";
-        goal.textContent = m.goal || "목표 미입력";
-
-        info.appendChild(nameRow);
-        info.appendChild(goal);
-        who.appendChild(av);
-        who.appendChild(info);
-        head.appendChild(who);
-
-        const track = document.createElement("div");
-        track.className = "slot-track";
-        const slotCount = Math.max(t, checked.length);
-        track.style.gridTemplateColumns = `repeat(${slotCount}, minmax(0, 1fr))`;
-
-        for (let i = 0; i < slotCount; i++) {
-          const isFilled = i < checked.length;
-          const isBonus = isFilled && i >= t;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = isBonus ? "slot-cell done bonus" : (isFilled ? "slot-cell done" : "slot-cell");
-          if (isFilled) {
-            const parts = checked[i].split("-");
-            btn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
-          } else {
-            btn.textContent = `${i + 1}회`;
-          }
-          btn.addEventListener("click", () => toggleSlotInWeek(m.id, dates, i));
-          track.appendChild(btn);
-        }
-
-        row.appendChild(head);
-        row.appendChild(track);
-        slotBoard.appendChild(row);
-      });
-    }
 
     const headRow = document.getElementById("matrixHeadRow");
     headRow.textContent = "";
@@ -2683,6 +2609,12 @@
 
     const grid = document.getElementById("goalsGrid");
     grid.textContent = "";
+    if (members.length === 0) {
+      const emptyNote = document.createElement("div");
+      emptyNote.className = "empty-note";
+      emptyNote.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
+      grid.appendChild(emptyNote);
+    }
     members.forEach((m) => {
       const doneToday = isChecked(m.id, todayStr);
       const checked = getCheckedDatesInWeek(m.id, dates);
@@ -2729,6 +2661,31 @@
       gText.className = "goal-card-text";
       gText.textContent = m.goal || "목표가 아직 없어요. 눌러서 입력해 주세요.";
 
+      // 이번 주 인증 칸 (Setting goals의 주간 체크 칸을 카드 안으로 통합)
+      const slotTrack = document.createElement("div");
+      slotTrack.className = "goal-card-slots";
+      const slotCount = Math.max(t, checked.length);
+      for (let i = 0; i < slotCount; i++) {
+        const isFilled = i < checked.length;
+        const isBonus = isFilled && i >= t;
+        const slotBtn = document.createElement("button");
+        slotBtn.type = "button";
+        slotBtn.className = isBonus ? "slot-cell done bonus" : (isFilled ? "slot-cell done" : "slot-cell");
+        if (isFilled) {
+          const parts = checked[i].split("-");
+          slotBtn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
+          slotBtn.setAttribute("aria-label", `${m.name} ${Number(parts[1])}월 ${Number(parts[2])}일 인증 취소`);
+        } else {
+          slotBtn.textContent = `${i + 1}회`;
+          slotBtn.setAttribute("aria-label", `${m.name} ${i + 1}회차 인증`);
+        }
+        slotBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSlotInWeek(m.id, dates, i);
+        });
+        slotTrack.appendChild(slotBtn);
+      }
+
       const foot = document.createElement("div");
       foot.className = "goal-card-foot";
       const wSpan = document.createElement("span");
@@ -2752,6 +2709,7 @@
 
       card.appendChild(top);
       card.appendChild(gText);
+      card.appendChild(slotTrack);
       card.appendChild(foot);
       grid.appendChild(card);
     });
@@ -3078,14 +3036,9 @@
     render();
   });
 
-  document.getElementById("tabSlots").addEventListener("click", () => {
-    viewMode = "slots";
-    sessionStorage.setItem("study:viewMode", "slots");
-    render();
-  });
   document.getElementById("tabDays").addEventListener("click", () => {
-    viewMode = "days";
-    sessionStorage.setItem("study:viewMode", "days");
+    viewMode = viewMode === "days" ? "slots" : "days";
+    sessionStorage.setItem("study:viewMode", viewMode);
     render();
   });
 
