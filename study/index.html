@@ -1164,6 +1164,101 @@
     color: #FFFFFF;
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
   }
+  .main-nav-btn.admin-active {
+    background: #7C3AED;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+  }
+  .main-nav-tabs.has-admin {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .main-nav-tabs.has-admin .main-nav-btn {
+    font-size: 12.5px;
+    padding: 9px 6px;
+  }
+
+  /* Admin Member Management */
+  .admin-member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .admin-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    flex-wrap: wrap;
+  }
+  .admin-member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 170px;
+  }
+  .admin-member-emoji {
+    font-size: 22px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .admin-member-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .admin-member-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .admin-member-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .admin-btn-reset {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-btn-expel {
+    background: #FEE2E2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-btn-expel.armed {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    .admin-btn-expel {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.32);
+      color: #FCA5A5;
+    }
+    .admin-btn-expel.armed {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+    }
+  }
 
   /* Quiz Section */
   .quiz-toolbar {
@@ -1403,9 +1498,10 @@
   </header>
 
   <!-- Main Mode Tabs -->
-  <nav class="main-nav-tabs" aria-label="메뉴 전환">
+  <nav class="main-nav-tabs" id="mainNavTabs" aria-label="메뉴 전환">
     <button class="main-nav-btn active" id="navStudyBtn" type="button">📋 스터디 인증표</button>
     <button class="main-nav-btn" id="navQuizBtn" type="button">🧩 유닛 1~75 퀴즈</button>
+    <button class="main-nav-btn" id="navAdminMembersBtn" type="button" style="display:none;">👥 회원관리</button>
   </nav>
 
   <div id="studyMainView" style="display:flex; flex-direction:column; gap:13px;">
@@ -1609,6 +1705,17 @@
       </div>
     </div>
   </div><!-- /quizMainView -->
+
+  <!-- Admin-Only Member Management View -->
+  <div id="adminMembersMainView" style="display:none; flex-direction:column; gap:13px;">
+    <section class="board-card" aria-label="관리자 회원관리">
+      <div class="rank-head" style="margin-bottom:10px;">
+        <span>👥 회원관리 (관리자 전용)</span>
+        <span class="rank-sub" id="adminMembersCount">0명</span>
+      </div>
+      <div class="admin-member-list" id="adminMemberList"></div>
+    </section>
+  </div>
 </div>
 
 <!-- Quiz Add / List Modal -->
@@ -1688,10 +1795,12 @@
     </div>
     <div class="field">
       <label for="memberPinInput" id="memberPinLabel">프로필 비밀번호 (숫자 4자리 · 기본 0000)</label>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input id="memberPinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" style="flex:1;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input id="memberPinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" style="flex:1; min-width:110px;">
         <button class="btn-ghost" id="togglePinVisBtn" type="button" style="flex-shrink:0; height:42px;">보기</button>
+        <button class="btn-ghost" id="resetMemberPinBtn" type="button" style="flex-shrink:0; height:42px; display:none; color:#7C3AED; border-color:rgba(124,58,237,0.35);">🔑 비번 초기화</button>
       </div>
+      <div id="memberPinResetMsg" style="font-size:12px; color:#15803D; font-weight:700; margin-top:4px; display:none;"></div>
     </div>
     <div class="field">
       <label>아이콘 (100종)</label>
@@ -2328,7 +2437,18 @@
     masterBtn.classList.toggle("active", masterOn);
     masterBtn.textContent = masterOn ? "👑 관리자 ON" : "👑 관리자";
 
+    const navTabsEl = document.getElementById("mainNavTabs");
+    const navAdminBtn = document.getElementById("navAdminMembersBtn");
+    if (navTabsEl && navAdminBtn) {
+      navAdminBtn.style.display = masterOn ? "inline-flex" : "none";
+      navTabsEl.classList.toggle("has-admin", masterOn);
+      if (!masterOn && mainMode === "adminMembers") {
+        setMainMode("study");
+      }
+    }
+
     renderRankingsAndChart(members);
+    renderAdminMembersView(members);
 
     const first = dates[0];
     const last = dates[6];
@@ -2785,8 +2905,36 @@
     delBtn.style.display = member ? "inline-flex" : "none";
     delBtn.textContent = "삭제";
 
+    const resetPinBtn = document.getElementById("resetMemberPinBtn");
+    const resetPinMsg = document.getElementById("memberPinResetMsg");
+    if (resetPinBtn) {
+      resetPinBtn.style.display = (member && isMasterUnlocked()) ? "inline-flex" : "none";
+    }
+    if (resetPinMsg) {
+      resetPinMsg.style.display = "none";
+      resetPinMsg.textContent = "";
+    }
+
     document.getElementById("memberModal").classList.add("open");
   }
+
+  document.getElementById("resetMemberPinBtn").addEventListener("click", async () => {
+    if (!editingMemberId || !isMasterUnlocked()) return;
+    const existing = state.members[editingMemberId];
+    if (!existing) return;
+    document.getElementById("memberPinInput").value = "0000";
+    document.getElementById("memberPinInput").type = "text";
+    document.getElementById("togglePinVisBtn").textContent = "숨김";
+    const updated = { ...existing, pin: "0000" };
+    state.members[editingMemberId] = updated;
+    const msgEl = document.getElementById("memberPinResetMsg");
+    if (msgEl) {
+      msgEl.textContent = "✅ 비밀번호가 0000으로 초기화됐어요!";
+      msgEl.style.display = "block";
+    }
+    render();
+    await fbRequest(`/members/${encodeURIComponent(editingMemberId)}`, "PUT", updated);
+  });
 
   function closeMemberModal() {
     document.getElementById("memberModal").classList.remove("open");
@@ -3017,20 +3165,139 @@
   });
 
   function setMainMode(mode) {
+    if (mode === "adminMembers" && !isMasterUnlocked()) {
+      mode = "study";
+    }
     mainMode = mode;
     sessionStorage.setItem("study:mainMode", mode);
     document.getElementById("studyMainView").style.display = mode === "study" ? "flex" : "none";
     document.getElementById("quizMainView").style.display = mode === "quiz" ? "flex" : "none";
+    const adminView = document.getElementById("adminMembersMainView");
+    if (adminView) adminView.style.display = mode === "adminMembers" ? "flex" : "none";
     document.getElementById("navStudyBtn").className = "main-nav-btn" + (mode === "study" ? " active" : "");
     document.getElementById("navQuizBtn").className = "main-nav-btn" + (mode === "quiz" ? " quiz-active" : "");
+    const navAdminBtn = document.getElementById("navAdminMembersBtn");
+    if (navAdminBtn) {
+      navAdminBtn.className = "main-nav-btn" + (mode === "adminMembers" ? " admin-active" : "");
+    }
     if (mode === "quiz") {
       updateQuizAuthUI();
       if (!qQueue.length) startQuizRound();
     }
   }
 
+  function renderAdminMembersView(members) {
+    const listEl = document.getElementById("adminMemberList");
+    const countEl = document.getElementById("adminMembersCount");
+    if (!listEl || !countEl) return;
+    countEl.textContent = `총 ${members.length}명`;
+    listEl.textContent = "";
+    if (!isMasterUnlocked()) return;
+    if (members.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "rank-empty";
+      empty.textContent = "등록된 회원이 없어요.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    const now = new Date();
+    const mYear = now.getFullYear();
+    const mMonth = now.getMonth();
+
+    members.forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "admin-member-row";
+
+      const info = document.createElement("div");
+      info.className = "admin-member-info";
+
+      const em = document.createElement("span");
+      em.className = "admin-member-emoji";
+      em.textContent = m.emoji || "🥒";
+
+      const textBox = document.createElement("div");
+      const nameEl = document.createElement("div");
+      nameEl.className = "admin-member-name";
+      nameEl.textContent = m.name;
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "admin-member-meta";
+      const pinStatus = !m.pin || m.pin === "0000" ? "비번 0000" : "비번 설정됨";
+      const monthWarnings = typeof getMemberMonthlyPenaltyCount === "function"
+        ? getMemberMonthlyPenaltyCount(m, mYear, mMonth)
+        : 0;
+      metaEl.textContent = `주 ${m.target || 5}회 · ${pinStatus}` + (monthWarnings > 0 ? ` · 경고 ${monthWarnings}점` : "");
+
+      textBox.appendChild(nameEl);
+      textBox.appendChild(metaEl);
+      info.appendChild(em);
+      info.appendChild(textBox);
+
+      const actions = document.createElement("div");
+      actions.className = "admin-member-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "admin-btn-reset";
+      editBtn.textContent = "✏️ 수정";
+      editBtn.addEventListener("click", () => openMemberModal(m));
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "admin-btn-reset";
+      resetBtn.textContent = "🔑 비번 초기화";
+      resetBtn.addEventListener("click", async () => {
+        const updated = { ...m, pin: "0000" };
+        state.members[m.id] = updated;
+        resetBtn.textContent = "✅ 0000 완료";
+        metaEl.textContent = `주 ${m.target || 5}회 · 비번 0000` + (monthWarnings > 0 ? ` · 경고 ${monthWarnings}점` : "");
+        await fbRequest(`/members/${encodeURIComponent(m.id)}`, "PUT", updated);
+        setTimeout(() => {
+          if (resetBtn.isConnected) resetBtn.textContent = "🔑 비번 초기화";
+        }, 1800);
+      });
+
+      const expelBtn = document.createElement("button");
+      expelBtn.type = "button";
+      expelBtn.className = "admin-btn-expel";
+      expelBtn.textContent = "🚨 퇴출";
+      let expelArmed = false;
+      expelBtn.addEventListener("click", async () => {
+        if (!expelArmed) {
+          expelArmed = true;
+          expelBtn.classList.add("armed");
+          expelBtn.textContent = "한번 더 누르면 퇴출";
+          setTimeout(() => {
+            if (expelBtn.isConnected && expelArmed) {
+              expelArmed = false;
+              expelBtn.classList.remove("armed");
+              expelBtn.textContent = "🚨 퇴출";
+            }
+          }, 3000);
+          return;
+        }
+        delete state.members[m.id];
+        delete state.checks[m.id];
+        render();
+        await Promise.all([
+          fbRequest(`/members/${encodeURIComponent(m.id)}`, "DELETE"),
+          fbRequest(`/checks/${encodeURIComponent(m.id)}`, "DELETE")
+        ]);
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(resetBtn);
+      actions.appendChild(expelBtn);
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+
   document.getElementById("navStudyBtn").addEventListener("click", () => setMainMode("study"));
   document.getElementById("navQuizBtn").addEventListener("click", () => setMainMode("quiz"));
+  document.getElementById("navAdminMembersBtn").addEventListener("click", () => setMainMode("adminMembers"));
 
   function populateUnitDropdowns() {
     const startSel = document.getElementById("quizUnitStart");
