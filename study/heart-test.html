@@ -1,0 +1,4320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>오이네 스터디 인증표</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --surface-2: #f3ede3;
+    --ink: #1f1d1a;
+    --ink-muted: #6f685f;
+    --line: #e6ddd0;
+    --accent: #2f6f4e;
+    --accent-soft: #e3f1e8;
+    --accent-ink: #ffffff;
+    --warm: #d96b38;
+    --warm-soft: #fcebe2;
+    --today-bg: #fff8eb;
+    --today-ring: #e8b349;
+    --gold: #d99b1e;
+    --gold-soft: #fdf3dc;
+    --danger: #c63b3b;
+    --shadow: 0 2px 10px rgba(31, 29, 26, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --surface: #211f1c;
+      --surface-2: #2b2824;
+      --ink: #f3efe9;
+      --ink-muted: #a39b90;
+      --line: #36322c;
+      --accent: #4c9a70;
+      --accent-soft: #1f3629;
+      --accent-ink: #0f1612;
+      --warm: #e68252;
+      --warm-soft: #3a241a;
+      --today-bg: #2a2417;
+      --today-ring: #d29c35;
+      --gold: #eab340;
+      --gold-soft: #332914;
+      --danger: #e25b5b;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  /* Hero Banner */
+  .hero-banner {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-banner img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center 45%;
+  }
+
+  @media (min-width: 640px) {
+    .hero-banner img {
+      height: 280px;
+    }
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 2px;
+  }
+
+  .title-block {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .study-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .sync-dot.loading {
+    background: var(--warm);
+    opacity: 0.7;
+  }
+
+  .study-title {
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .member-welcome {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+    background: #edf7f0;
+    border: 1px solid #cce3d3;
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(20, 35, 25, 0.04);
+  }
+
+  .edit-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 9px 13px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+
+  .btn-master {
+    background: var(--surface);
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-master.active {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  /* Rankings at top */
+  .rank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .rank-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rank-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rank-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .rank-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .rank-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .rank-pill.top1 {
+    background: var(--gold-soft);
+    color: var(--ink);
+  }
+
+  .rank-time {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .rank-empty {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .penalty-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .penalty-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .penalty-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .rank-pill.warn {
+    background: var(--warm-soft);
+    color: var(--warm);
+  }
+
+  .rank-pill.warn .rank-time {
+    color: var(--warm);
+    opacity: 0.85;
+  }
+
+  .rank-pill.expel {
+    background: rgba(198, 59, 59, 0.14);
+    color: var(--danger);
+    border: 1px solid rgba(198, 59, 59, 0.35);
+  }
+
+  .rank-pill.expel .rank-time {
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .rank-pill.ok {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Compact Monthly Performance Chart */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chart-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .chart-who {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chart-bar-bg {
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  /* 목표 달성 하트: 막대 위에 겹쳐도 잘리지 않도록 감싸는 상자 */
+  .chart-bar-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .chart-goal-heart {
+    position: absolute;
+    top: 50%;
+    font-size: 13px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 1px 2px rgba(210, 40, 90, 0.4));
+    transform: translate(-50%, -50%);
+    animation: goalHeartBlink 1.15s ease-in-out infinite;
+  }
+
+  @keyframes goalHeartBlink {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    45% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.5; }
+    70% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.85; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart-goal-heart { animation: none; opacity: 0.95; }
+  }
+
+  .chart-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    min-width: 0;
+    transition: width 0.25s ease;
+  }
+
+  .chart-bar-fill.top {
+    background: var(--warm);
+  }
+
+  .chart-bar-fill.rank1 {
+    background: linear-gradient(90deg, #ff595e, #ff924c, #ffca3a, #8ac926, #1982c4, #6a4c93, #ff595e);
+    background-size: 200% 100%;
+    animation: rainbowFlow 3.2s linear infinite;
+  }
+
+  .chart-bar-fill.rank2,
+  .chart-bar-fill.rank3 {
+    position: relative;
+    overflow: hidden;
+    background-size: 200% 100%;
+  }
+
+  .chart-bar-fill.rank2 {
+    background: linear-gradient(90deg, #c48f00, #ffd700, #fff2a6, #f4b400, #c48f00);
+    box-shadow: 0 0 8px rgba(255, 200, 30, 0.45);
+    animation: shimmerFlow 2.4s ease-in-out infinite;
+  }
+
+  .chart-bar-fill.rank3 {
+    background: linear-gradient(90deg, #8e96a0, #dce2ea, #ffffff, #b8c2cc, #8e96a0);
+    box-shadow: 0 0 7px rgba(185, 196, 210, 0.45);
+    animation: shimmerFlow 2.6s ease-in-out infinite;
+  }
+
+  .chart-bar-fill.rank2::after,
+  .chart-bar-fill.rank3::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.85) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: sparkleSweep 1.8s ease-in-out infinite;
+  }
+
+  @keyframes rainbowFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  @keyframes shimmerFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes sparkleSweep {
+    0% { transform: translateX(-120%); }
+    60%, 100% { transform: translateX(140%); }
+  }
+
+  .chart-val {
+    text-align: right;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Summary bar (compact in header right) */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    gap: 5px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 5px 7px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    min-width: 54px;
+  }
+
+  .stat-label {
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    font-weight: 700;
+    margin-bottom: 1px;
+    white-space: nowrap;
+  }
+
+  .stat-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .stat-sub {
+    font-size: 9px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: 1px;
+    white-space: nowrap;
+  }
+
+  /* Controls bar */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    gap: 8px;
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .week-label {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+
+  .today-btn {
+    background: var(--warm-soft);
+    color: var(--warm);
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .view-tabs {
+    display: inline-flex;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+
+  .view-tab {
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .view-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Board card */
+  .board-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .slot-board {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slot-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .slot-row:last-child {
+    border-bottom: none;
+  }
+
+  @media (min-width: 640px) {
+    .slot-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+    .slot-row-head {
+      width: 225px;
+      flex-shrink: 0;
+    }
+    .slot-track {
+      flex: 1;
+    }
+  }
+
+  .slot-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .slot-row-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .slot-track {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .slot-cell {
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--line);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+    padding: 0 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .slot-cell.done {
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 6px rgba(47, 111, 78, 0.22);
+  }
+
+  .slot-cell.bonus {
+    background: var(--warm);
+    border-color: var(--warm);
+    color: #fff;
+  }
+
+  /* Matrix table */
+  .board-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+  }
+
+  table.matrix th,
+  table.matrix td {
+    border-bottom: 1px solid var(--line);
+    padding: 10px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table.matrix thead th {
+    background: var(--surface-2);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 10px 4px;
+  }
+
+  table.matrix th.col-member,
+  table.matrix td.col-member {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    text-align: left;
+    padding: 10px 12px;
+    min-width: 165px;
+    max-width: 220px;
+    border-right: 1px solid var(--line);
+  }
+
+  table.matrix thead th.col-member {
+    background: var(--surface-2);
+    z-index: 3;
+  }
+
+  table.matrix th.is-today {
+    background: var(--today-bg);
+    color: var(--warm);
+    box-shadow: inset 0 -2px 0 var(--today-ring);
+  }
+
+  table.matrix td.is-today {
+    background: var(--today-bg);
+  }
+
+  .day-name {
+    display: block;
+    font-size: 11px;
+  }
+
+  .day-num {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  th.is-today .day-num {
+    color: var(--warm);
+  }
+
+  .member-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    background: var(--surface-2);
+  }
+
+  .member-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .member-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .member-name {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lock-icon {
+    font-size: 11px;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .member-rate {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .member-rate.goal-met {
+    background: var(--warm-soft);
+    color: var(--warm);
+  }
+
+  .member-goal {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: keep-all;
+  }
+
+  /* Stamp button */
+  .stamp-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--line);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.14s ease;
+  }
+
+  .stamp-btn.done {
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 6px rgba(47, 111, 78, 0.25);
+  }
+
+  /* Goals detail list */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 0;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .goal-card.goal-met {
+    background: #fff0f5;
+    border-color: #f4b8d0;
+  }
+
+  .goal-card.goal-met .goal-card-text {
+    background: rgba(255, 255, 255, 0.72);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .goal-card.goal-met {
+      background: #331e28;
+      border-color: #6b354e;
+    }
+
+    .goal-card.goal-met .goal-card-text {
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .goal-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .goal-card-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .goal-card-text {
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface-2);
+    padding: 9px 11px;
+    border-radius: 10px;
+    word-break: break-word;
+  }
+
+  .goal-card-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  .goal-card-slots .slot-cell {
+    height: 34px;
+    font-size: 11px;
+    padding: 0 2px;
+  }
+
+  .goal-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .goal-edit-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .goal-edit-btn:active {
+    transform: scale(0.96);
+  }
+
+  .quick-check-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .quick-check-pill.done {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Modal sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  @media (min-width: 600px) {
+    .modal-backdrop {
+      align-items: center;
+    }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .modal-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .pin-input {
+    letter-spacing: 0.4em;
+    font-weight: 700;
+    text-align: center;
+    font-size: 18px !important;
+  }
+
+  .error-text {
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 16px;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+
+  .freq-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .freq-opt {
+    height: 36px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1.5px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .freq-opt.selected {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* 날짜별 인증 수정 체크판 (멤버 수정 창) */
+  .checkedit-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .checkedit-nav {
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 8px;
+  }
+
+  .checkedit-nav:disabled {
+    opacity: 0.35;
+  }
+
+  .checkedit-week-label {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .checkedit-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .ce-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 5px 1px 6px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ce-day:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .ce-day .ce-dn {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .ce-day .ce-date {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .ce-day .ce-mark {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 14px;
+    height: 14px;
+  }
+
+  .ce-day.is-checked {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .ce-day.is-checked .ce-dn {
+    color: var(--accent);
+  }
+
+  .ce-day.is-today {
+    box-shadow: inset 0 0 0 2px var(--today-ring);
+  }
+
+  .ce-day:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .checkedit-hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 400px) {
+    .ce-day .ce-dn {
+      font-size: 9px;
+    }
+    .ce-day .ce-date {
+      font-size: 9px;
+    }
+    .checkedit-week-label {
+      font-size: 11px;
+    }
+    .checkedit-nav {
+      padding: 0 6px;
+      font-size: 10.5px;
+    }
+  }
+
+  .emoji-row {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+    max-height: 168px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  @media (max-width: 420px) {
+    .emoji-row {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  .emoji-opt {
+    height: 36px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emoji-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .modal-actions .spacer {
+    flex: 1;
+  }
+
+  .empty-note {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  .foot-tip {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+    padding: 4px 8px;
+  }
+
+  /* Main Mode Tabs */
+  .main-nav-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: var(--shadow);
+  }
+  .main-nav-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    background: transparent;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .main-nav-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 2px 6px rgba(47, 111, 78, 0.2);
+  }
+  .main-nav-btn.quiz-active {
+    background: #2563EB;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+  .main-nav-btn.admin-active {
+    background: #7C3AED;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+  }
+  .main-nav-tabs.has-admin {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .main-nav-tabs.has-admin .main-nav-btn {
+    font-size: 12.5px;
+    padding: 9px 6px;
+  }
+
+  /* Admin Member Management */
+  .admin-member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .admin-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    flex-wrap: wrap;
+  }
+  .admin-member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 170px;
+  }
+  .admin-member-emoji {
+    font-size: 22px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .admin-member-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .admin-member-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .admin-member-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .admin-btn-reset {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-btn-expel {
+    background: #FEE2E2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-btn-expel.armed {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    .admin-btn-expel {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.32);
+      color: #FCA5A5;
+    }
+    .admin-btn-expel.armed {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+    }
+  }
+
+  /* Quiz Section */
+  .quiz-toolbar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .quiz-toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .quiz-select {
+    border: 1.5px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+  }
+  .quiz-sky-box {
+    background: url("quiz-bg.jpg") center / cover no-repeat;
+    border-radius: 18px;
+    padding: 16px 14px 18px;
+    box-shadow: var(--shadow);
+    color: #1E293B;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .q-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .q-streak {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 2px 0 #DC2626;
+  }
+  .q-progress-wrap {
+    flex: 1;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: repeating-linear-gradient(-45deg, #4ADE80, #4ADE80 8px, #22C55E 8px, #22C55E 16px);
+    transition: width 0.25s ease;
+  }
+  .q-progress-txt {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .q-card-wrap {
+    position: relative;
+  }
+  .q-tags {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+    margin-bottom: -2px;
+  }
+  .q-tag {
+    background: #3B82F6;
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px 8px 0 0;
+  }
+  .q-card {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 8px 22px rgba(30, 64, 115, 0.14);
+  }
+  .q-ko {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1E293B;
+    margin: 0 0 14px;
+    line-height: 1.45;
+  }
+  .q-answer-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    min-height: 46px;
+    padding: 10px 0;
+    border-top: 1.5px solid #F1F5F9;
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .q-placeholder {
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .q-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 2px;
+  }
+  .q-tile {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    box-shadow: 0 3px 0 #CBD5E1;
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E293B;
+    cursor: pointer;
+  }
+  .q-tile.used {
+    opacity: 0.22;
+    pointer-events: none;
+    box-shadow: none;
+  }
+  .q-tile.placed {
+    background: #F8FAFC;
+    border-color: #93C5FD;
+    box-shadow: 0 2px 0 #93C5FD;
+    padding: 7px 11px;
+    font-size: 14px;
+  }
+  .q-feedback {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .q-feedback.err { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+  .q-feedback.rev { background: #F3E8FF; color: #581C87; border: 1px solid #D8B4FE; }
+  .q-bottom-bar {
+    display: flex;
+    gap: 10px;
+  }
+  .q-btn-reveal {
+    width: 96px;
+    border-radius: 12px;
+    background: #9333EA;
+    box-shadow: 0 3px 0 #7E22CE;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 6px;
+  }
+  .q-btn-check {
+    flex: 1;
+    border-radius: 12px;
+    background: #94A3B8;
+    box-shadow: 0 3px 0 #64748B;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 12px;
+  }
+  .q-btn-check.ready { background: #22C55E; box-shadow: 0 3px 0 #16A34A; }
+  .q-btn-check.next { background: #2563EB; box-shadow: 0 3px 0 #1D4ED8; }
+  .q-btn-check:disabled { opacity: 0.7; cursor: default; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero-banner">
+    <img src="banner.jpg" alt="오이네 English Study Club">
+  </div>
+
+  <header class="header">
+    <div class="title-block">
+      <div class="study-badge">
+        <span class="sync-dot" id="syncDot"></span>
+        <span>🥒 Study Together Grow Together</span>
+      </div>
+      <div class="title-row">
+        <h1 class="study-title" id="studyTitleBtn" title="클릭해서 스터디 이름 수정">
+          <span id="studyTitleText">오이네 스터디 인증표</span>
+          <span class="edit-hint">수정</span>
+        </h1>
+        <span class="member-welcome" id="memberWelcomeText" style="display:none;"></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-actions">
+        <button class="btn-master" id="masterBtn" type="button">👑 관리자</button>
+        <button class="btn-primary" id="addMemberBtn" type="button">+ 멤버 추가</button>
+      </div>
+      <section class="stats-grid" aria-label="스터디 요약">
+        <div class="stat-card">
+          <div class="stat-label">오늘 인증</div>
+          <div class="stat-val" id="statToday">0 / 0</div>
+          <div class="stat-sub" id="statTodaySub">불러오는 중</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">주간 목표</div>
+          <div class="stat-val" id="statWeek">0%</div>
+          <div class="stat-sub" id="statWeekSub">0 / 0회</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">참여 인원</div>
+          <div class="stat-val" id="statMembers">0명</div>
+          <div class="stat-sub" id="statGoalDone">달성 0명</div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <!-- Main Mode Tabs -->
+  <nav class="main-nav-tabs" id="mainNavTabs" aria-label="메뉴 전환">
+    <button class="main-nav-btn active" id="navStudyBtn" type="button">📋 스터디 인증표</button>
+    <button class="main-nav-btn" id="navQuizBtn" type="button">🧩 유닛 1~75 퀴즈</button>
+    <button class="main-nav-btn" id="navAdminMembersBtn" type="button" style="display:none;">👥 회원관리</button>
+  </nav>
+
+  <div id="studyMainView" style="display:flex; flex-direction:column; gap:13px;">
+  <!-- Top Rankings: Today Order & Monthly Total -->
+  <section class="rank-grid" aria-label="오늘과 이달의 인증 순위">
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>⚡ 오늘의 인증 순서</span>
+        <span class="rank-sub" id="todayRankDate"></span>
+      </div>
+      <div class="rank-list" id="todayRankList"></div>
+    </div>
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>🏆 이달의 인증 순위</span>
+        <span class="rank-sub" id="monthRankLabel"></span>
+      </div>
+      <div class="rank-list" id="monthRankList"></div>
+    </div>
+  </section>
+
+  <!-- Weekly Penalty & Monthly Expulsion Board -->
+  <section class="penalty-card" aria-label="주간 벌점 및 퇴출 현황">
+    <div class="rank-head">
+      <span>🚨 주간 벌점 · 퇴출 현황</span>
+      <span class="rank-sub" id="penaltyRuleSub">주간 목표 미달 경고 1점 · 월 3점 퇴출</span>
+    </div>
+    <div class="penalty-block">
+      <div class="penalty-label" id="lastWeekPenaltyLabel">지난주 벌점 정산 (매주 월 00:00)</div>
+      <div class="rank-list" id="lastWeekPenaltyList"></div>
+    </div>
+    <div class="penalty-block">
+      <div class="penalty-label" id="monthPenaltyLabel">이번 달 누적 경고</div>
+      <div class="rank-list" id="monthPenaltyList"></div>
+    </div>
+  </section>
+
+  <!-- Quiz Ranking & Hall of Fame on Study Tab -->
+  <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>🧩 영어 문장 퀴즈 랭킹</span>
+        <span class="rank-sub" id="quizRankSubStudy">누적 정답 수</span>
+      </div>
+      <div class="rank-list" id="quizRankListStudy"></div>
+    </div>
+    <div class="rank-card">
+      <div class="rank-head">
+        <span>🏛️ 예문 기여 명예의 전당</span>
+        <span class="rank-sub">추가한 영어 글자 수</span>
+      </div>
+      <div class="rank-list" id="contribRankListStudy"></div>
+    </div>
+  </section>
+
+  <!-- Compact Monthly Performance Graph -->
+  <section class="chart-card" aria-label="이번 달 전체 멤버 성과 그래프">
+    <div class="rank-head">
+      <span>📊 이번 달 전체 멤버 성과</span>
+      <span class="rank-sub" id="monthChartSub"></span>
+    </div>
+    <div class="chart-rows" id="monthChartRows"></div>
+  </section>
+
+  <div class="section-head">
+    <h2 class="section-title">멤버별 목표 & 오늘 인증</h2>
+    <span class="edit-hint">프로필·인증은 4자리 비번 입력</span>
+  </div>
+
+  <div class="controls-bar">
+    <div class="week-nav">
+      <button class="icon-btn" id="prevWeekBtn" type="button" aria-label="이전 주">‹</button>
+      <span class="week-label" id="weekRangeLabel"></span>
+      <button class="icon-btn" id="nextWeekBtn" type="button" aria-label="다음 주">›</button>
+      <button class="today-btn" id="thisWeekBtn" type="button">오늘로</button>
+    </div>
+    <div class="view-tabs">
+      <button class="view-tab" id="tabDays" type="button" aria-pressed="false" aria-controls="dayBoardWrap">👀 Weekly view</button>
+    </div>
+  </div>
+
+  <section class="board-card" id="weeklyViewCard" aria-label="주간 한눈에 보기 표" style="display:none;">
+    <div class="board-scroll" id="dayBoardWrap">
+      <table class="matrix">
+        <thead>
+          <tr id="matrixHeadRow"></tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="goals-grid" id="goalsGrid"></section>
+
+  <div class="foot-tip">목표 횟수(주 1~7회)만큼 인증 칸이 생겨요 · 칸을 눌러 그 주 인증을 체크/취소할 수 있어요</div>
+  </div><!-- /studyMainView -->
+
+  <!-- Collaborative Unit 1~75 Quiz View -->
+  <div id="quizMainView" style="display:none; flex-direction:column; gap:13px;">
+    <section class="quiz-toolbar">
+      <div class="quiz-toolbar-row">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="quizLoginBadge" style="font-size:13px; font-weight:800; color:var(--accent);">🔒 로그인 필요</span>
+          <button class="btn-ghost" id="quizSwitchUserBtn" type="button" style="padding:4px 9px; font-size:11.5px; display:none;">계정 전환</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-primary" id="openQuizAddBtn" type="button">+ 예문 추가</button>
+          <button class="btn-ghost" id="openQuizListBtn" type="button">📚 예문 목록</button>
+        </div>
+      </div>
+      <div class="quiz-toolbar-row">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:12.5px; font-weight:700; color:var(--ink-muted);">문제 범위</span>
+          <select class="quiz-select" id="quizUnitStart" aria-label="시작 유닛"></select>
+          <span style="font-weight:700; color:var(--ink-muted);">~</span>
+          <select class="quiz-select" id="quizUnitEnd" aria-label="끝 유닛"></select>
+        </div>
+        <span class="rank-sub" id="unitCoverageInfo">0 / 75 유닛 채워짐</span>
+      </div>
+    </section>
+
+    <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
+      <div class="rank-card">
+        <div class="rank-head">
+          <span>🏆 퀴즈 정답 랭킹</span>
+          <span class="rank-sub">맞힐 때마다 자동 누적</span>
+        </div>
+        <div class="rank-list" id="quizRankList"></div>
+      </div>
+      <div class="rank-card">
+        <div class="rank-head">
+          <span>🏛️ 예문 기여 명예의 전당</span>
+          <span class="rank-sub">추가한 영어 글자 수</span>
+        </div>
+        <div class="rank-list" id="contribRankList"></div>
+      </div>
+    </section>
+
+    <section class="rank-card" id="quizLoginGate" style="display:none; padding:14px 14px;">
+      <div style="font-size:15px; font-weight:800; margin-bottom:4px;">🔐 내 이름으로 로그인하고 시작하기</div>
+      <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:10px;">옆으로 넘기며 본인 이름을 눌러 4자리 비번을 입력해 주세요</div>
+      <div id="quizLoginMemberList" style="display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; padding-bottom:6px; -webkit-overflow-scrolling:touch;"></div>
+    </section>
+
+    <div class="quiz-sky-box" id="quizPlayBox">
+      <div class="q-top-bar">
+        <div class="q-streak" title="연속 정답">🥒 <span id="qStreakNum">0</span></div>
+        <div class="q-progress-wrap">
+          <div class="q-progress-fill" id="qProgressFill" style="width:20%;"></div>
+        </div>
+        <span class="q-progress-txt" id="qProgressTxt">0/0</span>
+        <button class="btn-ghost" id="qStopBtn" type="button" style="padding:5px 10px; font-size:12px; background:rgba(255,255,255,0.88); color:#1E293B; border-color:rgba(255,255,255,0.95);">그만하기</button>
+      </div>
+
+      <div id="qEmptyBox" class="q-card" style="display:none; text-align:center; padding:28px 16px;">
+        <div style="font-size:32px; margin-bottom:6px;">📝</div>
+        <div style="font-weight:800; font-size:16px; margin-bottom:6px;">이 유닛엔 아직 예문이 없어요</div>
+        <div style="font-size:13px; color:#64748B; margin-bottom:14px;">위의 <strong>+ 예문 추가</strong> 버튼을 눌러 다 같이 채워 보세요!</div>
+        <button class="btn-primary" id="qEmptyAddBtn" type="button">+ 이 유닛에 예문 넣기</button>
+      </div>
+
+      <div id="qActiveWrap" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="q-card-wrap">
+          <div class="q-tags">
+            <span class="q-tag" id="qTagUnit">Unit 1</span>
+            <span class="q-tag" id="qTagAuthor" style="background:#0EA5E9;">by 스터디원</span>
+          </div>
+          <div class="q-card">
+            <p class="q-ko" id="qKoPrompt"></p>
+            <div class="q-answer-line" id="qAnswerLine"></div>
+            <div class="q-feedback" id="qFeedbackBox"></div>
+            <div style="display:flex; justify-content:flex-start; align-items:center; margin-top:12px;">
+              <div style="display:flex; gap:6px;">
+                <button class="btn-ghost" id="qClearBtn" type="button" style="padding:5px 10px; font-size:12px;">↺ 비우기</button>
+                <button class="btn-ghost" id="qHintBtn" type="button" style="padding:5px 10px; font-size:12px;">💡 첫 단어</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-bank" id="qWordBank"></div>
+
+        <div class="q-bottom-bar">
+          <button class="q-btn-reveal" id="qRevealBtn" type="button">✓ 정답 보기</button>
+          <button class="q-btn-reveal" id="qGiveUpBtn" type="button" style="background:#EF4444;">😭 포기하기</button>
+          <button class="q-btn-check" id="qCheckBtn" type="button" disabled>확인</button>
+          <button class="q-btn-check next" id="qNextBtn" type="button" style="display:none;">다음 문제 →</button>
+        </div>
+      </div>
+
+      <div id="qSummaryBox" class="q-card" style="display:none; text-align:center; padding:26px 16px;">
+        <div style="font-size:40px; margin-bottom:6px;" id="qSumEmoji">🍉</div>
+        <div style="font-size:20px; font-weight:800; margin-bottom:4px;" id="qSumTitle">라운드 완료!</div>
+        <div style="font-size:13.5px; color:#64748B; margin-bottom:16px;" id="qSumSub"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn-primary" id="qRetryWrongBtn" type="button" style="display:none; justify-content:center;">틀린 문제만 다시 풀기</button>
+          <button class="btn-primary" id="qRestartBtn" type="button" style="justify-content:center; background:#2563EB;">다시 풀기</button>
+          <button class="btn-ghost" id="qBackToStudyBtn" type="button" style="justify-content:center;">📋 스터디 인증표로 나가기</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /quizMainView -->
+
+  <!-- Admin-Only Member Management View -->
+  <div id="adminMembersMainView" style="display:none; flex-direction:column; gap:13px;">
+    <section class="board-card" aria-label="관리자 회원관리">
+      <div class="rank-head" style="margin-bottom:10px;">
+        <span>👥 회원관리 (관리자 전용)</span>
+        <span class="rank-sub" id="adminMembersCount">0명</span>
+      </div>
+      <div class="admin-member-list" id="adminMemberList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Quiz Add / List Modal -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal" role="dialog" aria-modal="true" style="max-height:86vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="quizModalTitle" style="margin:0;">🧩 유닛 1~75 예문 채우기</h3>
+      <button class="btn-ghost" id="closeQuizModalBtn" type="button" style="padding:5px 10px;">✕</button>
+    </div>
+    <div class="view-tabs" style="margin-bottom:12px; width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
+      <button class="view-tab active" id="qTabAdd" type="button">+ 하나씩</button>
+      <button class="view-tab" id="qTabBulk" type="button">📋 여러 줄</button>
+      <button class="view-tab" id="qTabList" type="button">📚 목록</button>
+    </div>
+
+    <div id="qPanelAdd">
+      <input type="hidden" id="qEditId" value="">
+      <div class="field">
+        <label for="qInputUnit">유닛 (1 ~ 75)</label>
+        <select id="qInputUnit" class="quiz-select" style="width:100%;"></select>
+      </div>
+      <div class="field">
+        <label for="qInputEn">영어 문장 *</label>
+        <input id="qInputEn" type="text" placeholder="예: I would go swimming every morning.">
+      </div>
+      <div class="field">
+        <label for="qInputKo">한국어 뜻 *</label>
+        <input id="qInputKo" type="text" placeholder="예: 나는 매일 아침 수영하러 가곤 했어.">
+      </div>
+      <div class="field">
+        <label for="qInputDist">함정 단어 (선택 · 쉼표로 구분)</label>
+        <input id="qInputDist" type="text" placeholder="예: mornings, swim">
+      </div>
+      <div id="qAddMsg" style="font-size:12px; font-weight:700; min-height:18px; margin-bottom:8px;"></div>
+      <button class="btn-primary" id="qSaveBtn" type="button" style="width:100%; justify-content:center;">모두의 퀴즈에 저장</button>
+    </div>
+
+    <div id="qPanelBulk" style="display:none;">
+      <div class="field">
+        <label for="qBulkUnit">기본 유닛 (1 ~ 75)</label>
+        <select id="qBulkUnit" class="quiz-select" style="width:100%;"></select>
+      </div>
+      <p style="font-size:12px; color:var(--ink-muted); margin:0 0 8px;">
+        한 줄에 <strong>영어 문장 | 한국어 뜻</strong> 형식으로 여러 줄 붙여넣으세요.<br>
+        (줄 앞에 <code>3 | 영어 | 뜻</code> 처럼 유닛 번호를 써도 돼요!)
+      </p>
+      <textarea id="qBulkText" rows="6" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-family:inherit;" placeholder="I used to live in Seoul. | 나는 서울에 살곤 했어.&#10;2 | What brings you here? | 무슨 일로 오셨어요?"></textarea>
+      <div id="qBulkMsg" style="font-size:12px; font-weight:700; min-height:18px; margin:6px 0;"></div>
+      <button class="btn-primary" id="qBulkSaveBtn" type="button" style="width:100%; justify-content:center;">한꺼번에 등록하기</button>
+    </div>
+
+    <div id="qPanelList" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12.5px; font-weight:700; color:var(--ink-muted);" id="qListCountTxt">총 0개</span>
+        <select id="qListFilterUnit" class="quiz-select" style="padding:5px 8px; font-size:12px;"></select>
+      </div>
+      <div id="qSentenceList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit / Add Member Modal -->
+<div class="modal-backdrop" id="memberModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <h3 id="memberModalTitle">멤버 추가</h3>
+    <div class="field">
+      <label for="memberNameInput">이름 또는 닉네임</label>
+      <input id="memberNameInput" type="text" maxlength="20" placeholder="예: 김오이">
+    </div>
+    <div class="field">
+      <label for="memberGoalInput">나의 스터디 목표</label>
+      <textarea id="memberGoalInput" maxlength="120" placeholder="예: 매일 영단어 20개 암기 + 30분 독서"></textarea>
+    </div>
+    <div class="field">
+      <label>주간 목표 횟수 (칸 개수·크기 자동 조정)</label>
+      <div class="freq-row" id="freqRow"></div>
+    </div>
+    <div class="field">
+      <label for="memberPinInput" id="memberPinLabel">프로필 비밀번호 (숫자 4자리 · 기본 0000)</label>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input id="memberPinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" style="flex:1; min-width:110px;">
+        <button class="btn-ghost" id="togglePinVisBtn" type="button" style="flex-shrink:0; height:42px;">보기</button>
+        <button class="btn-ghost" id="resetMemberPinBtn" type="button" style="flex-shrink:0; height:42px; display:none; color:#7C3AED; border-color:rgba(124,58,237,0.35);">🔑 비번 초기화</button>
+      </div>
+      <div id="memberPinResetMsg" style="font-size:12px; color:#15803D; font-weight:700; margin-top:4px; display:none;"></div>
+    </div>
+    <div class="field">
+      <label>아이콘 (100종)</label>
+      <div class="emoji-row" id="emojiRow"></div>
+    </div>
+    <div class="field" id="checkEditWrap" style="display:none;">
+      <label>📅 날짜별 인증 수정</label>
+      <div class="checkedit-bar">
+        <button class="btn-ghost checkedit-nav" id="checkEditPrevBtn" type="button">‹ 이전 주</button>
+        <span class="checkedit-week-label" id="checkEditWeekLabel">-</span>
+        <button class="btn-ghost checkedit-nav" id="checkEditNextBtn" type="button">다음 주 ›</button>
+      </div>
+      <div class="checkedit-grid" id="checkEditGrid"></div>
+      <p class="checkedit-hint" id="checkEditHint">칸을 누르면 바로 저장돼요. 오늘·지난 날짜는 넣고 뺄 수 있고, 아직 오지 않은 날짜는 잠겨 있어요.</p>
+    </div>
+    <div class="error-text" id="memberModalErr"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteMemberBtn" type="button" style="display:none;">삭제</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="cancelMemberBtn" type="button">취소</button>
+      <button class="btn-primary" id="saveMemberBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN Unlock Modal (Member or Master) -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <h3 id="pinModalTitle">비밀번호 입력</h3>
+    <p class="modal-desc" id="pinModalDesc">숫자 4자리를 입력해 주세요.</p>
+    <div class="field">
+      <input id="pinVerifyInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••">
+    </div>
+    <div class="error-text" id="pinModalErr"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelPinBtn" type="button">취소</button>
+      <button class="btn-primary" id="confirmPinBtn" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expel Confirm Modal (관리자 비밀번호 재확인) -->
+<div class="modal-backdrop" id="expelModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expelModalTitle">
+    <h3 id="expelModalTitle">🚨 정말 퇴출할까요?</h3>
+    <p class="modal-desc" id="expelModalDesc">퇴출하면 이 멤버의 인증 기록도 함께 지워지고 되돌릴 수 없어요. 계속하려면 관리자 비밀번호를 입력해 주세요.</p>
+    <div class="field">
+      <input id="expelPinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    </div>
+    <div class="error-text" id="expelModalErr"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelExpelBtn" type="button">취소</button>
+      <button class="btn-danger" id="confirmExpelBtn" type="button" style="font-weight:700; border-color:var(--danger);">퇴출 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- Study Title Modal -->
+<div class="modal-backdrop" id="titleModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>스터디 이름 바꾸기</h3>
+    <div class="field">
+      <label for="studyTitleInput">스터디 이름</label>
+      <input id="studyTitleInput" type="text" maxlength="30" placeholder="예: 오이네 English Study Club">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelTitleBtn" type="button">취소</button>
+      <button class="btn-primary" id="saveTitleBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DB_URL = "https://study-cucumber-default-rtdb.firebaseio.com";
+
+  const EMOJIS = [
+    "🥒", "🐱", "🐶", "🐰", "🐻", "🐼", "🐨", "🦊", "🐸", "🐥",
+    "🐧", "🐳", "🦄", "🐝", "🦋", "🐢", "🐙", "🦀", "🐹", "🦔",
+    "🦭", "🐣", "🦆", "🦉", "🐬", "🦈", "🐞", "🐌", "🐑", "🐷",
+    "🐮", "🐯", "🦁", "🐵", "🐿️", "🦘", "🦙", "🦩", "🐾", "🧸",
+    "🍓", "🍑", "🍒", "🍊", "🍋", "🍉", "🍇", "🍍", "🥝", "🥑",
+    "🥐", "🥞", "🧇", "🧁", "🍩", "🍪", "🍮", "🍦", "🍰", "🍫",
+    "🍵", "☕", "🧋", "🥛", "🍯", "🌸", "🌷", "🌻", "🌼", "🌺",
+    "🍀", "🌿", "🌱", "🌵", "🍁", "🌈", "⭐", "🌟", "🌙", "☁️",
+    "🎀", "🎈", "🎉", "🎁", "🎨", "🎵", "🎧", "📷", "📚", "📖",
+    "✏️", "🖍️", "📌", "💡", "🎯", "🔥", "💖", "✨", "💎", "👑"
+  ];
+  const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+  const MEDALS = ["🥇", "🥈", "🥉"];
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  let state = {
+    title: "오이네 스터디 인증표",
+    masterPin: "",
+    members: {},
+    checks: {},
+    quizSentences: {},
+    quizScores: {}
+  };
+
+  const STUDY_START_STR = "2026-12-07"; // 2주 스터디 시작일 (월요일)
+
+  function parseLocalDate(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function getTodayWeekOffset() {
+    const startMon = parseLocalDate(STUDY_START_STR);
+    const now = new Date();
+    const day = now.getDay();
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    const curMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+    return Math.round((curMon - startMon) / (7 * 86400000));
+  }
+
+  function getDefaultWeekOffset() {
+    const diffWeeks = getTodayWeekOffset();
+    return diffWeeks < 0 ? 0 : diffWeeks;
+  }
+
+  let weekOffset = sessionStorage.getItem("study:weekOffset") !== null
+    ? Number(sessionStorage.getItem("study:weekOffset"))
+    : getDefaultWeekOffset();
+  let viewMode = sessionStorage.getItem("study:viewMode") || "slots";
+  let editingMemberId = null;
+  let selectedEmoji = EMOJIS[0];
+  let selectedTarget = 5;
+  let pendingExpelMember = null;
+  let pendingExpelSource = "expel";
+  // 멤버 수정 창 안 '날짜별 인증 수정' 체크판이 보여 주는 주 (0 = 스터디 첫 주)
+  let checkEditWeekOffset = 0;
+
+  let pinMode = null;
+  let pendingMember = null;
+  let pendingAction = null;
+
+  function setSyncing(on) {
+    document.getElementById("syncDot").classList.toggle("loading", on);
+  }
+
+  // === TEST MOCK (임시 검증용, 실제 Firebase에는 절대 쓰지 않음) ===
+  const MOCK_DB = {
+    title: "오이네 스터디 인증표 (하트 테스트)",
+    masterPin: "",
+    members: {
+      m_rain: { id: "m_rain", name: "무지개오이", goal: "매일 낭독", emoji: "🌈", target: 3, pin: "", createdAt: 1 },
+      m_gold: { id: "m_gold", name: "황금오이", goal: "주 3회", emoji: "🌟", target: 3, pin: "", createdAt: 2 },
+      m_one: { id: "m_one", name: "한번오이", goal: "주 1회", emoji: "🍏", target: 1, pin: "", createdAt: 3 },
+      m_zero: { id: "m_zero", name: "빈손오이", goal: "주 2회", emoji: "🐣", target: 2, pin: "", createdAt: 4 },
+      m_five: { id: "m_five", name: "다섯오이", goal: "주 5회", emoji: "📚", target: 5, pin: "", createdAt: 5 },
+      m_past: { id: "m_past", name: "지난주오이", goal: "주 2회", emoji: "🍩", target: 2, pin: "", createdAt: 6 }
+    },
+    checks: {
+      m_rain: { "2026-12-07": 1765000000000, "2026-12-09": 1765000100000, "2026-12-12": 1765000200000 },
+      m_gold: { "2026-12-08": 1765000300000, "2026-12-10": 1765000400000, "2026-12-11": 1765000500000, "2026-12-12": 1765000600000 },
+      m_one: { "2026-12-11": 1765000700000 },
+      m_zero: {},
+      m_five: { "2026-12-07": 1765000800000, "2026-12-08": 1765000900000, "2026-12-09": 1765001000000, "2026-12-10": 1765001100000, "2026-12-11": 1765001200000, "2026-12-12": 1765001300000 },
+      m_past: { "2026-12-01": 1765001400000, "2026-12-02": 1765001500000 }
+    },
+    quiz_sentences: {},
+    quiz_scores: {}
+  };
+  window.__mockWrites = [];
+
+  async function fbRequest(path, method = "GET", body = undefined) {
+    setSyncing(true);
+    try {
+      if (method !== "GET") window.__mockWrites.push(method + " " + path);
+      const data = JSON.parse(JSON.stringify(MOCK_DB));
+      if (method === "GET" && path && path !== "") {
+        const key = path.replace(/^\//, "").split("/")[0];
+        return data[key] !== undefined ? data[key] : null;
+      }
+      return method === "GET" ? data : true;
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function syncFromServer() {
+    try {
+      const data = await fbRequest("");
+      if (data && typeof data === "object") {
+        state.title = data.title || "오이네 스터디 인증표";
+        state.masterPin = data.masterPin || "";
+        state.members = data.members && typeof data.members === "object" ? data.members : {};
+        state.checks = data.checks && typeof data.checks === "object" ? data.checks : {};
+        state.quizSentences = data.quiz_sentences && typeof data.quiz_sentences === "object" ? data.quiz_sentences : {};
+        const serverScores = data.quiz_scores && typeof data.quiz_scores === "object" ? data.quiz_scores : {};
+        Object.keys(serverScores).forEach((mid) => {
+          const sv = serverScores[mid];
+          const lc = state.quizScores[mid];
+          if (!lc || Number(sv?.correct || 0) >= Number(lc?.correct || 0)) {
+            state.quizScores[mid] = sv;
+          }
+        });
+      } else {
+        state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {}, quizSentences: {}, quizScores: {} };
+      }
+      render();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function isMasterUnlocked() {
+    return sessionStorage.getItem("study:masterUnlocked") === "1";
+  }
+
+  function isMemberUnlocked(member) {
+    if (isMasterUnlocked()) return true;
+    if (!member || !member.pin) return true;
+    return sessionStorage.getItem(`study:unlocked:${member.id}`) === "1";
+  }
+
+  function formatDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getTodayStr() {
+    return formatDate(new Date());
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function getWeekDates(offset) {
+    const startMon = parseLocalDate(STUDY_START_STR);
+    const mon = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + offset * 7);
+    const dates = [];
+    for (let i = 0; i < 7; i++) {
+      dates.push(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+    }
+    return dates;
+  }
+
+  function getMembersList() {
+    return Object.values(state.members)
+      .filter((m) => m && m.id)
+      .map((m) => ({
+        ...m,
+        target: (Number(m.target) >= 1 && Number(m.target) <= 7) ? Number(m.target) : 7,
+        pin: typeof m.pin === "string" ? m.pin : ""
+      }))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  }
+
+  function getCheckRaw(memberId, dateStr) {
+    return (state.checks[memberId] && state.checks[memberId][dateStr]) || null;
+  }
+
+  function isChecked(memberId, dateStr) {
+    return Boolean(getCheckRaw(memberId, dateStr));
+  }
+
+  function getCheckTimestamp(memberId, dateStr) {
+    const raw = getCheckRaw(memberId, dateStr);
+    if (!raw) return null;
+    const num = Number(raw);
+    return num > 1000000000000 ? num : 0;
+  }
+
+  async function toggleCheck(memberId, dateStr) {
+    const members = getMembersList();
+    const member = members.find((m) => m.id === memberId);
+    if (member && !isMemberUnlocked(member)) {
+      requestUnlockMember(member, () => toggleCheck(memberId, dateStr));
+      return;
+    }
+    if (!state.checks[memberId]) state.checks[memberId] = {};
+    if (state.checks[memberId][dateStr]) {
+      delete state.checks[memberId][dateStr];
+      render();
+      await fbRequest(`/checks/${encodeURIComponent(memberId)}/${encodeURIComponent(dateStr)}`, "DELETE");
+    } else {
+      const ts = Date.now();
+      state.checks[memberId][dateStr] = ts;
+      render();
+      await fbRequest(`/checks/${encodeURIComponent(memberId)}/${encodeURIComponent(dateStr)}`, "PUT", ts);
+    }
+  }
+
+  function getCheckedDatesInWeek(memberId, dates) {
+    return dates.map((d) => formatDate(d)).filter((ds) => isChecked(memberId, ds));
+  }
+
+  function toggleSlotInWeek(memberId, dates, slotIndex) {
+    const members = getMembersList();
+    const member = members.find((m) => m.id === memberId);
+    if (member && !isMemberUnlocked(member)) {
+      requestUnlockMember(member, () => toggleSlotInWeek(memberId, dates, slotIndex));
+      return;
+    }
+    const checked = getCheckedDatesInWeek(memberId, dates);
+    const todayStr = getTodayStr();
+    const inThisWeek = dates.some((d) => formatDate(d) === todayStr);
+
+    if (slotIndex < checked.length) {
+      toggleCheck(memberId, checked[slotIndex]);
+    } else {
+      const unchecked = dates.map((d) => formatDate(d)).filter((ds) => !isChecked(memberId, ds));
+      if (unchecked.length === 0) return;
+      const pick = inThisWeek && unchecked.includes(todayStr) ? todayStr : unchecked[0];
+      toggleCheck(memberId, pick);
+    }
+  }
+
+  function getMonthCount(memberId, year, monthZeroBased) {
+    const prefix = `${year}-${String(monthZeroBased + 1).padStart(2, "0")}-`;
+    let count = 0;
+    for (let day = 1; day <= 31; day++) {
+      const ds = `${prefix}${String(day).padStart(2, "0")}`;
+      if (isChecked(memberId, ds)) count++;
+    }
+    return count;
+  }
+
+  function getMonthLastTimestamp(memberId, year, monthZeroBased) {
+    const prefix = `${year}-${String(monthZeroBased + 1).padStart(2, "0")}-`;
+    let lastTs = 0;
+    for (let day = 1; day <= 31; day++) {
+      const ds = `${prefix}${String(day).padStart(2, "0")}`;
+      if (isChecked(memberId, ds)) {
+        const ts = getCheckTimestamp(memberId, ds);
+        if (ts && ts > lastTs) lastTs = ts;
+      }
+    }
+    return lastTs;
+  }
+
+  function getMemberLatestCheckTs(memberId) {
+    const map = (state.checks && state.checks[memberId]) || {};
+    let latest = 0;
+    Object.keys(map).forEach((ds) => {
+      if (!isChecked(memberId, ds)) return;
+      const ts = getCheckTimestamp(memberId, ds);
+      if (ts && ts > latest) latest = ts;
+      else if (latest === 0) latest = 1;
+    });
+    return latest;
+  }
+
+  // 인증 최신순 정렬용 정보: 가장 최근 인증 시각(ms)과 가장 최근 인증 날짜(YYYY-MM-DD)
+  function getMemberLatestCheckInfo(memberId) {
+    const map = (state.checks && state.checks[memberId]) || {};
+    let latestTs = 0;
+    let latestDate = "";
+    Object.keys(map).forEach((ds) => {
+      if (!isChecked(memberId, ds)) return;
+      const ts = getCheckTimestamp(memberId, ds);
+      if (ts > latestTs) latestTs = ts;
+      if (ds > latestDate) latestDate = ds;
+    });
+    return { ts: latestTs, date: latestDate, has: latestTs > 0 || latestDate !== "" };
+  }
+
+  // 가장 최근에 인증한 사람이 맨 위. 시각이 같거나 없으면 최근 날짜순, 인증이 아예 없으면 뒤로(원래 순서 유지)
+  function sortMembersByRecentCheck(members) {
+    return members
+      .map((m, idx) => ({ m, idx, info: getMemberLatestCheckInfo(m.id) }))
+      .sort((a, b) => {
+        if (a.info.has !== b.info.has) return a.info.has ? -1 : 1;
+        if (!a.info.has) return a.idx - b.idx;
+        if (a.info.ts !== b.info.ts) return b.info.ts - a.info.ts;
+        if (a.info.date !== b.info.date) return a.info.date < b.info.date ? 1 : -1;
+        return a.idx - b.idx;
+      })
+      .map((x) => x.m);
+  }
+
+  function renderRankingsAndChart(members) {
+    const now = new Date();
+    const todayStr = getTodayStr();
+    document.getElementById("todayRankDate").textContent = `${now.getMonth() + 1}/${now.getDate()}`;
+    document.getElementById("monthRankLabel").textContent = `${now.getMonth() + 1}월 누적`;
+    document.getElementById("monthChartSub").textContent = `${now.getMonth() + 1}월 전체 · 💖 목표 달성`;
+
+    const todayEntries = [];
+    members.forEach((m) => {
+      const ts = getCheckTimestamp(m.id, todayStr);
+      if (ts !== null) {
+        todayEntries.push({ member: m, ts });
+      }
+    });
+    todayEntries.sort((a, b) => {
+      if (a.ts === 0 && b.ts === 0) return 0;
+      if (a.ts === 0) return 1;
+      if (b.ts === 0) return -1;
+      return a.ts - b.ts;
+    });
+
+    const todayListEl = document.getElementById("todayRankList");
+    todayListEl.textContent = "";
+    if (todayEntries.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "아직 오늘 인증한 멤버가 없어요. 1등에 도전!";
+      todayListEl.appendChild(empty);
+    } else {
+      todayEntries.forEach((entry, idx) => {
+        const pill = document.createElement("span");
+        pill.className = idx === 0 ? "rank-pill top1" : "rank-pill";
+        const badge = idx < 3 ? MEDALS[idx] : `${idx + 1}등`;
+        const label = document.createElement("span");
+        label.textContent = `${badge} ${entry.member.emoji || ""} ${entry.member.name}`;
+        pill.appendChild(label);
+        if (entry.ts > 0) {
+          const tSpan = document.createElement("span");
+          tSpan.className = "rank-time";
+          tSpan.textContent = formatTime(entry.ts);
+          pill.appendChild(tSpan);
+        }
+        todayListEl.appendChild(pill);
+      });
+    }
+
+    const monthEntries = members.map((m) => ({
+      member: m,
+      count: getMonthCount(m.id, now.getFullYear(), now.getMonth()),
+      lastTs: getMonthLastTimestamp(m.id, now.getFullYear(), now.getMonth())
+    }));
+    monthEntries.sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      if (a.lastTs === 0 && b.lastTs === 0) return 0;
+      if (a.lastTs === 0) return 1;
+      if (b.lastTs === 0) return -1;
+      return a.lastTs - b.lastTs;
+    });
+
+    const monthListEl = document.getElementById("monthRankList");
+    monthListEl.textContent = "";
+    const activeMonth = monthEntries.filter((e) => e.count > 0);
+    if (activeMonth.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "이번 달 첫 인증을 기다리고 있어요.";
+      monthListEl.appendChild(empty);
+    } else {
+      activeMonth.forEach((entry, idx) => {
+        const pill = document.createElement("span");
+        pill.className = idx === 0 ? "rank-pill top1" : "rank-pill";
+        const badge = idx < 3 ? MEDALS[idx] : `${idx + 1}위`;
+        const label = document.createElement("span");
+        label.textContent = `${badge} ${entry.member.emoji || ""} ${entry.member.name}`;
+        const cSpan = document.createElement("span");
+        cSpan.className = "rank-time";
+        cSpan.textContent = `${entry.count}회`;
+        pill.appendChild(label);
+        pill.appendChild(cSpan);
+        monthListEl.appendChild(pill);
+      });
+    }
+
+    const chartRows = document.getElementById("monthChartRows");
+    chartRows.textContent = "";
+    // 하트 기준: 멤버 카드의 .goal-met과 같은 기준(지금 보고 있는 주의 인증 횟수 >= 주간 목표)
+    const goalDates = getWeekDates(weekOffset);
+    const goalWeekLabel = `${goalDates[0].getMonth() + 1}.${goalDates[0].getDate()}~${goalDates[6].getMonth() + 1}.${goalDates[6].getDate()}`;
+    const maxCount = Math.max(5, ...monthEntries.map((e) => e.count));
+    if (monthEntries.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "멤버를 추가하면 월간 성과 그래프가 표시돼요.";
+      chartRows.appendChild(empty);
+    } else {
+      monthEntries.forEach((entry, idx) => {
+        const row = document.createElement("div");
+        row.className = "chart-row";
+
+        const who = document.createElement("div");
+        who.className = "chart-who";
+        who.textContent = `${entry.member.emoji || "📚"} ${entry.member.name}`;
+
+        const bg = document.createElement("div");
+        bg.className = "chart-bar-bg";
+        const fill = document.createElement("div");
+        let rankCls = "";
+        if (entry.count > 0) {
+          if (idx === 0) rankCls = " rank1";
+          else if (idx === 1) rankCls = " rank2";
+          else if (idx === 2) rankCls = " rank3";
+        }
+        fill.className = "chart-bar-fill" + rankCls;
+        const pct = entry.count > 0 ? Math.max(6, Math.round((entry.count / maxCount) * 100)) : 0;
+        fill.style.width = `${pct}%`;
+        bg.appendChild(fill);
+
+        const barWrap = document.createElement("div");
+        barWrap.className = "chart-bar-wrap";
+        barWrap.appendChild(bg);
+
+        // 인증 횟수·순위와 상관없이 본인 주간 목표를 채운 멤버의 막대에 깜빡이는 하트
+        const goalTarget = entry.member.target || 7;
+        const weekChecked = getCheckedDatesInWeek(entry.member.id, goalDates).length;
+        if (weekChecked >= goalTarget) {
+          const heart = document.createElement("span");
+          heart.className = "chart-goal-heart";
+          heart.textContent = "💖";
+          heart.setAttribute("role", "img");
+          heart.setAttribute("aria-label", `목표 달성 (${weekChecked}/${goalTarget}회)`);
+          heart.title = `${goalWeekLabel} 주 목표 ${goalTarget}회 달성! (${weekChecked}/${goalTarget})`;
+          // 막대가 짧으면 끝 바깥쪽에, 길면 막대 안쪽 오른쪽 끝에 놓아 잘리지 않게 한다
+          heart.style.left = pct < 25
+            ? `calc(${pct}% + 10px)`
+            : `calc(${Math.min(pct, 100)}% - 8px)`;
+          barWrap.appendChild(heart);
+        }
+
+        const val = document.createElement("div");
+        val.className = "chart-val";
+        val.textContent = `${entry.count}회`;
+
+        row.appendChild(who);
+        row.appendChild(barWrap);
+        row.appendChild(val);
+        chartRows.appendChild(row);
+      });
+    }
+
+    renderPenaltyBoard(members);
+  }
+
+  function renderPenaltyBoard(members) {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const startMon = parseLocalDate(STUDY_START_STR);
+
+    const settledWeeks = [];
+    for (let offset = 0; offset < 200; offset++) {
+      const weekDates = getWeekDates(offset);
+      const sun = weekDates[6];
+      const settleTime = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 1, 0, 0, 0, 0);
+      if (now < settleTime) break;
+
+      const penalties = [];
+      members.forEach((m) => {
+        if (m.createdAt && m.createdAt >= settleTime.getTime()) return;
+        const checked = getCheckedDatesInWeek(m.id, weekDates).length;
+        const target = m.target || 7;
+        if (checked < target) {
+          penalties.push({ member: m, checked, target });
+        }
+      });
+      settledWeeks.push({ offset, weekDates, settleTime, penalties });
+    }
+
+    const lastLabelEl = document.getElementById("lastWeekPenaltyLabel");
+    const lastListEl = document.getElementById("lastWeekPenaltyList");
+    const monthLabelEl = document.getElementById("monthPenaltyLabel");
+    const monthListEl = document.getElementById("monthPenaltyList");
+    if (!lastLabelEl || !lastListEl || !monthLabelEl || !monthListEl) return;
+
+    monthLabelEl.textContent = `${curMonth + 1}월 누적 경고 · 퇴출 (3점 퇴출)`;
+    lastListEl.textContent = "";
+    monthListEl.textContent = "";
+
+    if (settledWeeks.length === 0) {
+      const firstSettle = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + 7, 0, 0, 0, 0);
+      lastLabelEl.textContent = `첫 벌점 정산 예정 · ${firstSettle.getMonth() + 1}.${firstSettle.getDate()}(월) 00:00`;
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "1주차(12.7~12.13) 종료 후 월요일 00시에 벌점자가 표시돼요.";
+      lastListEl.appendChild(empty);
+
+      const mEmpty = document.createElement("span");
+      mEmpty.className = "rank-empty";
+      mEmpty.textContent = "아직 이번 달 누적 경고자가 없어요.";
+      monthListEl.appendChild(mEmpty);
+      return;
+    }
+
+    const lastSettled = settledWeeks[settledWeeks.length - 1];
+    const wf = lastSettled.weekDates[0];
+    const wl = lastSettled.weekDates[6];
+    lastLabelEl.textContent = `${lastSettled.offset + 1}주차 (${wf.getMonth() + 1}.${wf.getDate()}~${wl.getMonth() + 1}.${wl.getDate()}) 정산 결과`;
+
+    if (lastSettled.penalties.length === 0) {
+      const okPill = document.createElement("span");
+      okPill.className = "rank-pill ok";
+      okPill.textContent = "🎉 전원 목표 달성! 벌점자 없음";
+      lastListEl.appendChild(okPill);
+    } else {
+      lastSettled.penalties.forEach(({ member, checked, target }) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill warn";
+        const label = document.createElement("span");
+        label.textContent = `⚠️ ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = `${checked}/${target}회 (+1점)`;
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        lastListEl.appendChild(pill);
+      });
+    }
+
+    const monthWarnMap = {};
+    settledWeeks.forEach((w) => {
+      if (w.settleTime.getFullYear() === curYear && w.settleTime.getMonth() === curMonth) {
+        w.penalties.forEach(({ member }) => {
+          monthWarnMap[member.id] = (monthWarnMap[member.id] || 0) + 1;
+        });
+      }
+    });
+
+    const monthWarnList = members
+      .map((m) => ({ member: m, points: monthWarnMap[m.id] || 0 }))
+      .filter((x) => x.points > 0)
+      .sort((a, b) => b.points - a.points || (a.member.createdAt || 0) - (b.member.createdAt || 0));
+
+    if (monthWarnList.length === 0) {
+      const mEmpty = document.createElement("span");
+      mEmpty.className = "rank-empty";
+      mEmpty.textContent = "이번 달 누적 경고자가 없어요.";
+      monthListEl.appendChild(mEmpty);
+    } else {
+      monthWarnList.forEach(({ member, points }) => {
+        const isExpel = points >= 3;
+        const pill = document.createElement("span");
+        pill.className = isExpel ? "rank-pill expel" : "rank-pill warn";
+        const label = document.createElement("span");
+        label.textContent = `${isExpel ? "🚨" : "⚠️"} ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`;
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        monthListEl.appendChild(pill);
+      });
+    }
+  }
+
+  function renderQuizRankings(members) {
+    const scores = state.quizScores || {};
+    const ranked = members
+      .map((m) => ({
+        member: m,
+        correct: Number(scores[m.id]?.correct || 0),
+        bestStreak: Number(scores[m.id]?.bestStreak || 0)
+      }))
+      .filter((x) => x.correct > 0)
+      .sort((a, b) => b.correct - a.correct || b.bestStreak - a.bestStreak);
+
+    [document.getElementById("quizRankListStudy"), document.getElementById("quizRankList")].forEach((el) => {
+      if (!el) return;
+      el.innerHTML = "";
+      if (!ranked.length) {
+        const empty = document.createElement("span");
+        empty.className = "rank-empty";
+        empty.textContent = "아직 퀴즈 정답 기록이 없어요. 첫 도전자에 도전해 보세요!";
+        el.appendChild(empty);
+        return;
+      }
+      ranked.slice(0, 8).forEach((item, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill" + (idx === 0 ? " top1" : "");
+        const medal = MEDALS[idx] || `${idx + 1}위`;
+        pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.correct}문제</span>`;
+        el.appendChild(pill);
+      });
+    });
+
+    // Hall of Fame by contributed English character count
+    const sents = Object.values(state.quizSentences || {}).filter((s) => s && s.en);
+    const charsByMember = {};
+    sents.forEach((s) => {
+      const len = String(s.en || "").replace(/\s+/g, "").length;
+      if (!len) return;
+      let mid = s.authorId || "";
+      if (!mid && s.authorName) {
+        const found = members.find((m) => s.authorName.includes(m.name));
+        if (found) mid = found.id;
+      }
+      if (mid) charsByMember[mid] = (charsByMember[mid] || 0) + len;
+    });
+    const contribRanked = members
+      .map((m) => ({ member: m, chars: charsByMember[m.id] || 0 }))
+      .filter((x) => x.chars > 0)
+      .sort((a, b) => b.chars - a.chars);
+
+    [document.getElementById("contribRankListStudy"), document.getElementById("contribRankList")].forEach((el) => {
+      if (!el) return;
+      el.innerHTML = "";
+      if (!contribRanked.length) {
+        const empty = document.createElement("span");
+        empty.className = "rank-empty";
+        empty.textContent = "아직 등록된 예문이 없어요.";
+        el.appendChild(empty);
+        return;
+      }
+      contribRanked.slice(0, 8).forEach((item, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill" + (idx === 0 ? " top1" : "");
+        const medal = MEDALS[idx] || `${idx + 1}위`;
+        pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.chars.toLocaleString()}자</span>`;
+        el.appendChild(pill);
+      });
+    });
+  }
+
+  function render() {
+    const members = getMembersList();
+    const dates = getWeekDates(weekOffset);
+    const todayStr = getTodayStr();
+    const masterOn = isMasterUnlocked();
+    renderQuizRankings(members);
+    if (typeof syncQuizSelectors === "function") syncQuizSelectors(members);
+
+    document.getElementById("studyTitleText").textContent = state.title || "오이네 스터디 인증표";
+    const welcomeEl = document.getElementById("memberWelcomeText");
+    if (welcomeEl) {
+      const lm = typeof getLoggedInMember === "function" ? getLoggedInMember() : null;
+      if (lm) {
+        welcomeEl.textContent = `${lm.emoji || "🥒"} ${lm.name} 조원아 어서와!`;
+        welcomeEl.style.display = "inline-flex";
+      } else {
+        welcomeEl.style.display = "none";
+      }
+    }
+    const masterBtn = document.getElementById("masterBtn");
+    masterBtn.classList.toggle("active", masterOn);
+    masterBtn.textContent = masterOn ? "👑 관리자 ON" : "👑 관리자";
+
+    const navTabsEl = document.getElementById("mainNavTabs");
+    const navAdminBtn = document.getElementById("navAdminMembersBtn");
+    if (navTabsEl && navAdminBtn) {
+      navAdminBtn.style.display = masterOn ? "inline-flex" : "none";
+      navTabsEl.classList.toggle("has-admin", masterOn);
+      if (!masterOn && mainMode === "adminMembers") {
+        setMainMode("study");
+      }
+    }
+
+    renderRankingsAndChart(members);
+    renderAdminMembersView(members);
+
+    const first = dates[0];
+    const last = dates[6];
+    const weekNumLabel = weekOffset >= 0 ? `${weekOffset + 1}주차 · ` : "";
+    document.getElementById("weekRangeLabel").textContent =
+      `${weekNumLabel}${first.getMonth() + 1}.${first.getDate()}(월) ~ ${last.getMonth() + 1}.${last.getDate()}(일)`;
+
+    document.getElementById("tabDays").classList.toggle("active", viewMode === "days");
+    document.getElementById("tabDays").setAttribute("aria-pressed", viewMode === "days" ? "true" : "false");
+    document.getElementById("weeklyViewCard").style.display = viewMode === "days" ? "block" : "none";
+
+    let todayDone = 0;
+    let totalChecks = 0;
+    let totalTarget = 0;
+    let goalMetCount = 0;
+
+    members.forEach((m) => {
+      const checked = getCheckedDatesInWeek(m.id, dates);
+      const t = m.target || 7;
+      totalChecks += Math.min(checked.length, t);
+      totalTarget += t;
+      if (checked.length >= t) goalMetCount++;
+      if (isChecked(m.id, todayStr)) todayDone++;
+    });
+
+    const sortedMembers = sortMembersByRecentCheck(members);
+
+    const headRow = document.getElementById("matrixHeadRow");
+    headRow.textContent = "";
+    const thMember = document.createElement("th");
+    thMember.className = "col-member";
+    thMember.textContent = "스터디원 / 목표";
+    headRow.appendChild(thMember);
+
+    dates.forEach((d) => {
+      const ds = formatDate(d);
+      const th = document.createElement("th");
+      if (ds === todayStr) th.className = "is-today";
+      const dn = document.createElement("span");
+      dn.className = "day-name";
+      dn.textContent = DAY_NAMES[d.getDay()];
+      const num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = String(d.getDate());
+      th.appendChild(dn);
+      th.appendChild(num);
+      headRow.appendChild(th);
+    });
+
+    const tbody = document.getElementById("matrixBody");
+    tbody.textContent = "";
+    if (sortedMembers.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 8;
+      td.className = "empty-note";
+      td.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      sortedMembers.forEach((m) => {
+        const tr = document.createElement("tr");
+        const checked = getCheckedDatesInWeek(m.id, dates);
+        const t = m.target || 7;
+        const met = checked.length >= t;
+
+        const tdMem = document.createElement("td");
+        tdMem.className = "col-member";
+        const cellWrap = document.createElement("div");
+        cellWrap.className = "member-cell";
+        cellWrap.addEventListener("click", () => requestOpenMember(m));
+
+        const av = document.createElement("span");
+        av.className = "avatar";
+        av.textContent = m.emoji || "📚";
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "member-name-row";
+        const nameEl = document.createElement("span");
+        nameEl.className = "member-name";
+        nameEl.textContent = m.name;
+        nameRow.appendChild(nameEl);
+
+        if (m.pin && !masterOn) {
+          const lk = document.createElement("span");
+          lk.className = "lock-icon";
+          lk.textContent = "🔒";
+          nameRow.appendChild(lk);
+        }
+
+        const rateEl = document.createElement("span");
+        rateEl.className = met ? "member-rate goal-met" : "member-rate";
+        rateEl.textContent = `${checked.length}/${t}`;
+        nameRow.appendChild(rateEl);
+
+        const goalEl = document.createElement("div");
+        goalEl.className = "member-goal";
+        goalEl.textContent = m.goal || "목표 미입력";
+
+        info.appendChild(nameRow);
+        info.appendChild(goalEl);
+        cellWrap.appendChild(av);
+        cellWrap.appendChild(info);
+        tdMem.appendChild(cellWrap);
+        tr.appendChild(tdMem);
+
+        dates.forEach((d) => {
+          const ds = formatDate(d);
+          const done = isChecked(m.id, ds);
+          const td = document.createElement("td");
+          if (ds === todayStr) td.className = "is-today";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = done ? "stamp-btn done" : "stamp-btn";
+          btn.setAttribute("aria-label", `${m.name} ${ds} 인증`);
+          btn.setAttribute("aria-pressed", done ? "true" : "false");
+          btn.textContent = done ? "✓" : "";
+          btn.addEventListener("click", () => toggleCheck(m.id, ds));
+
+          td.appendChild(btn);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("statToday").textContent = `${todayDone} / ${members.length}`;
+    document.getElementById("statTodaySub").textContent =
+      members.length === 0 ? "멤버를 추가해 주세요" :
+      todayDone === members.length ? "오늘 전원 인증!" :
+      `${members.length - todayDone}명 남았어요`;
+
+    const weekPct = totalTarget > 0 ? Math.round((totalChecks / totalTarget) * 100) : 0;
+    document.getElementById("statWeek").textContent = `${weekPct}%`;
+    document.getElementById("statWeekSub").textContent = `${totalChecks} / ${totalTarget}회`;
+    document.getElementById("statMembers").textContent = `${members.length}명`;
+    document.getElementById("statGoalDone").textContent = `목표 달성 ${goalMetCount}명`;
+
+    const grid = document.getElementById("goalsGrid");
+    grid.textContent = "";
+    if (members.length === 0) {
+      const emptyNote = document.createElement("div");
+      emptyNote.className = "empty-note";
+      emptyNote.textContent = "오른쪽 위 '+ 멤버 추가'를 눌러 스터디원을 등록해 주세요.";
+      grid.appendChild(emptyNote);
+    }
+    sortedMembers.forEach((m) => {
+      const doneToday = isChecked(m.id, todayStr);
+      const checked = getCheckedDatesInWeek(m.id, dates);
+      const t = m.target || 7;
+      const met = checked.length >= t;
+
+      const card = document.createElement("div");
+      card.className = met ? "goal-card goal-met" : "goal-card";
+      card.addEventListener("click", () => requestOpenMember(m));
+
+      const top = document.createElement("div");
+      top.className = "goal-card-top";
+
+      const who = document.createElement("div");
+      who.className = "goal-card-who";
+      const av = document.createElement("span");
+      av.className = "avatar";
+      av.textContent = m.emoji || "📚";
+      const nm = document.createElement("span");
+      nm.className = "member-name";
+      nm.textContent = m.name;
+      who.appendChild(av);
+      who.appendChild(nm);
+      if (m.pin && !masterOn) {
+        const lk = document.createElement("span");
+        lk.className = "lock-icon";
+        lk.textContent = "🔒";
+        who.appendChild(lk);
+      }
+
+      const quick = document.createElement("button");
+      quick.type = "button";
+      quick.className = doneToday ? "quick-check-pill done" : "quick-check-pill";
+      quick.textContent = doneToday ? "✓ 오늘 완료" : "오늘 인증하기";
+      quick.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleCheck(m.id, todayStr);
+      });
+
+      top.appendChild(who);
+      top.appendChild(quick);
+
+      const gText = document.createElement("div");
+      gText.className = "goal-card-text";
+      gText.textContent = m.goal || "목표가 아직 없어요. 눌러서 입력해 주세요.";
+
+      // 이번 주 인증 칸 (Setting goals의 주간 체크 칸을 카드 안으로 통합)
+      const slotTrack = document.createElement("div");
+      slotTrack.className = "goal-card-slots";
+      const slotCount = Math.max(t, checked.length);
+      for (let i = 0; i < slotCount; i++) {
+        const isFilled = i < checked.length;
+        const isBonus = isFilled && i >= t;
+        const slotBtn = document.createElement("button");
+        slotBtn.type = "button";
+        slotBtn.className = isBonus ? "slot-cell done bonus" : (isFilled ? "slot-cell done" : "slot-cell");
+        if (isFilled) {
+          const parts = checked[i].split("-");
+          slotBtn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
+          slotBtn.setAttribute("aria-label", `${m.name} ${Number(parts[1])}월 ${Number(parts[2])}일 인증 취소`);
+        } else {
+          slotBtn.textContent = `${i + 1}회`;
+          slotBtn.setAttribute("aria-label", `${m.name} ${i + 1}회차 인증`);
+        }
+        slotBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSlotInWeek(m.id, dates, i);
+        });
+        slotTrack.appendChild(slotBtn);
+      }
+
+      const foot = document.createElement("div");
+      foot.className = "goal-card-foot";
+      const wSpan = document.createElement("span");
+      let statusNote = "";
+      if (checked.length >= t) {
+        statusNote = ` ❤️👼 자랑스러워! ${m.name}오이야!`;
+      } else if (checked.length === 0) {
+        statusNote = ` 😈🔥 똑똑.. ${m.name} 오이 자니..?`;
+      }
+      wSpan.textContent = `주 ${t}회 목표 · ${checked.length}/${t} 완료${statusNote}`;
+      const eBtn = document.createElement("button");
+      eBtn.type = "button";
+      eBtn.className = "goal-edit-btn";
+      eBtn.textContent = masterOn ? "관리자 수정" : (m.pin ? "password" : "수정");
+      eBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        requestOpenMember(m);
+      });
+      foot.appendChild(wSpan);
+      foot.appendChild(eBtn);
+
+      card.appendChild(top);
+      card.appendChild(gText);
+      card.appendChild(slotTrack);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+
+    // 멤버 수정 창의 날짜별 인증 체크판도 현재 state로 다시 그린다
+    renderCheckEditPanel();
+  }
+
+  // PIN Gate
+  function requestUnlockMember(member, onUnlocked) {
+    if (isMemberUnlocked(member)) {
+      onUnlocked();
+      return;
+    }
+    pinMode = "member";
+    pendingMember = member;
+    pendingAction = onUnlocked;
+    document.getElementById("pinModalTitle").textContent = `${member.name} 본인 확인`;
+    document.getElementById("pinModalDesc").textContent = "인증 체크나 프로필 수정을 하려면 숫자 4자리 비밀번호를 입력해 주세요.";
+    document.getElementById("pinVerifyInput").value = "";
+    document.getElementById("pinModalErr").textContent = "";
+    document.getElementById("pinModal").classList.add("open");
+    setTimeout(() => document.getElementById("pinVerifyInput").focus(), 50);
+  }
+
+  function requestOpenMember(member) {
+    requestUnlockMember(member, () => openMemberModal(member));
+  }
+
+  document.getElementById("masterBtn").addEventListener("click", () => {
+    if (isMasterUnlocked()) {
+      sessionStorage.removeItem("study:masterUnlocked");
+      render();
+      return;
+    }
+    if (!state.masterPin) {
+      pinMode = "master-setup";
+      document.getElementById("pinModalTitle").textContent = "👑 관리자 비밀번호 설정";
+      document.getElementById("pinModalDesc").textContent = "방장(마스터)만 사용할 숫자 4자리 비밀번호를 정해 주세요.";
+    } else {
+      pinMode = "master-login";
+      document.getElementById("pinModalTitle").textContent = "👑 관리자 모드 로그인";
+      document.getElementById("pinModalDesc").textContent = "마스터 숫자 4자리 비밀번호를 입력해 주세요.";
+    }
+    document.getElementById("pinVerifyInput").value = "";
+    document.getElementById("pinModalErr").textContent = "";
+    document.getElementById("pinModal").classList.add("open");
+    setTimeout(() => document.getElementById("pinVerifyInput").focus(), 50);
+  });
+
+  function closePinModal() {
+    document.getElementById("pinModal").classList.remove("open");
+  }
+
+  document.getElementById("cancelPinBtn").addEventListener("click", closePinModal);
+  document.getElementById("pinModal").addEventListener("click", (e) => {
+    if (e.target.id === "pinModal") closePinModal();
+  });
+
+  document.getElementById("pinVerifyInput").addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  document.getElementById("confirmPinBtn").addEventListener("click", async () => {
+    const val = document.getElementById("pinVerifyInput").value.trim();
+    const errEl = document.getElementById("pinModalErr");
+    if (!/^\d{4}$/.test(val)) {
+      errEl.textContent = "숫자 4자리를 정확히 입력해 주세요.";
+      return;
+    }
+    if (pinMode === "member" && pendingMember) {
+      if (val !== pendingMember.pin) {
+        errEl.textContent = "비밀번호가 맞지 않아요.";
+        return;
+      }
+      sessionStorage.setItem(`study:unlocked:${pendingMember.id}`, "1");
+      sessionStorage.setItem("study:currentMemberId", pendingMember.id);
+      const act = pendingAction;
+      pendingAction = null;
+      closePinModal();
+      render();
+      if (typeof updateQuizAuthUI === "function") updateQuizAuthUI();
+      if (act) act();
+    } else if (pinMode === "master-setup") {
+      state.masterPin = val;
+      sessionStorage.setItem("study:masterUnlocked", "1");
+      closePinModal();
+      render();
+      await fbRequest("/masterPin", "PUT", val);
+    } else if (pinMode === "master-login") {
+      if (val !== state.masterPin) {
+        errEl.textContent = "관리자 비밀번호가 맞지 않아요.";
+        return;
+      }
+      sessionStorage.setItem("study:masterUnlocked", "1");
+      closePinModal();
+      render();
+    }
+  });
+
+  // Danger Confirm (퇴출·삭제 전 관리자 비밀번호 재확인)
+  function requestExpelMember(member, source) {
+    if (!member || !isMasterUnlocked()) return;
+    const kind = source === "memberEdit" ? "delete" : "expel";
+    const label = kind === "delete" ? "삭제" : "퇴출";
+    if (!state.masterPin) {
+      alert(`관리자 비밀번호가 설정되어 있지 않아 ${label}할 수 없어요. 관리자 모드에서 비밀번호를 먼저 설정해 주세요.`);
+      return;
+    }
+    pendingExpelMember = member;
+    pendingExpelSource = kind;
+    document.getElementById("expelModalTitle").textContent = kind === "delete"
+      ? `🗑️ ${member.name} 님을 삭제할까요?`
+      : `🚨 ${member.name} 님을 퇴출할까요?`;
+    document.getElementById("expelModalDesc").textContent = `${label}하면 이 멤버의 인증 기록도 함께 지워지고 되돌릴 수 없어요. 계속하려면 관리자 비밀번호를 입력해 주세요.`;
+    document.getElementById("expelPinInput").value = "";
+    document.getElementById("expelModalErr").textContent = "";
+    const confirmBtn = document.getElementById("confirmExpelBtn");
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = `${label} 확정`;
+    document.getElementById("expelModal").classList.add("open");
+    setTimeout(() => document.getElementById("expelPinInput").focus(), 50);
+  }
+
+  function closeExpelModal() {
+    document.getElementById("expelModal").classList.remove("open");
+    pendingExpelMember = null;
+  }
+
+  document.getElementById("cancelExpelBtn").addEventListener("click", closeExpelModal);
+  document.getElementById("expelModal").addEventListener("click", (e) => {
+    if (e.target.id === "expelModal") closeExpelModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.getElementById("expelModal").classList.contains("open")) {
+      closeExpelModal();
+    }
+  });
+  document.getElementById("expelPinInput").addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+    document.getElementById("expelModalErr").textContent = "";
+  });
+  document.getElementById("expelPinInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      document.getElementById("confirmExpelBtn").click();
+    }
+  });
+
+  document.getElementById("confirmExpelBtn").addEventListener("click", async () => {
+    const errEl = document.getElementById("expelModalErr");
+    const member = pendingExpelMember;
+    if (!member) return;
+    const source = pendingExpelSource;
+    const actionLabel = source === "delete" ? "삭제" : "퇴출";
+    const val = document.getElementById("expelPinInput").value.trim();
+    if (!state.masterPin) {
+      errEl.textContent = "관리자 비밀번호가 설정되어 있지 않아요.";
+      return;
+    }
+    if (!/^\d{4}$/.test(val)) {
+      errEl.textContent = "관리자 비밀번호 숫자 4자리를 입력해 주세요.";
+      return;
+    }
+    if (val !== state.masterPin) {
+      errEl.textContent = `관리자 비밀번호가 맞지 않아 ${actionLabel}되지 않았어요.`;
+      document.getElementById("expelPinInput").value = "";
+      document.getElementById("expelPinInput").focus();
+      return;
+    }
+
+    const confirmBtn = document.getElementById("confirmExpelBtn");
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "지우는 중…";
+    const targetId = member.id;
+    try {
+      await Promise.all([
+        fbRequest(`/members/${encodeURIComponent(targetId)}`, "DELETE"),
+        fbRequest(`/checks/${encodeURIComponent(targetId)}`, "DELETE")
+      ]);
+      delete state.members[targetId];
+      delete state.checks[targetId];
+      pendingExpelMember = null;
+      document.getElementById("expelModal").classList.remove("open");
+      if (source === "delete") closeMemberModal();
+      render();
+    } catch (e) {
+      console.error(e);
+      errEl.textContent = `${actionLabel} 처리 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.`;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = `${actionLabel} 확정`;
+      await syncFromServer();
+    }
+  });
+
+  // Member Modal
+  function renderFreqPicker() {
+    const row = document.getElementById("freqRow");
+    row.textContent = "";
+    for (let n = 1; n <= 7; n++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = n === selectedTarget ? "freq-opt selected" : "freq-opt";
+      btn.textContent = `${n}회`;
+      btn.addEventListener("click", () => {
+        selectedTarget = n;
+        renderFreqPicker();
+      });
+      row.appendChild(btn);
+    }
+  }
+
+  function renderEmojiPicker() {
+    const row = document.getElementById("emojiRow");
+    row.textContent = "";
+    EMOJIS.forEach((em) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = em === selectedEmoji ? "emoji-opt selected" : "emoji-opt";
+      btn.textContent = em;
+      btn.addEventListener("click", () => {
+        selectedEmoji = em;
+        renderEmojiPicker();
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  // --- 멤버 수정 창 안 날짜별 인증 수정 체크판 ---
+  function renderCheckEditPanel() {
+    const wrap = document.getElementById("checkEditWrap");
+    const grid = document.getElementById("checkEditGrid");
+    const labelEl = document.getElementById("checkEditWeekLabel");
+    const prevBtn = document.getElementById("checkEditPrevBtn");
+    const nextBtn = document.getElementById("checkEditNextBtn");
+    if (!wrap || !grid) return;
+
+    const member = editingMemberId ? state.members[editingMemberId] : null;
+    // 새 멤버 추가 모드거나 멤버가 사라졌으면 숨긴다
+    if (!member) {
+      wrap.style.display = "none";
+      grid.textContent = "";
+      return;
+    }
+    wrap.style.display = "flex";
+
+    const todayWeekOffset = getTodayWeekOffset();
+    if (checkEditWeekOffset > todayWeekOffset) checkEditWeekOffset = todayWeekOffset;
+    if (checkEditWeekOffset < 0) checkEditWeekOffset = 0;
+
+    const dates = getWeekDates(checkEditWeekOffset);
+    const todayStr = getTodayStr();
+    const first = dates[0];
+    const last = dates[6];
+
+    if (labelEl) {
+      const weekTag = checkEditWeekOffset === todayWeekOffset ? "이번 주 · " : "";
+      labelEl.textContent = `${weekTag}${first.getMonth() + 1}.${first.getDate()}(월) ~ ${last.getMonth() + 1}.${last.getDate()}(일)`;
+    }
+    if (prevBtn) prevBtn.disabled = checkEditWeekOffset <= 0;
+    if (nextBtn) nextBtn.disabled = checkEditWeekOffset >= todayWeekOffset;
+
+    grid.textContent = "";
+    dates.forEach((d) => {
+      const ds = formatDate(d);
+      const checked = isChecked(member.id, ds);
+      const isFuture = ds > todayStr;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ce-day"
+        + (checked ? " is-checked" : "")
+        + (ds === todayStr ? " is-today" : "");
+      btn.disabled = isFuture;
+      btn.dataset.date = ds;
+      btn.setAttribute(
+        "aria-label",
+        `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY_NAMES[d.getDay()]}요일 ${checked ? "인증됨" : "인증 안 됨"}${isFuture ? " (아직 오지 않은 날)" : ""}`
+      );
+      btn.setAttribute("aria-pressed", checked ? "true" : "false");
+
+      const dn = document.createElement("span");
+      dn.className = "ce-dn";
+      dn.textContent = DAY_NAMES[d.getDay()];
+
+      const dateEl = document.createElement("span");
+      dateEl.className = "ce-date";
+      dateEl.textContent = `${d.getMonth() + 1}/${d.getDate()}`;
+
+      const mark = document.createElement("span");
+      mark.className = "ce-mark";
+      mark.textContent = checked ? "✓" : "";
+
+      btn.appendChild(dn);
+      btn.appendChild(dateEl);
+      btn.appendChild(mark);
+
+      btn.addEventListener("click", () => {
+        if (!editingMemberId || isFuture) return;
+        // toggleCheck가 state.checks 갱신 → render() → 이 체크판 재렌더 → Firebase 반영까지 처리한다
+        toggleCheck(editingMemberId, ds);
+      });
+
+      grid.appendChild(btn);
+    });
+  }
+
+  function openMemberModal(member) {
+    editingMemberId = member ? member.id : null;
+    document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
+    document.getElementById("memberNameInput").value = member ? member.name : "";
+    document.getElementById("memberGoalInput").value = member ? member.goal : "";
+    document.getElementById("memberPinInput").value = member ? (member.pin || "0000") : "0000";
+    document.getElementById("memberPinInput").type = "password";
+    document.getElementById("togglePinVisBtn").textContent = "보기";
+    document.getElementById("memberPinLabel").textContent = member
+      ? "프로필 비밀번호 (숫자 4자리 · 새 번호로 바꾸고 저장)"
+      : "프로필 비밀번호 설정 (숫자 4자리 · 기본 0000)";
+    document.getElementById("memberModalErr").textContent = "";
+
+    selectedTarget = (member && member.target) || 5;
+    selectedEmoji = (member && member.emoji) || EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    renderFreqPicker();
+    renderEmojiPicker();
+
+    const delBtn = document.getElementById("deleteMemberBtn");
+    delBtn.style.display = (member && isMasterUnlocked()) ? "inline-flex" : "none";
+    delBtn.textContent = "삭제";
+    delBtn.title = "관리자 비밀번호를 한 번 더 입력해야 삭제됩니다";
+
+    const resetPinBtn = document.getElementById("resetMemberPinBtn");
+    const resetPinMsg = document.getElementById("memberPinResetMsg");
+    if (resetPinBtn) {
+      resetPinBtn.style.display = (member && isMasterUnlocked()) ? "inline-flex" : "none";
+    }
+    if (resetPinMsg) {
+      resetPinMsg.style.display = "none";
+      resetPinMsg.textContent = "";
+    }
+
+    // 날짜별 인증 수정 체크판은 지금 보고 있는 주에서 시작한다 (미래 주는 이번 주로 맞춤)
+    checkEditWeekOffset = Math.min(Math.max(Number(weekOffset) || 0, 0), getTodayWeekOffset());
+    renderCheckEditPanel();
+
+    document.getElementById("memberModal").classList.add("open");
+  }
+
+  document.getElementById("resetMemberPinBtn").addEventListener("click", async () => {
+    if (!editingMemberId || !isMasterUnlocked()) return;
+    const existing = state.members[editingMemberId];
+    if (!existing) return;
+    document.getElementById("memberPinInput").value = "0000";
+    document.getElementById("memberPinInput").type = "text";
+    document.getElementById("togglePinVisBtn").textContent = "숨김";
+    const updated = { ...existing, pin: "0000" };
+    state.members[editingMemberId] = updated;
+    const msgEl = document.getElementById("memberPinResetMsg");
+    if (msgEl) {
+      msgEl.textContent = "✅ 비밀번호가 0000으로 초기화됐어요!";
+      msgEl.style.display = "block";
+    }
+    render();
+    await fbRequest(`/members/${encodeURIComponent(editingMemberId)}`, "PUT", updated);
+  });
+
+  function closeMemberModal() {
+    document.getElementById("memberModal").classList.remove("open");
+  }
+
+  document.getElementById("memberPinInput").addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  document.getElementById("togglePinVisBtn").addEventListener("click", () => {
+    const inp = document.getElementById("memberPinInput");
+    const btn = document.getElementById("togglePinVisBtn");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.textContent = "숨김";
+    } else {
+      inp.type = "password";
+      btn.textContent = "보기";
+    }
+  });
+
+  document.getElementById("addMemberBtn").addEventListener("click", () => openMemberModal(null));
+  document.getElementById("checkEditPrevBtn").addEventListener("click", () => {
+    checkEditWeekOffset--;
+    renderCheckEditPanel();
+  });
+  document.getElementById("checkEditNextBtn").addEventListener("click", () => {
+    checkEditWeekOffset++;
+    renderCheckEditPanel();
+  });
+  document.getElementById("cancelMemberBtn").addEventListener("click", closeMemberModal);
+  document.getElementById("memberModal").addEventListener("click", (e) => {
+    if (e.target.id === "memberModal") closeMemberModal();
+  });
+
+  document.getElementById("saveMemberBtn").addEventListener("click", async () => {
+    const name = document.getElementById("memberNameInput").value.trim();
+    const goal = document.getElementById("memberGoalInput").value.trim();
+    const pin = document.getElementById("memberPinInput").value.trim();
+    const errEl = document.getElementById("memberModalErr");
+
+    if (!name) {
+      errEl.textContent = "이름을 입력해 주세요.";
+      document.getElementById("memberNameInput").focus();
+      return;
+    }
+    if (!editingMemberId && !/^\d{4}$/.test(pin)) {
+      errEl.textContent = "비밀번호는 숫자 4자리로 설정해 주세요.";
+      document.getElementById("memberPinInput").focus();
+      return;
+    }
+    if (pin && !/^\d{4}$/.test(pin)) {
+      errEl.textContent = "비밀번호는 숫자 4자리만 가능해요.";
+      document.getElementById("memberPinInput").focus();
+      return;
+    }
+
+    if (editingMemberId) {
+      const existing = state.members[editingMemberId] || {};
+      const updated = {
+        id: editingMemberId,
+        name,
+        goal,
+        emoji: selectedEmoji,
+        target: selectedTarget,
+        pin,
+        createdAt: existing.createdAt || Date.now()
+      };
+      state.members[editingMemberId] = updated;
+      closeMemberModal();
+      render();
+      await fbRequest(`/members/${encodeURIComponent(editingMemberId)}`, "PUT", updated);
+    } else {
+      const id = "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+      const created = {
+        id,
+        name,
+        goal,
+        emoji: selectedEmoji,
+        target: selectedTarget,
+        pin,
+        createdAt: Date.now()
+      };
+      state.members[id] = created;
+      sessionStorage.setItem(`study:unlocked:${id}`, "1");
+      sessionStorage.setItem("study:currentMemberId", id);
+      closeMemberModal();
+      render();
+      await fbRequest(`/members/${encodeURIComponent(id)}`, "PUT", created);
+    }
+  });
+
+  document.getElementById("deleteMemberBtn").addEventListener("click", () => {
+    if (!editingMemberId || !isMasterUnlocked()) return;
+    const member = state.members[editingMemberId];
+    if (!member) return;
+    requestExpelMember(member, "memberEdit");
+  });
+
+  // Title Modal
+  document.getElementById("studyTitleBtn").addEventListener("click", () => {
+    document.getElementById("studyTitleInput").value = state.title || "오이네 스터디 인증표";
+    document.getElementById("titleModal").classList.add("open");
+  });
+  document.getElementById("cancelTitleBtn").addEventListener("click", () => {
+    document.getElementById("titleModal").classList.remove("open");
+  });
+  document.getElementById("titleModal").addEventListener("click", (e) => {
+    if (e.target.id === "titleModal") document.getElementById("titleModal").classList.remove("open");
+  });
+  document.getElementById("saveTitleBtn").addEventListener("click", async () => {
+    const val = document.getElementById("studyTitleInput").value.trim();
+    if (val) {
+      state.title = val;
+      document.getElementById("titleModal").classList.remove("open");
+      render();
+      await fbRequest("/title", "PUT", val);
+    } else {
+      document.getElementById("titleModal").classList.remove("open");
+    }
+  });
+
+  // Week & View Navigation
+  document.getElementById("prevWeekBtn").addEventListener("click", () => {
+    weekOffset--;
+    sessionStorage.setItem("study:weekOffset", String(weekOffset));
+    render();
+  });
+  document.getElementById("nextWeekBtn").addEventListener("click", () => {
+    weekOffset++;
+    sessionStorage.setItem("study:weekOffset", String(weekOffset));
+    render();
+  });
+  document.getElementById("thisWeekBtn").addEventListener("click", () => {
+    weekOffset = getTodayWeekOffset();
+    sessionStorage.setItem("study:weekOffset", String(weekOffset));
+    render();
+  });
+
+  document.getElementById("tabDays").addEventListener("click", () => {
+    viewMode = viewMode === "days" ? "slots" : "days";
+    sessionStorage.setItem("study:viewMode", viewMode);
+    render();
+  });
+
+  // --- Collaborative Unit 1~75 English Sentence Quiz ---
+  let mainMode = sessionStorage.getItem("study:mainMode") || "study";
+  let quizUnitStart = Number(localStorage.getItem("study:quizUnitStart") || 1);
+  let quizUnitEnd = Number(localStorage.getItem("study:quizUnitEnd") || 75);
+  let selectedQuizMemberId = localStorage.getItem("study:quizMemberId") || "";
+
+  let qQueue = [];
+  let qIndex = 0;
+  let qTokens = [];
+  let qPlacedIds = [];
+  let qStreak = 0;
+  let qRoundCorrect = 0;
+  let qWrongInRound = [];
+  let qChecked = false;
+
+  function getLoggedInMember() {
+    const members = getMembersList();
+    const curId = sessionStorage.getItem("study:currentMemberId") || "";
+    if (curId) {
+      const m = members.find((x) => x.id === curId);
+      if (m && isMemberUnlocked(m)) return m;
+    }
+    const unlocked = members.find((m) => sessionStorage.getItem(`study:unlocked:${m.id}`) === "1");
+    if (unlocked) {
+      sessionStorage.setItem("study:currentMemberId", unlocked.id);
+      return unlocked;
+    }
+    return null;
+  }
+
+  function updateQuizAuthUI() {
+    const m = getLoggedInMember();
+    const badge = document.getElementById("quizLoginBadge");
+    const switchBtn = document.getElementById("quizSwitchUserBtn");
+    const gate = document.getElementById("quizLoginGate");
+    const playBox = document.getElementById("quizPlayBox");
+    if (!badge || !gate || !playBox) return;
+
+    if (m) {
+      badge.textContent = `${m.emoji || "🥒"} ${m.name}님 로그인됨`;
+      switchBtn.style.display = "inline-flex";
+      gate.style.display = "none";
+      playBox.style.display = "flex";
+    } else {
+      badge.textContent = "🔒 로그인 후 퀴즈 시작";
+      switchBtn.style.display = "none";
+      gate.style.display = "flex";
+      playBox.style.display = "none";
+      const listEl = document.getElementById("quizLoginMemberList");
+      listEl.innerHTML = "";
+      getMembersList().forEach((mem) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-ghost";
+        b.style.cssText = "padding:6px 10px; font-size:12.5px; white-space:nowrap; flex-shrink:0;";
+        b.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
+        b.onclick = () => {
+          requestUnlockMember(mem, () => {
+            sessionStorage.setItem("study:currentMemberId", mem.id);
+            updateQuizAuthUI();
+            if (!qQueue.length) startQuizRound();
+          });
+        };
+        listEl.appendChild(b);
+      });
+    }
+  }
+
+  document.getElementById("quizSwitchUserBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("study:currentMemberId");
+    getMembersList().forEach((m) => sessionStorage.removeItem(`study:unlocked:${m.id}`));
+    render();
+    updateQuizAuthUI();
+  });
+
+  function setMainMode(mode) {
+    if (mode === "adminMembers" && !isMasterUnlocked()) {
+      mode = "study";
+    }
+    mainMode = mode;
+    sessionStorage.setItem("study:mainMode", mode);
+    document.getElementById("studyMainView").style.display = mode === "study" ? "flex" : "none";
+    document.getElementById("quizMainView").style.display = mode === "quiz" ? "flex" : "none";
+    const adminView = document.getElementById("adminMembersMainView");
+    if (adminView) adminView.style.display = mode === "adminMembers" ? "flex" : "none";
+    document.getElementById("navStudyBtn").className = "main-nav-btn" + (mode === "study" ? " active" : "");
+    document.getElementById("navQuizBtn").className = "main-nav-btn" + (mode === "quiz" ? " quiz-active" : "");
+    const navAdminBtn = document.getElementById("navAdminMembersBtn");
+    if (navAdminBtn) {
+      navAdminBtn.className = "main-nav-btn" + (mode === "adminMembers" ? " admin-active" : "");
+    }
+    if (mode === "quiz") {
+      updateQuizAuthUI();
+      if (!qQueue.length) startQuizRound();
+    }
+  }
+
+  function renderAdminMembersView(members) {
+    const listEl = document.getElementById("adminMemberList");
+    const countEl = document.getElementById("adminMembersCount");
+    if (!listEl || !countEl) return;
+    countEl.textContent = `총 ${members.length}명`;
+    listEl.textContent = "";
+    if (!isMasterUnlocked()) return;
+    if (members.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "rank-empty";
+      empty.textContent = "등록된 회원이 없어요.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    const now = new Date();
+    const mYear = now.getFullYear();
+    const mMonth = now.getMonth();
+
+    members.forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "admin-member-row";
+
+      const info = document.createElement("div");
+      info.className = "admin-member-info";
+
+      const em = document.createElement("span");
+      em.className = "admin-member-emoji";
+      em.textContent = m.emoji || "🥒";
+
+      const textBox = document.createElement("div");
+      const nameEl = document.createElement("div");
+      nameEl.className = "admin-member-name";
+      nameEl.textContent = m.name;
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "admin-member-meta";
+      const pinStatus = !m.pin || m.pin === "0000" ? "비번 0000" : "비번 설정됨";
+      const monthWarnings = typeof getMemberMonthlyPenaltyCount === "function"
+        ? getMemberMonthlyPenaltyCount(m, mYear, mMonth)
+        : 0;
+      metaEl.textContent = `주 ${m.target || 5}회 · ${pinStatus}` + (monthWarnings > 0 ? ` · 경고 ${monthWarnings}점` : "");
+
+      textBox.appendChild(nameEl);
+      textBox.appendChild(metaEl);
+      info.appendChild(em);
+      info.appendChild(textBox);
+
+      const actions = document.createElement("div");
+      actions.className = "admin-member-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "admin-btn-reset";
+      editBtn.textContent = "✏️ 수정";
+      editBtn.addEventListener("click", () => openMemberModal(m));
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "admin-btn-reset";
+      resetBtn.textContent = "🔑 비번 초기화";
+      resetBtn.addEventListener("click", async () => {
+        const updated = { ...m, pin: "0000" };
+        state.members[m.id] = updated;
+        resetBtn.textContent = "✅ 0000 완료";
+        metaEl.textContent = `주 ${m.target || 5}회 · 비번 0000` + (monthWarnings > 0 ? ` · 경고 ${monthWarnings}점` : "");
+        await fbRequest(`/members/${encodeURIComponent(m.id)}`, "PUT", updated);
+        setTimeout(() => {
+          if (resetBtn.isConnected) resetBtn.textContent = "🔑 비번 초기화";
+        }, 1800);
+      });
+
+      const expelBtn = document.createElement("button");
+      expelBtn.type = "button";
+      expelBtn.className = "admin-btn-expel";
+      expelBtn.textContent = "🚨 퇴출";
+      expelBtn.addEventListener("click", () => requestExpelMember(m));
+
+      actions.appendChild(editBtn);
+      actions.appendChild(resetBtn);
+      actions.appendChild(expelBtn);
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById("navStudyBtn").addEventListener("click", () => setMainMode("study"));
+  document.getElementById("navQuizBtn").addEventListener("click", () => setMainMode("quiz"));
+  document.getElementById("navAdminMembersBtn").addEventListener("click", () => setMainMode("adminMembers"));
+
+  function populateUnitDropdowns() {
+    const startSel = document.getElementById("quizUnitStart");
+    const endSel = document.getElementById("quizUnitEnd");
+    const addSel = document.getElementById("qInputUnit");
+    const bulkSel = document.getElementById("qBulkUnit");
+    const filterSel = document.getElementById("qListFilterUnit");
+    if (startSel.options.length > 0) return;
+
+    const allOpt = document.createElement("option");
+    allOpt.value = "0";
+    allOpt.textContent = "전체 유닛";
+    filterSel.appendChild(allOpt);
+
+    for (let u = 1; u <= 75; u++) {
+      [startSel, endSel, addSel, bulkSel, filterSel].forEach((sel) => {
+        const opt = document.createElement("option");
+        opt.value = String(u);
+        opt.textContent = `Unit ${u}`;
+        sel.appendChild(opt);
+      });
+    }
+    startSel.value = String(quizUnitStart);
+    endSel.value = String(quizUnitEnd);
+    addSel.value = String(quizUnitStart);
+    bulkSel.value = String(quizUnitStart);
+  }
+
+  function getQuizSentencesList() {
+    return Object.values(state.quizSentences || {})
+      .filter((s) => s && s.id && s.en && s.ko)
+      .map((s) => ({ ...s, unit: Number(s.unit) || 1 }))
+      .sort((a, b) => a.unit - b.unit || (a.createdAt || 0) - (b.createdAt || 0));
+  }
+
+  function syncQuizSelectors(members) {
+    populateUnitDropdowns();
+    updateQuizAuthUI();
+    const allSents = getQuizSentencesList();
+    const filledUnits = new Set(allSents.map((s) => s.unit));
+    document.getElementById("unitCoverageInfo").textContent = `${filledUnits.size} / 75 유닛 채워짐 (총 ${allSents.length}문장)`;
+  }
+
+  function onUnitRangeChange() {
+    let s = Number(document.getElementById("quizUnitStart").value || 1);
+    let e = Number(document.getElementById("quizUnitEnd").value || 75);
+    if (s > e) {
+      e = s;
+      document.getElementById("quizUnitEnd").value = String(e);
+    }
+    quizUnitStart = s;
+    quizUnitEnd = e;
+    localStorage.setItem("study:quizUnitStart", String(s));
+    localStorage.setItem("study:quizUnitEnd", String(e));
+    startQuizRound();
+  }
+  document.getElementById("quizUnitStart").addEventListener("change", onUnitRangeChange);
+  document.getElementById("quizUnitEnd").addEventListener("change", onUnitRangeChange);
+
+  function tokenizeEn(en) {
+    const trimmed = en.trim();
+    let punct = "";
+    let core = trimmed;
+    const m = trimmed.match(/([.?!]+)$/);
+    if (m) {
+      punct = m[1];
+      core = trimmed.slice(0, -punct.length).trim();
+    }
+    return { words: core.split(/\s+/).filter(Boolean), punct };
+  }
+
+  function shuffleArr(arr) {
+    const c = [...arr];
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  }
+
+  function startQuizRound(customList) {
+    const all = getQuizSentencesList();
+    const filtered = customList || all.filter((s) => s.unit >= quizUnitStart && s.unit <= quizUnitEnd);
+    document.getElementById("qSummaryBox").style.display = "none";
+
+    if (!filtered.length) {
+      qQueue = [];
+      document.getElementById("qEmptyBox").style.display = "block";
+      document.getElementById("qActiveWrap").style.display = "none";
+      document.getElementById("qProgressTxt").textContent = "0/0";
+      document.getElementById("qProgressFill").style.width = "0%";
+      return;
+    }
+
+    document.getElementById("qEmptyBox").style.display = "none";
+    document.getElementById("qActiveWrap").style.display = "flex";
+    qQueue = shuffleArr(filtered);
+    qIndex = 0;
+    qRoundCorrect = 0;
+    qWrongInRound = [];
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    qChecked = false;
+    qPlacedIds = [];
+    const item = qQueue[qIndex];
+    const { words, punct } = tokenizeEn(item.en);
+    const dist = Array.isArray(item.distractors) ? item.distractors.filter(Boolean) : [];
+    qTokens = shuffleArr([...words, ...dist].map((w, i) => ({ id: "qt_" + i + "_" + w, word: w, used: false })));
+
+    const total = qQueue.length;
+    document.getElementById("qProgressTxt").textContent = `${qIndex + 1}/${total}`;
+    document.getElementById("qProgressFill").style.width = `${Math.max(10, Math.round(((qIndex + 1) / total) * 100))}%`;
+    document.getElementById("qStreakNum").textContent = String(qStreak);
+    document.getElementById("qTagUnit").textContent = `Unit ${item.unit}`;
+    document.getElementById("qTagAuthor").textContent = `by ${item.authorName || "스터디원"}`;
+    document.getElementById("qKoPrompt").textContent = item.ko;
+
+    const fb = document.getElementById("qFeedbackBox");
+    fb.className = "q-feedback";
+    fb.textContent = "";
+
+    const chk = document.getElementById("qCheckBtn");
+    chk.style.display = "block";
+    chk.textContent = "확인";
+    chk.className = "q-btn-check";
+    chk.disabled = true;
+
+    const nxt = document.getElementById("qNextBtn");
+    if (nxt) nxt.style.display = "none";
+
+    const gup = document.getElementById("qGiveUpBtn");
+    if (gup) gup.style.display = "";
+
+    renderQuizTiles(punct);
+  }
+
+  function renderQuizTiles(punctOverride) {
+    const item = qQueue[qIndex];
+    const punct = punctOverride !== undefined ? punctOverride : tokenizeEn(item.en).punct;
+    const line = document.getElementById("qAnswerLine");
+    line.innerHTML = "";
+
+    if (!qPlacedIds.length) {
+      const ph = document.createElement("span");
+      ph.className = "q-placeholder";
+      ph.textContent = "아래 단어 카드를 순서대로 눌러 보세요";
+      line.appendChild(ph);
+    } else {
+      qPlacedIds.forEach((tid) => {
+        const tok = qTokens.find((t) => t.id === tid);
+        if (!tok) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-tile placed";
+        b.textContent = tok.word;
+        b.onclick = () => {
+          if (qChecked) return;
+          tok.used = false;
+          qPlacedIds = qPlacedIds.filter((x) => x !== tid);
+          renderQuizTiles(punct);
+        };
+        line.appendChild(b);
+      });
+    }
+    if (punct) {
+      const p = document.createElement("span");
+      p.style.cssText = "font-size:18px;font-weight:800;color:#334155;margin-left:2px;";
+      p.textContent = punct;
+      line.appendChild(p);
+    }
+
+    const bank = document.getElementById("qWordBank");
+    bank.innerHTML = "";
+    qTokens.forEach((tok) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "q-tile" + (tok.used ? " used" : "");
+      b.textContent = tok.word;
+      b.onclick = () => {
+        if (qChecked || tok.used) return;
+        tok.used = true;
+        qPlacedIds.push(tok.id);
+        renderQuizTiles(punct);
+      };
+      bank.appendChild(b);
+    });
+
+    const chk = document.getElementById("qCheckBtn");
+    if (!qChecked) {
+      chk.disabled = qPlacedIds.length === 0;
+      chk.className = qPlacedIds.length > 0 ? "q-btn-check ready" : "q-btn-check";
+    }
+  }
+
+  let currentTtsAudio = null;
+  function speakEnFallback(text) {
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const enVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en-us"))
+          || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+        if (enVoice) u.voice = enVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+  function speakEn(text) {
+    if (!text) return;
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (currentTtsAudio) {
+      try {
+        currentTtsAudio.pause();
+        currentTtsAudio.onended = null;
+        currentTtsAudio.onerror = null;
+      } catch (e) {}
+      currentTtsAudio = null;
+    }
+    let fallbackDone = false;
+    let audioStarted = false;
+    const runFallback = () => {
+      if (fallbackDone || audioStarted) return;
+      fallbackDone = true;
+      speakEnFallback(text);
+    };
+    try {
+      const q = String(text).slice(0, 190);
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(q)}`;
+      const audio = new Audio(url);
+      currentTtsAudio = audio;
+      audio.onplaying = () => { audioStarted = true; };
+      audio.onended = () => { if (currentTtsAudio === audio) currentTtsAudio = null; };
+      audio.onerror = runFallback;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(runFallback);
+      }
+    } catch (e) {
+      runFallback();
+    }
+  }
+  if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      try { window.speechSynthesis.getVoices(); } catch (e) {}
+    };
+  }
+
+  document.getElementById("qClearBtn").addEventListener("click", () => {
+    if (qChecked) return;
+    qTokens.forEach((t) => (t.used = false));
+    qPlacedIds = [];
+    renderQuizTiles();
+  });
+
+  document.getElementById("qHintBtn").addEventListener("click", () => {
+    if (qChecked || !qQueue.length) return;
+    const { words } = tokenizeEn(qQueue[qIndex].en);
+    const nextW = words[qPlacedIds.length];
+    if (!nextW) return;
+    const cand = qTokens.find((t) => !t.used && t.word === nextW);
+    if (cand) {
+      cand.used = true;
+      qPlacedIds.push(cand.id);
+      renderQuizTiles();
+    }
+  });
+
+  document.getElementById("qRevealBtn").addEventListener("click", () => {
+    if (qChecked || !qQueue.length) return;
+    const item = qQueue[qIndex];
+    qChecked = true;
+    qStreak = 0;
+    document.getElementById("qStreakNum").textContent = "0";
+    const fb = document.getElementById("qFeedbackBox");
+    fb.className = "q-feedback show rev";
+    fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>👀 정답</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+    const fbs = document.getElementById("fbSpeakBtn");
+    if (fbs) fbs.onclick = () => speakEn(item.en);
+    const gup = document.getElementById("qGiveUpBtn");
+    if (gup) gup.style.display = "none";
+    document.getElementById("qCheckBtn").style.display = "none";
+    const nxt = document.getElementById("qNextBtn");
+    nxt.style.display = "block";
+    nxt.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
+  });
+
+  document.getElementById("qGiveUpBtn").addEventListener("click", () => {
+    if (qChecked || !qQueue.length) return;
+    const item = qQueue[qIndex];
+    qChecked = true;
+    qStreak = 0;
+    document.getElementById("qStreakNum").textContent = "0";
+    if (!qWrongInRound.some((w) => w.id === item.id)) qWrongInRound.push(item);
+    const activeMember = getLoggedInMember();
+    if (activeMember) {
+      const prev = state.quizScores[activeMember.id] || { correct: 0, attempts: 0, bestStreak: 0 };
+      const updated = {
+        correct: Number(prev.correct || 0),
+        attempts: Number(prev.attempts || 0) + 1,
+        bestStreak: Number(prev.bestStreak || 0),
+        updatedAt: Date.now()
+      };
+      state.quizScores[activeMember.id] = updated;
+      fbRequest(`/quiz_scores/${encodeURIComponent(activeMember.id)}`, "PUT", updated).catch(() => {});
+    }
+    goToNextQuizQuestion();
+  });
+
+  function goToNextQuizQuestion() {
+    qIndex++;
+    if (qIndex >= qQueue.length) {
+      document.getElementById("qActiveWrap").style.display = "none";
+      document.getElementById("qSummaryBox").style.display = "block";
+      document.getElementById("qSumEmoji").textContent = qRoundCorrect === qQueue.length ? "🏆" : "🥒";
+      document.getElementById("qSumTitle").textContent = qRoundCorrect === qQueue.length ? "완벽해요!" : "라운드 완료!";
+      const activeMember = getLoggedInMember();
+      const totalAcc = activeMember ? Number(state.quizScores[activeMember.id]?.correct || 0) : qRoundCorrect;
+      document.getElementById("qSumSub").textContent = activeMember
+        ? `Unit ${quizUnitStart}~${quizUnitEnd} · ${qRoundCorrect}문제 맞혔어요 (누적 ${totalAcc}문제)`
+        : `Unit ${quizUnitStart}~${quizUnitEnd} · ${qQueue.length}문제 중 ${qRoundCorrect}문제 정답`;
+      const rBtn = document.getElementById("qRetryWrongBtn");
+      if (qWrongInRound.length) {
+        rBtn.style.display = "flex";
+        rBtn.textContent = `틀린 ${qWrongInRound.length}문제만 다시 풀기`;
+      } else {
+        rBtn.style.display = "none";
+      }
+    } else {
+      renderQuizQuestion();
+    }
+  }
+
+  document.getElementById("qNextBtn").addEventListener("click", goToNextQuizQuestion);
+
+  document.getElementById("qCheckBtn").addEventListener("click", async () => {
+    if (!qQueue.length || qChecked) return;
+    const item = qQueue[qIndex];
+
+    const { words } = tokenizeEn(item.en);
+    const userWords = qPlacedIds.map((id) => qTokens.find((t) => t.id === id)?.word || "");
+    const ok = userWords.join(" ") === words.join(" ");
+    qChecked = true;
+
+    const gup = document.getElementById("qGiveUpBtn");
+    if (gup) gup.style.display = "none";
+    document.getElementById("qCheckBtn").style.display = "none";
+    const nxt = document.getElementById("qNextBtn");
+    nxt.style.display = "block";
+    nxt.textContent = qIndex + 1 >= qQueue.length ? "결과 보기" : "다음 문제 →";
+
+    const fb = document.getElementById("qFeedbackBox");
+    if (ok) {
+      qStreak++;
+      qRoundCorrect++;
+      const activeMember = getLoggedInMember();
+      let totalCorrectTxt = "";
+      if (activeMember) {
+        const prev = state.quizScores[activeMember.id] || { correct: 0, attempts: 0, bestStreak: 0 };
+        const updated = {
+          correct: Number(prev.correct || 0) + 1,
+          attempts: Number(prev.attempts || 0) + 1,
+          bestStreak: Math.max(Number(prev.bestStreak || 0), qStreak),
+          updatedAt: Date.now()
+        };
+        state.quizScores[activeMember.id] = updated;
+        totalCorrectTxt = ` (누적 ${updated.correct}문제!)`;
+        renderQuizRankings(getMembersList());
+        fb.className = "q-feedback show ok";
+        fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!${escapeHtml(totalCorrectTxt)}</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+        const fbs = document.getElementById("fbSpeakBtn");
+        if (fbs) fbs.onclick = () => speakEn(item.en);
+        try {
+          await fbRequest(`/quiz_scores/${encodeURIComponent(activeMember.id)}`, "PUT", updated);
+        } catch (e) { console.error(e); }
+      } else {
+        fb.className = "q-feedback show ok";
+        fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+        const fbs = document.getElementById("fbSpeakBtn");
+        if (fbs) fbs.onclick = () => speakEn(item.en);
+      }
+    } else {
+      qStreak = 0;
+      qWrongInRound.push(item);
+      fb.className = "q-feedback show err";
+      fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>아쉬워요! 정답은:</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
+      const fbs = document.getElementById("fbSpeakBtn");
+      if (fbs) fbs.onclick = () => speakEn(item.en);
+    }
+    document.getElementById("qStreakNum").textContent = String(qStreak);
+  });
+
+  document.getElementById("qRetryWrongBtn").addEventListener("click", () => startQuizRound([...qWrongInRound]));
+  document.getElementById("qRestartBtn").addEventListener("click", () => startQuizRound());
+  document.getElementById("qBackToStudyBtn").addEventListener("click", () => setMainMode("study"));
+  document.getElementById("qStopBtn").addEventListener("click", () => {
+    if (!qQueue.length) {
+      setMainMode("study");
+      return;
+    }
+    document.getElementById("qActiveWrap").style.display = "none";
+    document.getElementById("qSummaryBox").style.display = "block";
+    document.getElementById("qSumEmoji").textContent = "🥒";
+    document.getElementById("qSumTitle").textContent = "오늘 퀴즈 기록 완료!";
+    const activeMember = getLoggedInMember();
+    const totalAcc = activeMember ? Number(state.quizScores[activeMember.id]?.correct || 0) : qRoundCorrect;
+    document.getElementById("qSumSub").textContent = activeMember
+      ? `이번에 ${qRoundCorrect}문제 맞혔어요 · ${activeMember.name}님 누적 정답 ${totalAcc}문제`
+      : `이번에 ${qRoundCorrect}문제 맞혔어요`;
+    const rBtn = document.getElementById("qRetryWrongBtn");
+    if (qWrongInRound.length) {
+      rBtn.style.display = "flex";
+      rBtn.textContent = `틀린 ${qWrongInRound.length}문제만 다시 풀기`;
+    } else {
+      rBtn.style.display = "none";
+    }
+  });
+
+  // Collaborative Sentence Add / Bulk / List Modal
+  function switchQuizModalTab(name) {
+    document.getElementById("qTabAdd").classList.toggle("active", name === "add");
+    document.getElementById("qTabBulk").classList.toggle("active", name === "bulk");
+    document.getElementById("qTabList").classList.toggle("active", name === "list");
+    document.getElementById("qPanelAdd").style.display = name === "add" ? "block" : "none";
+    document.getElementById("qPanelBulk").style.display = name === "bulk" ? "block" : "none";
+    document.getElementById("qPanelList").style.display = name === "list" ? "block" : "none";
+    if (name === "list") renderQuizSentenceList();
+  }
+
+  function openQuizModal(tab) {
+    if ((tab === "add" || tab === "bulk") && !getLoggedInMember()) {
+      setMainMode("quiz");
+      const gate = document.getElementById("quizLoginGate");
+      if (gate) gate.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    populateUnitDropdowns();
+    document.getElementById("qEditId").value = "";
+    document.getElementById("qInputEn").value = "";
+    document.getElementById("qInputKo").value = "";
+    document.getElementById("qInputDist").value = "";
+    document.getElementById("qAddMsg").textContent = "";
+    document.getElementById("qBulkMsg").textContent = "";
+    switchQuizModalTab(tab || "add");
+    document.getElementById("quizModal").classList.add("open");
+  }
+
+  document.getElementById("openQuizAddBtn").addEventListener("click", () => openQuizModal("add"));
+  document.getElementById("qEmptyAddBtn").addEventListener("click", () => openQuizModal("add"));
+  document.getElementById("openQuizListBtn").addEventListener("click", () => openQuizModal("list"));
+  document.getElementById("closeQuizModalBtn").addEventListener("click", () => document.getElementById("quizModal").classList.remove("open"));
+  document.getElementById("quizModal").addEventListener("click", (e) => {
+    if (e.target.id === "quizModal") document.getElementById("quizModal").classList.remove("open");
+  });
+  document.getElementById("qTabAdd").addEventListener("click", () => switchQuizModalTab("add"));
+  document.getElementById("qTabBulk").addEventListener("click", () => switchQuizModalTab("bulk"));
+  document.getElementById("qTabList").addEventListener("click", () => switchQuizModalTab("list"));
+
+  function getCurrentAuthorName() {
+    const m = getLoggedInMember();
+    return m ? `${m.emoji || ""} ${m.name}`.trim() : "스터디원";
+  }
+
+  function normalizeEnKey(en) {
+    return String(en || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function isDuplicateEn(en, excludeId) {
+    const key = normalizeEnKey(en);
+    if (!key) return false;
+    return Object.values(state.quizSentences || {}).some((s) => {
+      if (!s || !s.en) return false;
+      if (excludeId && s.id === excludeId) return false;
+      return normalizeEnKey(s.en) === key;
+    });
+  }
+
+  document.getElementById("qSaveBtn").addEventListener("click", async () => {
+    const unit = Number(document.getElementById("qInputUnit").value || 1);
+    const en = document.getElementById("qInputEn").value.trim();
+    const ko = document.getElementById("qInputKo").value.trim();
+    const distRaw = document.getElementById("qInputDist").value.trim();
+    const editId = document.getElementById("qEditId").value.trim();
+    const msg = document.getElementById("qAddMsg");
+
+    if (!en || !ko) {
+      msg.style.color = "#DC2626";
+      msg.textContent = "영어 문장과 한국어 뜻을 모두 입력해 주세요.";
+      return;
+    }
+
+    if (isDuplicateEn(en, editId)) {
+      msg.style.color = "#DC2626";
+      msg.textContent = "이미 있는 예문입니다.";
+      return;
+    }
+
+    const id = editId || ("qs_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
+    const activeMember = getLoggedInMember();
+    const obj = {
+      id,
+      unit,
+      en,
+      ko,
+      distractors: distRaw ? distRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+      authorId: activeMember ? activeMember.id : "",
+      authorName: getCurrentAuthorName(),
+      createdAt: Date.now()
+    };
+    state.quizSentences[id] = obj;
+    msg.style.color = "#16A34A";
+    msg.textContent = `Unit ${unit}에 저장했어요!`;
+    await fbRequest(`/quiz_sentences/${encodeURIComponent(id)}`, "PUT", obj);
+    syncQuizSelectors(getMembersList());
+    startQuizRound();
+    setTimeout(() => {
+      document.getElementById("qInputEn").value = "";
+      document.getElementById("qInputKo").value = "";
+      document.getElementById("qInputDist").value = "";
+      document.getElementById("qEditId").value = "";
+    }, 350);
+  });
+
+  document.getElementById("qBulkSaveBtn").addEventListener("click", async () => {
+    const defaultUnit = Number(document.getElementById("qBulkUnit").value || 1);
+    const raw = document.getElementById("qBulkText").value.trim();
+    const msg = document.getElementById("qBulkMsg");
+    if (!raw) return;
+
+    const lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const seenKeys = new Set(
+      Object.values(state.quizSentences || {})
+        .filter((s) => s && s.en)
+        .map((s) => normalizeEnKey(s.en))
+    );
+    let skippedDup = 0;
+    const tasks = [];
+    lines.forEach((line, idx) => {
+      const parts = line.split(/\s*\|\s*/);
+      let unit = defaultUnit;
+      let en = "";
+      let ko = "";
+      if (parts.length >= 3 && /^\d+$/.test(parts[0])) {
+        unit = Math.min(75, Math.max(1, Number(parts[0])));
+        en = parts[1];
+        ko = parts[2];
+      } else if (parts.length >= 2) {
+        en = parts[0];
+        ko = parts[1];
+      }
+      if (en && ko) {
+        const key = normalizeEnKey(en);
+        if (key && seenKeys.has(key)) {
+          skippedDup++;
+          return;
+        }
+        if (key) seenKeys.add(key);
+        const id = "qs_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000);
+        const activeMember = getLoggedInMember();
+        const obj = {
+          id,
+          unit,
+          en: en.trim(),
+          ko: ko.trim(),
+          distractors: [],
+          authorId: activeMember ? activeMember.id : "",
+          authorName: getCurrentAuthorName(),
+          createdAt: Date.now() + idx
+        };
+        state.quizSentences[id] = obj;
+        tasks.push(fbRequest(`/quiz_sentences/${encodeURIComponent(id)}`, "PUT", obj));
+      }
+    });
+
+    if (!tasks.length) {
+      msg.style.color = "#DC2626";
+      msg.textContent = skippedDup ? "이미 있는 예문입니다." : "형식(영어 문장 | 한국어 뜻)을 확인해 주세요.";
+      return;
+    }
+    await Promise.all(tasks);
+    document.getElementById("qBulkText").value = "";
+    msg.style.color = "#16A34A";
+    msg.textContent = skippedDup
+      ? `중복 ${skippedDup}개 제외, ${tasks.length}개 예문을 등록했어요!`
+      : `${tasks.length}개 예문을 모두 등록했어요!`;
+    syncQuizSelectors(getMembersList());
+    startQuizRound();
+  });
+
+  function renderQuizSentenceList() {
+    const filterU = Number(document.getElementById("qListFilterUnit").value || 0);
+    const list = getQuizSentencesList().filter((s) => !filterU || s.unit === filterU);
+    document.getElementById("qListCountTxt").textContent = `총 ${list.length}개`;
+    const box = document.getElementById("qSentenceList");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.innerHTML = `<div class="empty-note">등록된 예문이 없어요.</div>`;
+      return;
+    }
+    list.forEach((item) => {
+      const el = document.createElement("div");
+      el.style.cssText = "border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--surface-2);";
+      el.innerHTML = `
+        <div style="font-size:11px; font-weight:700; color:var(--accent); margin-bottom:2px;">Unit ${item.unit} · ${escapeHtml(item.authorName || "스터디원")}</div>
+        <div style="font-size:13.5px; font-weight:700;">${escapeHtml(item.en)}</div>
+        <div style="font-size:12.5px; color:var(--ink-muted); margin:2px 0 6px;">${escapeHtml(item.ko)}</div>
+        <div style="display:flex; gap:6px; justify-content:flex-end;">
+          <button class="btn-ghost" type="button" style="padding:3px 8px; font-size:11px;" data-qedit="${escapeHtml(item.id)}">수정</button>
+          <button class="btn-danger" type="button" style="padding:3px 8px; font-size:11px;" data-qdel="${escapeHtml(item.id)}">삭제</button>
+        </div>
+      `;
+      box.appendChild(el);
+    });
+
+    box.querySelectorAll("[data-qedit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const it = state.quizSentences[btn.dataset.qedit];
+        if (!it) return;
+        switchQuizModalTab("add");
+        document.getElementById("qEditId").value = it.id;
+        document.getElementById("qInputUnit").value = String(it.unit || 1);
+        document.getElementById("qInputEn").value = it.en;
+        document.getElementById("qInputKo").value = it.ko;
+        document.getElementById("qInputDist").value = (it.distractors || []).join(", ");
+      });
+    });
+
+    box.querySelectorAll("[data-qdel]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.qdel;
+        delete state.quizSentences[id];
+        renderQuizSentenceList();
+        syncQuizSelectors(getMembersList());
+        await fbRequest(`/quiz_sentences/${encodeURIComponent(id)}`, "DELETE");
+        startQuizRound();
+      });
+    });
+  }
+
+  document.getElementById("qListFilterUnit").addEventListener("change", renderQuizSentenceList);
+
+  render();
+  syncFromServer();
+  setInterval(syncFromServer, 12000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncFromServer();
+  });
+  if (mainMode === "quiz") setMainMode("quiz");
+})();
+</script>
+</body>
+</html>
