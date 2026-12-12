@@ -1940,8 +1940,8 @@
   let editingMemberId = null;
   let selectedEmoji = EMOJIS[0];
   let selectedTarget = 5;
-  let deleteConfirmArmed = false;
   let pendingExpelMember = null;
+  let pendingExpelSource = "expel";
 
   let pinMode = null;
   let pendingMember = null;
@@ -2850,21 +2850,26 @@
     }
   });
 
-  // Expel Confirm (퇴출 전 관리자 비밀번호 재확인)
-  function requestExpelMember(member) {
+  // Danger Confirm (퇴출·삭제 전 관리자 비밀번호 재확인)
+  function requestExpelMember(member, source) {
     if (!member || !isMasterUnlocked()) return;
+    const kind = source === "memberEdit" ? "delete" : "expel";
+    const label = kind === "delete" ? "삭제" : "퇴출";
     if (!state.masterPin) {
-      alert("관리자 비밀번호가 설정되어 있지 않아 퇴출할 수 없어요. 관리자 모드에서 비밀번호를 먼저 설정해 주세요.");
+      alert(`관리자 비밀번호가 설정되어 있지 않아 ${label}할 수 없어요. 관리자 모드에서 비밀번호를 먼저 설정해 주세요.`);
       return;
     }
     pendingExpelMember = member;
-    document.getElementById("expelModalTitle").textContent = `🚨 ${member.name} 님을 퇴출할까요?`;
-    document.getElementById("expelModalDesc").textContent = "퇴출하면 이 멤버의 인증 기록도 함께 지워지고 되돌릴 수 없어요. 계속하려면 관리자 비밀번호를 입력해 주세요.";
+    pendingExpelSource = kind;
+    document.getElementById("expelModalTitle").textContent = kind === "delete"
+      ? `🗑️ ${member.name} 님을 삭제할까요?`
+      : `🚨 ${member.name} 님을 퇴출할까요?`;
+    document.getElementById("expelModalDesc").textContent = `${label}하면 이 멤버의 인증 기록도 함께 지워지고 되돌릴 수 없어요. 계속하려면 관리자 비밀번호를 입력해 주세요.`;
     document.getElementById("expelPinInput").value = "";
     document.getElementById("expelModalErr").textContent = "";
     const confirmBtn = document.getElementById("confirmExpelBtn");
     confirmBtn.disabled = false;
-    confirmBtn.textContent = "퇴출 확정";
+    confirmBtn.textContent = `${label} 확정`;
     document.getElementById("expelModal").classList.add("open");
     setTimeout(() => document.getElementById("expelPinInput").focus(), 50);
   }
@@ -2898,6 +2903,8 @@
     const errEl = document.getElementById("expelModalErr");
     const member = pendingExpelMember;
     if (!member) return;
+    const source = pendingExpelSource;
+    const actionLabel = source === "delete" ? "삭제" : "퇴출";
     const val = document.getElementById("expelPinInput").value.trim();
     if (!state.masterPin) {
       errEl.textContent = "관리자 비밀번호가 설정되어 있지 않아요.";
@@ -2908,7 +2915,7 @@
       return;
     }
     if (val !== state.masterPin) {
-      errEl.textContent = "관리자 비밀번호가 맞지 않아 퇴출되지 않았어요.";
+      errEl.textContent = `관리자 비밀번호가 맞지 않아 ${actionLabel}되지 않았어요.`;
       document.getElementById("expelPinInput").value = "";
       document.getElementById("expelPinInput").focus();
       return;
@@ -2927,12 +2934,13 @@
       delete state.checks[targetId];
       pendingExpelMember = null;
       document.getElementById("expelModal").classList.remove("open");
+      if (source === "delete") closeMemberModal();
       render();
     } catch (e) {
       console.error(e);
-      errEl.textContent = "퇴출 처리 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
+      errEl.textContent = `${actionLabel} 처리 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.`;
       confirmBtn.disabled = false;
-      confirmBtn.textContent = "퇴출 확정";
+      confirmBtn.textContent = `${actionLabel} 확정`;
       await syncFromServer();
     }
   });
@@ -2972,7 +2980,6 @@
 
   function openMemberModal(member) {
     editingMemberId = member ? member.id : null;
-    deleteConfirmArmed = false;
     document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
     document.getElementById("memberNameInput").value = member ? member.name : "";
     document.getElementById("memberGoalInput").value = member ? member.goal : "";
@@ -2990,8 +2997,9 @@
     renderEmojiPicker();
 
     const delBtn = document.getElementById("deleteMemberBtn");
-    delBtn.style.display = member ? "inline-flex" : "none";
+    delBtn.style.display = (member && isMasterUnlocked()) ? "inline-flex" : "none";
     delBtn.textContent = "삭제";
+    delBtn.title = "관리자 비밀번호를 한 번 더 입력해야 삭제됩니다";
 
     const resetPinBtn = document.getElementById("resetMemberPinBtn");
     const resetPinMsg = document.getElementById("memberPinResetMsg");
@@ -3107,23 +3115,11 @@
     }
   });
 
-  document.getElementById("deleteMemberBtn").addEventListener("click", async () => {
-    if (!editingMemberId) return;
-    const delBtn = document.getElementById("deleteMemberBtn");
-    if (!deleteConfirmArmed) {
-      deleteConfirmArmed = true;
-      delBtn.textContent = "한번 더 누르면 삭제";
-      return;
-    }
-    const targetId = editingMemberId;
-    delete state.members[targetId];
-    delete state.checks[targetId];
-    closeMemberModal();
-    render();
-    await Promise.all([
-      fbRequest(`/members/${encodeURIComponent(targetId)}`, "DELETE"),
-      fbRequest(`/checks/${encodeURIComponent(targetId)}`, "DELETE")
-    ]);
+  document.getElementById("deleteMemberBtn").addEventListener("click", () => {
+    if (!editingMemberId || !isMasterUnlocked()) return;
+    const member = state.members[editingMemberId];
+    if (!member) return;
+    requestExpelMember(member, "memberEdit");
   });
 
   // Title Modal
