@@ -1089,6 +1089,128 @@
     border-color: var(--accent);
   }
 
+  /* 날짜별 인증 수정 체크판 (멤버 수정 창) */
+  .checkedit-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .checkedit-nav {
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 8px;
+  }
+
+  .checkedit-nav:disabled {
+    opacity: 0.35;
+  }
+
+  .checkedit-week-label {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .checkedit-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .ce-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 5px 1px 6px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ce-day:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .ce-day .ce-dn {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .ce-day .ce-date {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .ce-day .ce-mark {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 14px;
+    height: 14px;
+  }
+
+  .ce-day.is-checked {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .ce-day.is-checked .ce-dn {
+    color: var(--accent);
+  }
+
+  .ce-day.is-today {
+    box-shadow: inset 0 0 0 2px var(--today-ring);
+  }
+
+  .ce-day:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .checkedit-hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 400px) {
+    .ce-day .ce-dn {
+      font-size: 9px;
+    }
+    .ce-day .ce-date {
+      font-size: 9px;
+    }
+    .checkedit-week-label {
+      font-size: 11px;
+    }
+    .checkedit-nav {
+      padding: 0 6px;
+      font-size: 10.5px;
+    }
+  }
+
   .emoji-row {
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -1819,6 +1941,16 @@
       <label>아이콘 (100종)</label>
       <div class="emoji-row" id="emojiRow"></div>
     </div>
+    <div class="field" id="checkEditWrap" style="display:none;">
+      <label>📅 날짜별 인증 수정</label>
+      <div class="checkedit-bar">
+        <button class="btn-ghost checkedit-nav" id="checkEditPrevBtn" type="button">‹ 이전 주</button>
+        <span class="checkedit-week-label" id="checkEditWeekLabel">-</span>
+        <button class="btn-ghost checkedit-nav" id="checkEditNextBtn" type="button">다음 주 ›</button>
+      </div>
+      <div class="checkedit-grid" id="checkEditGrid"></div>
+      <p class="checkedit-hint" id="checkEditHint">칸을 누르면 바로 저장돼요. 오늘·지난 날짜는 넣고 뺄 수 있고, 아직 오지 않은 날짜는 잠겨 있어요.</p>
+    </div>
     <div class="error-text" id="memberModalErr"></div>
     <div class="modal-actions">
       <button class="btn-danger" id="deleteMemberBtn" type="button" style="display:none;">삭제</button>
@@ -1942,6 +2074,8 @@
   let selectedTarget = 5;
   let pendingExpelMember = null;
   let pendingExpelSource = "expel";
+  // 멤버 수정 창 안 '날짜별 인증 수정' 체크판이 보여 주는 주 (0 = 스터디 첫 주)
+  let checkEditWeekOffset = 0;
 
   let pinMode = null;
   let pendingMember = null;
@@ -2756,6 +2890,9 @@
       card.appendChild(foot);
       grid.appendChild(card);
     });
+
+    // 멤버 수정 창의 날짜별 인증 체크판도 현재 state로 다시 그린다
+    renderCheckEditPanel();
   }
 
   // PIN Gate
@@ -2978,6 +3115,85 @@
     });
   }
 
+  // --- 멤버 수정 창 안 날짜별 인증 수정 체크판 ---
+  function renderCheckEditPanel() {
+    const wrap = document.getElementById("checkEditWrap");
+    const grid = document.getElementById("checkEditGrid");
+    const labelEl = document.getElementById("checkEditWeekLabel");
+    const prevBtn = document.getElementById("checkEditPrevBtn");
+    const nextBtn = document.getElementById("checkEditNextBtn");
+    if (!wrap || !grid) return;
+
+    const member = editingMemberId ? state.members[editingMemberId] : null;
+    // 새 멤버 추가 모드거나 멤버가 사라졌으면 숨긴다
+    if (!member) {
+      wrap.style.display = "none";
+      grid.textContent = "";
+      return;
+    }
+    wrap.style.display = "flex";
+
+    const todayWeekOffset = getTodayWeekOffset();
+    if (checkEditWeekOffset > todayWeekOffset) checkEditWeekOffset = todayWeekOffset;
+    if (checkEditWeekOffset < 0) checkEditWeekOffset = 0;
+
+    const dates = getWeekDates(checkEditWeekOffset);
+    const todayStr = getTodayStr();
+    const first = dates[0];
+    const last = dates[6];
+
+    if (labelEl) {
+      const weekTag = checkEditWeekOffset === todayWeekOffset ? "이번 주 · " : "";
+      labelEl.textContent = `${weekTag}${first.getMonth() + 1}.${first.getDate()}(월) ~ ${last.getMonth() + 1}.${last.getDate()}(일)`;
+    }
+    if (prevBtn) prevBtn.disabled = checkEditWeekOffset <= 0;
+    if (nextBtn) nextBtn.disabled = checkEditWeekOffset >= todayWeekOffset;
+
+    grid.textContent = "";
+    dates.forEach((d) => {
+      const ds = formatDate(d);
+      const checked = isChecked(member.id, ds);
+      const isFuture = ds > todayStr;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ce-day"
+        + (checked ? " is-checked" : "")
+        + (ds === todayStr ? " is-today" : "");
+      btn.disabled = isFuture;
+      btn.dataset.date = ds;
+      btn.setAttribute(
+        "aria-label",
+        `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAY_NAMES[d.getDay()]}요일 ${checked ? "인증됨" : "인증 안 됨"}${isFuture ? " (아직 오지 않은 날)" : ""}`
+      );
+      btn.setAttribute("aria-pressed", checked ? "true" : "false");
+
+      const dn = document.createElement("span");
+      dn.className = "ce-dn";
+      dn.textContent = DAY_NAMES[d.getDay()];
+
+      const dateEl = document.createElement("span");
+      dateEl.className = "ce-date";
+      dateEl.textContent = `${d.getMonth() + 1}/${d.getDate()}`;
+
+      const mark = document.createElement("span");
+      mark.className = "ce-mark";
+      mark.textContent = checked ? "✓" : "";
+
+      btn.appendChild(dn);
+      btn.appendChild(dateEl);
+      btn.appendChild(mark);
+
+      btn.addEventListener("click", () => {
+        if (!editingMemberId || isFuture) return;
+        // toggleCheck가 state.checks 갱신 → render() → 이 체크판 재렌더 → Firebase 반영까지 처리한다
+        toggleCheck(editingMemberId, ds);
+      });
+
+      grid.appendChild(btn);
+    });
+  }
+
   function openMemberModal(member) {
     editingMemberId = member ? member.id : null;
     document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
@@ -3010,6 +3226,10 @@
       resetPinMsg.style.display = "none";
       resetPinMsg.textContent = "";
     }
+
+    // 날짜별 인증 수정 체크판은 지금 보고 있는 주에서 시작한다 (미래 주는 이번 주로 맞춤)
+    checkEditWeekOffset = Math.min(Math.max(Number(weekOffset) || 0, 0), getTodayWeekOffset());
+    renderCheckEditPanel();
 
     document.getElementById("memberModal").classList.add("open");
   }
@@ -3053,6 +3273,14 @@
   });
 
   document.getElementById("addMemberBtn").addEventListener("click", () => openMemberModal(null));
+  document.getElementById("checkEditPrevBtn").addEventListener("click", () => {
+    checkEditWeekOffset--;
+    renderCheckEditPanel();
+  });
+  document.getElementById("checkEditNextBtn").addEventListener("click", () => {
+    checkEditWeekOffset++;
+    renderCheckEditPanel();
+  });
   document.getElementById("cancelMemberBtn").addEventListener("click", closeMemberModal);
   document.getElementById("memberModal").addEventListener("click", (e) => {
     if (e.target.id === "memberModal") closeMemberModal();
