@@ -365,6 +365,27 @@
     color: var(--accent);
   }
 
+  .rank-pill.vacation {
+    background: #e6f4ff;
+    color: #1473b8;
+  }
+
+  .rank-pill.vacation .rank-time {
+    color: #1473b8;
+    opacity: 0.85;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .rank-pill.vacation {
+      background: rgba(56, 150, 220, 0.18);
+      color: #8fc9f5;
+    }
+
+    .rank-pill.vacation .rank-time {
+      color: #8fc9f5;
+    }
+  }
+
   /* Compact Monthly Performance Chart */
   .chart-card {
     background: var(--surface);
@@ -875,6 +896,88 @@
     box-shadow: 0 2px 6px rgba(47, 111, 78, 0.25);
   }
 
+  .stamp-btn.vac-day {
+    background: #f2f9ff;
+    border-color: #b9ddff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .stamp-btn.vac-day {
+      background: rgba(56, 150, 220, 0.12);
+      border-color: rgba(120, 190, 250, 0.35);
+    }
+  }
+
+  /* 🏖️ 휴가 설정 (멤버 수정 창) */
+  .vac-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .vac-field .vac-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .vac-field .vac-toggle input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #2f8fd0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .vac-field .vac-help {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .vac-field .vac-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  .vac-field .vac-dates label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .vac-field .vac-dates input[type="date"] {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+
+  .vac-field .vac-preview {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1473b8;
+  }
+
+  .vac-field .vac-preview.err {
+    color: var(--danger);
+  }
+
   /* Goals detail list */
   .section-head {
     display: flex;
@@ -905,6 +1008,60 @@
     flex-direction: column;
     gap: 8px;
     cursor: pointer;
+  }
+
+  /* 🏖️ On vacation 휴가 홀드 */
+  .goal-card.has-vacation {
+    border-color: #b9ddff;
+  }
+
+  .goal-card-vac {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .goal-card-vac .vac-badge {
+    font-size: 11px;
+  }
+
+  .vac-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e6f4ff;
+    color: #1473b8;
+    border: 1px solid #b9ddff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    line-height: 1.5;
+  }
+
+  .vac-badge .vac-period {
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .vac-badge.upcoming {
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border-color: var(--line);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .goal-card.has-vacation {
+      border-color: #2f5e86;
+    }
+
+    .vac-badge {
+      background: rgba(56, 150, 220, 0.18);
+      color: #8fc9f5;
+      border-color: rgba(120, 190, 250, 0.38);
+    }
   }
 
   .goal-card.goal-met {
@@ -1701,6 +1858,10 @@
       <div class="penalty-label" id="monthPenaltyLabel">이번 달 누적 경고</div>
       <div class="rank-list" id="monthPenaltyList"></div>
     </div>
+    <div class="penalty-block" id="vacationBoardBlock" style="display:none;">
+      <div class="penalty-label" id="vacationBoardLabel">🏖️ 휴가 중 (기간 내 벌점 면제)</div>
+      <div class="rank-list" id="vacationBoardList"></div>
+    </div>
   </section>
 
   <!-- Quiz Ranking & Hall of Fame on Study Tab -->
@@ -1956,6 +2117,20 @@
       <label>주간 목표 횟수 (칸 개수·크기 자동 조정)</label>
       <div class="freq-row" id="freqRow"></div>
     </div>
+    <div class="vac-field" id="vacationField">
+      <label class="vac-toggle" for="vacationToggle">
+        <input type="checkbox" id="vacationToggle">
+        <span>🏖️ On vacation (휴가 홀드)</span>
+      </label>
+      <p class="vac-help" id="vacationHelp">휴가 기간에는 인증을 못 해도 벌점이 붙지 않아요. 기간이 끝난 뒤 시작되는 주부터 다시 정산돼요.</p>
+      <div class="vac-dates" id="vacationDates" style="display:none;">
+        <label for="vacationStart">시작일</label>
+        <input type="date" id="vacationStart">
+        <label for="vacationEnd">종료일</label>
+        <input type="date" id="vacationEnd">
+        <span class="vac-preview" id="vacationPreview"></span>
+      </div>
+    </div>
     <div class="field">
       <label for="memberPinInput" id="memberPinLabel">프로필 비밀번호 (숫자 4자리 · 기본 0000)</label>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -2191,6 +2366,85 @@
       dates.push(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
     }
     return dates;
+  }
+
+  // --- 🏖️ On vacation (휴가 홀드) ---
+  const DATE_STR_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  // 멤버에 저장된 휴가 기간을 안전하게 읽는다.
+  // 시작일이 없거나 형식이 틀리면 휴가 없음(null). 종료일이 비었으면 시작일부터 계속 휴가로 본다.
+  // 종료일이 시작일보다 빠르면 시작일 하루만 휴가로 본다(잘못 입력 방어).
+  function getVacationRange(member) {
+    if (!member) return null;
+    const s = typeof member.vacationStart === "string" ? member.vacationStart.trim() : "";
+    if (!DATE_STR_RE.test(s)) return null;
+    const e = typeof member.vacationEnd === "string" ? member.vacationEnd.trim() : "";
+    // 종료일이 비어 있으면 "종료일 없이 계속 휴가", 잘못된 값이면 시작일 하루만 안전하게 휴가로 본다
+    if (!e) return { start: s, end: "", openEnded: true };
+    if (!DATE_STR_RE.test(e) || e < s) return { start: s, end: s, openEnded: false };
+    return { start: s, end: e, openEnded: false };
+  }
+
+  // YYYY-MM-DD → "12.14"
+  function formatShortDate(dateStr) {
+    if (!DATE_STR_RE.test(String(dateStr || ""))) return "";
+    const parts = String(dateStr).split("-");
+    return `${Number(parts[1])}.${Number(parts[2])}`;
+  }
+
+  // "12.14~12.20" / "12.14~" (종료일 없음)
+  function getVacationPeriodText(range) {
+    if (!range) return "";
+    const startText = formatShortDate(range.start);
+    if (!range.end) return `${startText}~`;
+    return `${startText}~${formatShortDate(range.end)}`;
+  }
+
+  // 해당 날짜(YYYY-MM-DD)가 휴가 기간 안인지
+  function isVacationDay(range, dateStr) {
+    if (!range || !dateStr) return false;
+    if (dateStr < range.start) return false;
+    if (!range.end) return true;
+    return dateStr <= range.end;
+  }
+
+  // 그 주(월~일) 날짜 중 하루라도 휴가 기간과 겹치는지
+  function isVacationWeek(range, dates) {
+    if (!range || !dates || !dates.length) return false;
+    return dates.some((d) => isVacationDay(range, formatDate(d)));
+  }
+
+  // 오늘 휴가 중인지
+  function isOnVacationToday(member) {
+    return isVacationDay(getVacationRange(member), getTodayStr());
+  }
+
+  // 오늘 기준 휴가 상태 문구: "" (진행 중) / "예정" / "종료"
+  function vacationStatusWord(range, todayStr) {
+    if (!range) return "";
+    if (todayStr < range.start) return "예정";
+    if (range.end && todayStr > range.end) return "종료";
+    return "";
+  }
+
+  // 휴가 배지 DOM (active = 이번에 보는 주가 휴가 기간과 겹침, upcoming = 아직 시작 전)
+  function buildVacationBadge(range, mode) {
+    const badge = document.createElement("span");
+    badge.className = mode === "upcoming" ? "vac-badge upcoming" : "vac-badge";
+    const periodText = getVacationPeriodText(range);
+    const main = document.createElement("span");
+    main.textContent = mode === "upcoming" ? "🏖️" : "On vacation🏖️";
+    badge.appendChild(main);
+    if (periodText) {
+      const per = document.createElement("span");
+      per.className = "vac-period";
+      per.textContent = mode === "upcoming" ? `${periodText} 예정` : periodText;
+      badge.appendChild(per);
+    }
+    badge.title = mode === "upcoming"
+      ? `휴가 예정 · ${periodText} (기간 내에는 벌점이 없어요)`
+      : `휴가 중 · ${periodText} (기간이 겹치는 주는 벌점 면제)`;
+    return badge;
   }
 
   function getMembersList() {
@@ -2481,6 +2735,7 @@
 
   function renderPenaltyBoard(members) {
     const now = new Date();
+    renderVacationBoard(members);
     const curYear = now.getFullYear();
     const curMonth = now.getMonth();
     const startMon = parseLocalDate(STUDY_START_STR);
@@ -2493,15 +2748,21 @@
       if (now < settleTime) break;
 
       const penalties = [];
+      const vacationExempts = [];
       members.forEach((m) => {
         if (m.createdAt && m.createdAt >= settleTime.getTime()) return;
         const checked = getCheckedDatesInWeek(m.id, weekDates).length;
         const target = m.target || 7;
-        if (checked < target) {
-          penalties.push({ member: m, checked, target });
+        if (checked >= target) return;
+        // 🏖️ 그 주 날짜 중 하루라도 휴가 기간에 들면 그 주는 벌점 면제(경고 0점)
+        const vac = getVacationRange(m);
+        if (isVacationWeek(vac, weekDates)) {
+          vacationExempts.push({ member: m, checked, target, period: getVacationPeriodText(vac) });
+          return;
         }
+        penalties.push({ member: m, checked, target });
       });
-      settledWeeks.push({ offset, weekDates, settleTime, penalties });
+      settledWeeks.push({ offset, weekDates, settleTime, penalties, vacationExempts });
     }
 
     const lastLabelEl = document.getElementById("lastWeekPenaltyLabel");
@@ -2537,7 +2798,9 @@
     if (lastSettled.penalties.length === 0) {
       const okPill = document.createElement("span");
       okPill.className = "rank-pill ok";
-      okPill.textContent = "🎉 전원 목표 달성! 벌점자 없음";
+      okPill.textContent = (lastSettled.vacationExempts || []).length > 0
+        ? "🎉 벌점자 없음"
+        : "🎉 전원 목표 달성! 벌점자 없음";
       lastListEl.appendChild(okPill);
     } else {
       lastSettled.penalties.forEach(({ member, checked, target }) => {
@@ -2553,6 +2816,20 @@
         lastListEl.appendChild(pill);
       });
     }
+
+    // 🏖️ 휴가 기간과 겹쳐서 벌점을 받지 않은 멤버
+    (lastSettled.vacationExempts || []).forEach(({ member, checked, target, period }) => {
+      const pill = document.createElement("span");
+      pill.className = "rank-pill vacation";
+      const label = document.createElement("span");
+      label.textContent = `🏖️ ${member.emoji || "🥒"} ${member.name}`;
+      const detail = document.createElement("span");
+      detail.className = "rank-time";
+      detail.textContent = `휴가 면제 ${checked}/${target}회` + (period ? ` · ${period}` : "");
+      pill.appendChild(label);
+      pill.appendChild(detail);
+      lastListEl.appendChild(pill);
+    });
 
     const monthWarnMap = {};
     settledWeeks.forEach((w) => {
@@ -2576,18 +2853,81 @@
     } else {
       monthWarnList.forEach(({ member, points }) => {
         const isExpel = points >= 3;
+        const vacRange = getVacationRange(member);
+        const onVacation = isVacationDay(vacRange, getTodayStr());
         const pill = document.createElement("span");
         pill.className = isExpel ? "rank-pill expel" : "rank-pill warn";
         const label = document.createElement("span");
         label.textContent = `${isExpel ? "🚨" : "⚠️"} ${member.emoji || "🥒"} ${member.name}`;
         const detail = document.createElement("span");
         detail.className = "rank-time";
-        detail.textContent = isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`;
+        detail.textContent = (isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`) + (onVacation ? " · 🏖️" : "");
         pill.appendChild(label);
         pill.appendChild(detail);
         monthListEl.appendChild(pill);
       });
     }
+  }
+
+  function renderVacationBoard(members) {
+    const blockEl = document.getElementById("vacationBoardBlock");
+    const listEl = document.getElementById("vacationBoardList");
+    const labelEl = document.getElementById("vacationBoardLabel");
+    if (!blockEl || !listEl) return;
+
+    const todayStr = getTodayStr();
+    const scheduled = members
+      .map((m) => ({ member: m, range: getVacationRange(m) }))
+      .filter((x) => Boolean(x.range))
+      .sort((a, b) => (a.range.start < b.range.start ? -1 : a.range.start > b.range.start ? 1 : 0));
+
+    if (scheduled.length === 0) {
+      blockEl.style.display = "none";
+      listEl.textContent = "";
+      return;
+    }
+
+    const onVacation = scheduled.filter((x) => isVacationDay(x.range, todayStr));
+    blockEl.style.display = "flex";
+    listEl.textContent = "";
+    if (labelEl) {
+      labelEl.textContent = `🏖️ 휴가 중 · 휴가 예정 (기간 내 벌점 면제)`;
+    }
+
+    if (onVacation.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "지금 휴가 중인 멤버가 없어요.";
+      listEl.appendChild(empty);
+    }
+
+    onVacation.forEach(({ member, range }) => {
+      const pill = document.createElement("span");
+      pill.className = "rank-pill vacation";
+      const label = document.createElement("span");
+      label.textContent = `🏖️ ${member.emoji || "🥒"} ${member.name}`;
+      const detail = document.createElement("span");
+      detail.className = "rank-time";
+      detail.textContent = getVacationPeriodText(range);
+      pill.appendChild(label);
+      pill.appendChild(detail);
+      listEl.appendChild(pill);
+    });
+
+    scheduled
+      .filter((x) => !onVacation.some((y) => y.member.id === x.member.id))
+      .forEach(({ member, range }) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill";
+        const label = document.createElement("span");
+        label.textContent = `🏖️ ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = `${getVacationPeriodText(range)} ${vacationStatusWord(range, todayStr)}`.trim();
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        listEl.appendChild(pill);
+      });
   }
 
   function renderQuizRankings(members) {
@@ -2786,6 +3126,12 @@
           nameRow.appendChild(lk);
         }
 
+        // 🏖️ 주간(요일별) 표에서도 휴가 중인 멤버를 한눈에 구분할 수 있게 배지를 붙인다
+        const rowVacRange = getVacationRange(m);
+        if (isVacationWeek(rowVacRange, dates)) {
+          nameRow.appendChild(buildVacationBadge(rowVacRange, "active"));
+        }
+
         const rateEl = document.createElement("span");
         rateEl.className = met ? "member-rate goal-met" : "member-rate";
         rateEl.textContent = `${checked.length}/${t}`;
@@ -2810,7 +3156,9 @@
 
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = done ? "stamp-btn done" : "stamp-btn";
+          btn.className = done
+            ? "stamp-btn done"
+            : (isVacationDay(getVacationRange(m), ds) ? "stamp-btn vac-day" : "stamp-btn");
           btn.setAttribute("aria-label", `${m.name} ${ds} 인증`);
           btn.setAttribute("aria-pressed", done ? "true" : "false");
           btn.textContent = done ? "✓" : "";
@@ -2850,8 +3198,13 @@
       const t = m.target || 7;
       const met = checked.length >= t;
 
+      // 🏖️ 보는 주가 휴가 기간과 겹치는지 / 아직 시작 전인지
+      const vacRange = getVacationRange(m);
+      const vacThisWeek = isVacationWeek(vacRange, dates);
+      const vacUpcoming = Boolean(vacRange) && !vacThisWeek && vacRange.start > formatDate(dates[6]);
+
       const card = document.createElement("div");
-      card.className = met ? "goal-card goal-met" : "goal-card";
+      card.className = (met ? "goal-card goal-met" : "goal-card") + (vacThisWeek ? " has-vacation" : "");
       card.addEventListener("click", () => requestOpenMember(m));
 
       const top = document.createElement("div");
@@ -2872,6 +3225,12 @@
         lk.className = "lock-icon";
         lk.textContent = "🔒";
         who.appendChild(lk);
+      }
+      let vacRow = null;
+      if (vacThisWeek || vacUpcoming) {
+        vacRow = document.createElement("div");
+        vacRow.className = "goal-card-vac";
+        vacRow.appendChild(buildVacationBadge(vacRange, vacThisWeek ? "active" : "upcoming"));
       }
 
       const quick = document.createElement("button");
@@ -2921,6 +3280,9 @@
       let statusNote = "";
       if (checked.length >= t) {
         statusNote = ` ❤️👼 자랑스러워! ${m.name}오이야!`;
+      } else if (vacThisWeek) {
+        // 휴가 중에는 미달 놀림 문구 대신 휴가 안내를 보여 준다
+        statusNote = ` 🏖️ On vacation · 휴가 중이에요`;
       } else if (checked.length === 0) {
         statusNote = ` 😈🔥 똑똑.. ${m.name} 오이 자니..?`;
       }
@@ -2937,6 +3299,7 @@
       foot.appendChild(eBtn);
 
       card.appendChild(top);
+      if (vacRow) card.appendChild(vacRow);
       card.appendChild(gText);
       card.appendChild(slotTrack);
       card.appendChild(foot);
@@ -3246,6 +3609,63 @@
     });
   }
 
+  // --- 🏖️ On vacation 설정 영역 UI ---
+  function updateVacationFieldUI() {
+    const toggle = document.getElementById("vacationToggle");
+    const datesEl = document.getElementById("vacationDates");
+    const previewEl = document.getElementById("vacationPreview");
+    if (!toggle || !datesEl) return;
+    datesEl.style.display = toggle.checked ? "flex" : "none";
+    if (!previewEl) return;
+    if (!toggle.checked) {
+      previewEl.textContent = "";
+      previewEl.classList.remove("err");
+      return;
+    }
+    const start = document.getElementById("vacationStart").value;
+    const end = document.getElementById("vacationEnd").value;
+    if (!DATE_STR_RE.test(start)) {
+      previewEl.textContent = "시작일을 선택해 주세요.";
+      previewEl.classList.add("err");
+    } else if (end && !DATE_STR_RE.test(end)) {
+      previewEl.textContent = "종료일을 다시 선택해 주세요.";
+      previewEl.classList.add("err");
+    } else if (end && end < start) {
+      previewEl.textContent = "종료일이 시작일보다 빨라요.";
+      previewEl.classList.add("err");
+    } else if (!end) {
+      previewEl.textContent = `${formatShortDate(start)}~ · 종료일 없이 계속`;
+      previewEl.classList.remove("err");
+    } else {
+      const days = Math.round((parseLocalDate(end) - parseLocalDate(start)) / 86400000) + 1;
+      previewEl.textContent = `${formatShortDate(start)}~${formatShortDate(end)} · ${days}일`;
+      previewEl.classList.remove("err");
+    }
+  }
+
+  document.getElementById("vacationToggle").addEventListener("change", () => {
+    const toggle = document.getElementById("vacationToggle");
+    const startEl = document.getElementById("vacationStart");
+    const endEl = document.getElementById("vacationEnd");
+    if (toggle.checked) {
+      // 처음 켠 경우 오늘부터 7일을 기본 기간으로 채워 준다
+      if (!startEl.value) {
+        const today = new Date();
+        startEl.value = formatDate(today);
+        endEl.value = formatDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 6));
+      }
+    } else {
+      // 설정 해제 시 기간을 깨끗이 지운다
+      startEl.value = "";
+      endEl.value = "";
+    }
+    updateVacationFieldUI();
+  });
+  document.getElementById("vacationStart").addEventListener("change", updateVacationFieldUI);
+  document.getElementById("vacationEnd").addEventListener("change", updateVacationFieldUI);
+  document.getElementById("vacationStart").addEventListener("input", updateVacationFieldUI);
+  document.getElementById("vacationEnd").addEventListener("input", updateVacationFieldUI);
+
   function openMemberModal(member) {
     editingMemberId = member ? member.id : null;
     document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
@@ -3263,6 +3683,13 @@
     selectedEmoji = (member && member.emoji) || EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
     renderFreqPicker();
     renderEmojiPicker();
+
+    // 🏖️ 휴가 홀드 설정값 채우기 (새 멤버는 기본 꺼짐)
+    const memberVacRange = getVacationRange(member);
+    document.getElementById("vacationToggle").checked = Boolean(memberVacRange);
+    document.getElementById("vacationStart").value = memberVacRange ? memberVacRange.start : "";
+    document.getElementById("vacationEnd").value = memberVacRange ? (memberVacRange.end || "") : "";
+    updateVacationFieldUI();
 
     const delBtn = document.getElementById("deleteMemberBtn");
     delBtn.style.display = (member && isMasterUnlocked()) ? "inline-flex" : "none";
@@ -3360,6 +3787,28 @@
       return;
     }
 
+    // 🏖️ 휴가 홀드 기간 검증 (시작일 필수, 종료일은 시작일보다 빠를 수 없음)
+    const vacOn = document.getElementById("vacationToggle").checked;
+    const vacStart = document.getElementById("vacationStart").value;
+    const vacEnd = document.getElementById("vacationEnd").value;
+    if (vacOn) {
+      if (!DATE_STR_RE.test(vacStart)) {
+        errEl.textContent = "휴가 시작일을 선택해 주세요.";
+        document.getElementById("vacationStart").focus();
+        return;
+      }
+      if (vacEnd && !DATE_STR_RE.test(vacEnd)) {
+        errEl.textContent = "휴가 종료일을 다시 선택해 주세요.";
+        document.getElementById("vacationEnd").focus();
+        return;
+      }
+      if (vacEnd && vacEnd < vacStart) {
+        errEl.textContent = "휴가 종료일이 시작일보다 빠를 수 없어요.";
+        document.getElementById("vacationEnd").focus();
+        return;
+      }
+    }
+
     if (editingMemberId) {
       const existing = state.members[editingMemberId] || {};
       const updated = {
@@ -3371,6 +3820,10 @@
         pin,
         createdAt: existing.createdAt || Date.now()
       };
+      if (vacOn) {
+        updated.vacationStart = vacStart;
+        updated.vacationEnd = DATE_STR_RE.test(vacEnd) ? vacEnd : "";
+      }
       state.members[editingMemberId] = updated;
       closeMemberModal();
       render();
@@ -3386,6 +3839,10 @@
         pin,
         createdAt: Date.now()
       };
+      if (vacOn) {
+        created.vacationStart = vacStart;
+        created.vacationEnd = DATE_STR_RE.test(vacEnd) ? vacEnd : "";
+      }
       state.members[id] = created;
       sessionStorage.setItem(`study:unlocked:${id}`, "1");
       sessionStorage.setItem("study:currentMemberId", id);
@@ -3563,6 +4020,19 @@
     const now = new Date();
     const mYear = now.getFullYear();
     const mMonth = now.getMonth();
+    const todayStr = getTodayStr();
+
+    // 관리자 회원관리 줄에 쓰는 설명문 (휴가 홀드 포함)
+    const buildAdminMetaText = (member, pinText, warnings) => {
+      const vac = getVacationRange(member);
+      const statusWord = vac ? vacationStatusWord(vac, todayStr) : "";
+      const vacText = vac
+        ? ` · 🏖️ On vacation ${getVacationPeriodText(vac)}${statusWord ? " " + statusWord : ""}`
+        : "";
+      return `주 ${member.target || 5}회 · ${pinText}`
+        + (warnings > 0 ? ` · 경고 ${warnings}점` : "")
+        + vacText;
+    };
 
     members.forEach((m) => {
       const row = document.createElement("div");
@@ -3586,7 +4056,7 @@
       const monthWarnings = typeof getMemberMonthlyPenaltyCount === "function"
         ? getMemberMonthlyPenaltyCount(m, mYear, mMonth)
         : 0;
-      metaEl.textContent = `주 ${m.target || 5}회 · ${pinStatus}` + (monthWarnings > 0 ? ` · 경고 ${monthWarnings}점` : "");
+      metaEl.textContent = buildAdminMetaText(m, pinStatus, monthWarnings);
 
       textBox.appendChild(nameEl);
       textBox.appendChild(metaEl);
@@ -3610,7 +4080,7 @@
         const updated = { ...m, pin: "0000" };
         state.members[m.id] = updated;
         resetBtn.textContent = "✅ 0000 완료";
-        metaEl.textContent = `주 ${m.target || 5}회 · 비번 0000` + (monthWarnings > 0 ? ` · 경고 ${monthWarnings}점` : "");
+        metaEl.textContent = buildAdminMetaText(m, "비번 0000", monthWarnings);
         await fbRequest(`/members/${encodeURIComponent(m.id)}`, "PUT", updated);
         setTimeout(() => {
           if (resetBtn.isConnected) resetBtn.textContent = "🔑 비번 초기화";
