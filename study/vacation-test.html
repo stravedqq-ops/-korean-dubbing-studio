@@ -2426,8 +2426,9 @@
     const s = typeof member.vacationStart === "string" ? member.vacationStart.trim() : "";
     if (!DATE_STR_RE.test(s)) return null;
     const e = typeof member.vacationEnd === "string" ? member.vacationEnd.trim() : "";
-    if (!DATE_STR_RE.test(e)) return { start: s, end: "", openEnded: true };
-    if (e < s) return { start: s, end: s, openEnded: false };
+    // 종료일이 비어 있으면 "종료일 없이 계속 휴가", 잘못된 값이면 시작일 하루만 안전하게 휴가로 본다
+    if (!e) return { start: s, end: "", openEnded: true };
+    if (!DATE_STR_RE.test(e) || e < s) return { start: s, end: s, openEnded: false };
     return { start: s, end: e, openEnded: false };
   }
 
@@ -3672,8 +3673,11 @@
     }
     const start = document.getElementById("vacationStart").value;
     const end = document.getElementById("vacationEnd").value;
-    if (!start) {
+    if (!DATE_STR_RE.test(start)) {
       previewEl.textContent = "시작일을 선택해 주세요.";
+      previewEl.classList.add("err");
+    } else if (end && !DATE_STR_RE.test(end)) {
+      previewEl.textContent = "종료일을 다시 선택해 주세요.";
       previewEl.classList.add("err");
     } else if (end && end < start) {
       previewEl.textContent = "종료일이 시작일보다 빨라요.";
@@ -3837,9 +3841,14 @@
     const vacStart = document.getElementById("vacationStart").value;
     const vacEnd = document.getElementById("vacationEnd").value;
     if (vacOn) {
-      if (!vacStart) {
+      if (!DATE_STR_RE.test(vacStart)) {
         errEl.textContent = "휴가 시작일을 선택해 주세요.";
         document.getElementById("vacationStart").focus();
+        return;
+      }
+      if (vacEnd && !DATE_STR_RE.test(vacEnd)) {
+        errEl.textContent = "휴가 종료일을 다시 선택해 주세요.";
+        document.getElementById("vacationEnd").focus();
         return;
       }
       if (vacEnd && vacEnd < vacStart) {
@@ -3862,7 +3871,7 @@
       };
       if (vacOn) {
         updated.vacationStart = vacStart;
-        updated.vacationEnd = vacEnd || "";
+        updated.vacationEnd = DATE_STR_RE.test(vacEnd) ? vacEnd : "";
       }
       state.members[editingMemberId] = updated;
       closeMemberModal();
@@ -3881,7 +3890,7 @@
       };
       if (vacOn) {
         created.vacationStart = vacStart;
-        created.vacationEnd = vacEnd || "";
+        created.vacationEnd = DATE_STR_RE.test(vacEnd) ? vacEnd : "";
       }
       state.members[id] = created;
       sessionStorage.setItem(`study:unlocked:${id}`, "1");
