@@ -1034,6 +1034,17 @@
     border-color: #b9ddff;
   }
 
+  .goal-card-vac {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .goal-card-vac .vac-badge {
+    font-size: 11px;
+  }
+
   .vac-badge {
     display: inline-flex;
     align-items: center;
@@ -3263,8 +3274,11 @@
         lk.textContent = "🔒";
         who.appendChild(lk);
       }
+      let vacRow = null;
       if (vacThisWeek || vacUpcoming) {
-        who.appendChild(buildVacationBadge(vacRange, vacThisWeek ? "active" : "upcoming"));
+        vacRow = document.createElement("div");
+        vacRow.className = "goal-card-vac";
+        vacRow.appendChild(buildVacationBadge(vacRange, vacThisWeek ? "active" : "upcoming"));
       }
 
       const quick = document.createElement("button");
@@ -3333,6 +3347,7 @@
       foot.appendChild(eBtn);
 
       card.appendChild(top);
+      if (vacRow) card.appendChild(vacRow);
       card.appendChild(gText);
       card.appendChild(slotTrack);
       card.appendChild(foot);
