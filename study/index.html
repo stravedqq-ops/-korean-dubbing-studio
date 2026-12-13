@@ -1781,9 +1781,10 @@
     --xmas-green-bright: #23805a;
     --xmas-red: #b3372f;
     --xmas-gold: #d4a537;
-    /* 배경 그림이 실제로 비치도록 얇은 어두운 유리 (알파 0.47~0.62) */
-    --glass-bg: linear-gradient(180deg, rgba(17, 32, 58, 0.50) 0%, rgba(9, 19, 38, 0.64) 100%);
-    --glass-bg-strong: linear-gradient(180deg, rgba(17, 32, 58, 0.55) 0%, rgba(9, 19, 38, 0.66) 100%);
+    /* 배경 그림이 실제로 비치도록 얇은 어두운 유리 (알파 0.58~0.72)
+       배경을 밝게 올린 만큼 유리 알파만 살짝 보완해 흰 글씨 가독성을 지킨다 */
+    --glass-bg: linear-gradient(180deg, rgba(17, 32, 58, 0.58) 0%, rgba(9, 19, 38, 0.72) 100%);
+    --glass-bg-strong: linear-gradient(180deg, rgba(17, 32, 58, 0.62) 0%, rgba(9, 19, 38, 0.74) 100%);
     --glass-line: rgba(228, 192, 112, 0.30);
     --glass-shadow: 0 8px 24px rgba(3, 9, 22, 0.36);
   }
@@ -1809,18 +1810,18 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    /* 그림은 그대로 보이되 밝은 마을·트리 부분이 카드 글씨를 덮지 않도록 살짝 가라앉힘 */
-    filter: brightness(0.84) saturate(1.06);
+    /* 원본 픽셀아트 색감 그대로, 오히려 한 단 밝고 쨍하게 (어두운 스크림 없음) */
+    filter: brightness(1.06) saturate(1.08);
   }
 
-  /* 배경 가장자리를 살짝 어둡게 해 카드가 또렷하게 보이도록 */
+  /* 어두운 베일 없이 아주 옅은 빛 번짐·아래쪽 그라데이션만 */
   #xmasBg::after {
     content: "";
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(130% 82% at 50% 2%, rgba(8, 18, 38, 0.00) 0%, rgba(8, 18, 38, 0.24) 72%, rgba(6, 14, 32, 0.48) 100%),
-      linear-gradient(180deg, rgba(9, 20, 42, 0.22) 0%, rgba(9, 20, 42, 0.08) 30%, rgba(9, 20, 42, 0.34) 62%, rgba(7, 16, 36, 0.56) 100%);
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.00) 55%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.00) 35%, rgba(6, 14, 32, 0.10) 100%);
   }
 
   /* 눈 내리는 효과 (터치·스크롤 방해 금지) */
@@ -5202,51 +5203,83 @@
   function rand(min, max) { return min + Math.random() * (max - min); }
 
   function flakeCount() {
-    var base = Math.round((W * H) / 11000); // 휴대폰 30여 개 · 데스크톱 90개까지
-    return Math.max(26, Math.min(90, base));
+    // 휴대폰 55~70개 · 데스크톱 100~130개 — 한눈에 눈이 내리는 게 보이도록 넉넉하게
+    var area = W * H;
+    if (Math.min(W, H) < 700 || W <= 760) {
+      return Math.max(55, Math.min(70, Math.round(area / 5200)));
+    }
+    return Math.max(100, Math.min(130, Math.round(area / 10800)));
   }
 
   function buildFlakes() {
     var n = flakeCount();
     flakes = [];
     for (var i = 0; i < n; i++) {
-      var r = rand(1.0, 2.6);
+      var star = Math.random() < 0.34;
+      var r = star ? rand(2.4, 3.9) : rand(2.0, 4.8);
       flakes.push({
         x: Math.random() * W,
         y: Math.random() * H,
         r: r,
-        speed: rand(11, 26) + r * 4,
-        drift: rand(-6, 6),
-        sway: rand(5, 16),
+        speed: rand(16, 34) + r * 5,
+        drift: rand(-8, 8),
+        sway: rand(6, 18),
         phase: rand(0, Math.PI * 2),
         swaySpeed: rand(0.35, 0.9),
-        alpha: rand(0.5, 1),
+        alpha: rand(0.75, 0.98),
         spin: rand(0, Math.PI),
-        star: Math.random() < 0.18
+        star: star
       });
     }
   }
 
   function drawFlake(f) {
     if (f.star) {
-      var arm = f.r * 2.2;
+      // 6갈래 눈결정: 가운데 축 3개 + 각 축에 잔가지 2개, 은은한 흰 글로우
+      var arm = f.r * 2.1;
+      var twigLen = arm * 0.42;
+      var twigAt = arm * 0.62;
       ctx.save();
       ctx.translate(f.x, f.y);
       ctx.rotate(f.spin);
-      ctx.strokeStyle = "rgba(255, 255, 255, " + f.alpha + ")";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255, 255, 255, " + f.alpha.toFixed(3) + ")";
+      ctx.lineWidth = 1.35;
+      ctx.lineCap = "round";
+      ctx.shadowColor = "rgba(226, 240, 255, 0.95)";
+      ctx.shadowBlur = 7;
       ctx.beginPath();
       for (var i = 0; i < 3; i++) {
         var a = (Math.PI / 3) * i;
-        ctx.moveTo(-Math.cos(a) * arm, -Math.sin(a) * arm);
-        ctx.lineTo(Math.cos(a) * arm, Math.sin(a) * arm);
+        var dx = Math.cos(a), dy = Math.sin(a);
+        ctx.moveTo(-dx * arm, -dy * arm);
+        ctx.lineTo(dx * arm, dy * arm);
+        var px = dx * twigAt, py = dy * twigAt;
+        for (var s = -1; s <= 1; s += 2) {
+          var ta = a + s * 0.95;
+          var tx = Math.cos(ta) * twigLen, ty = Math.sin(ta) * twigLen;
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + tx, py + ty);
+          ctx.moveTo(-px, -py);
+          ctx.lineTo(-px - tx, -py - ty);
+        }
       }
       ctx.stroke();
       ctx.restore();
       return;
     }
+    // 둥근 눈송이: 3겹 원(넓은 후광 → 중간 광휘 → 또렷한 흰 핵)
     ctx.beginPath();
-    ctx.fillStyle = "rgba(255, 255, 255, " + f.alpha + ")";
+    ctx.fillStyle = "rgba(255, 255, 255, " + (f.alpha * 0.16).toFixed(3) + ")";
+    ctx.arc(f.x, f.y, f.r * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(255, 255, 255, " + (f.alpha * 0.36).toFixed(3) + ")";
+    ctx.arc(f.x, f.y, f.r * 1.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(255, 255, 255, " + f.alpha.toFixed(3) + ")";
     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
     ctx.fill();
   }
