@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search).get("now");
+  if (!q) return;
+  var fixed = Date.parse(q);
+  if (isNaN(fixed)) return;
+  var RealDate = Date;
+  class MockDate extends RealDate {
+    constructor() {
+      if (arguments.length === 0) super(fixed);
+      else super(...arguments);
+    }
+    static now() { return fixed; }
+  }
+  window.Date = MockDate;
+  window.__fixedNow = q;
+})();
+</script>
 <script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message))});</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -2286,7 +2304,7 @@
       m_donut: { id: "m_donut", name: "도넛🍩", goal: "매일 영단어 20개 암기", emoji: "🍩", target: 3, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00"), vacationStart: "2026-11-23", vacationEnd: "2026-11-27" },
       m_cleo: { id: "m_cleo", name: "클레오파트라슈", goal: "하루 30분 리딩", emoji: "🐱", target: 3, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00") },
       m_kim: { id: "m_kim", name: "김이오", goal: "주 2회 문장 만들기", emoji: "🥒", target: 2, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00"), vacationStart: "2026-12-14", vacationEnd: "2026-12-20" },
-      m_red: { id: "m_red", name: "레드불", goal: "매일 10문장 소리내어 읽기", emoji: "🔥", target: 3, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00"), vacationStart: "2026-12-10", vacationEnd: "2026-12-16" },
+      m_red: { id: "m_red", name: "레드불", goal: "매일 10문장 소리내어 읽기", emoji: "🔥", target: 3, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00"), vacationStart: "2026-12-03", vacationEnd: "2026-12-13" },
       m_color: { id: "m_color", name: "색연필", goal: "주 2회 퀴즈", emoji: "✏️", target: 2, pin: "0000", createdAt: Date.parse("2026-11-18T10:00:00+09:00") },
       m_oe: { id: "m_oe", name: "OE", goal: "주 1회 인증", emoji: "🥑", target: 1, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00") },
       m_open: { id: "m_open", name: "우루스", goal: "주 3회 인증", emoji: "🐢", target: 3, pin: "0000", createdAt: Date.parse("2026-11-16T09:00:00+09:00"), vacationStart: "2026-12-12", vacationEnd: "" }
