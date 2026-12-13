@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="xmas">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1781,19 +1781,11 @@
     --xmas-green-bright: #23805a;
     --xmas-red: #b3372f;
     --xmas-gold: #d4a537;
-    --glass-bg: rgba(255, 252, 246, 0.87);
-    --glass-bg-strong: rgba(255, 252, 246, 0.94);
-    --glass-line: rgba(198, 154, 60, 0.40);
-    --glass-shadow: 0 6px 20px rgba(9, 22, 44, 0.16);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --glass-bg: rgba(20, 25, 40, 0.82);
-      --glass-bg-strong: rgba(20, 25, 40, 0.93);
-      --glass-line: rgba(212, 165, 55, 0.30);
-      --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
-    }
+    /* 배경 그림이 실제로 비치도록 얇은 어두운 유리 (알파 0.47~0.62) */
+    --glass-bg: linear-gradient(180deg, rgba(17, 32, 58, 0.50) 0%, rgba(9, 19, 38, 0.64) 100%);
+    --glass-bg-strong: linear-gradient(180deg, rgba(17, 32, 58, 0.55) 0%, rgba(9, 19, 38, 0.66) 100%);
+    --glass-line: rgba(228, 192, 112, 0.30);
+    --glass-shadow: 0 8px 24px rgba(3, 9, 22, 0.36);
   }
 
   /* 겨울밤 배경: 스크롤해도 고정되는 레이어 (iOS Safari의 background-attachment: fixed 회피) */
@@ -1817,6 +1809,8 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    /* 그림은 그대로 보이되 밝은 마을·트리 부분이 카드 글씨를 덮지 않도록 살짝 가라앉힘 */
+    filter: brightness(0.84) saturate(1.06);
   }
 
   /* 배경 가장자리를 살짝 어둡게 해 카드가 또렷하게 보이도록 */
@@ -1825,8 +1819,8 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(130% 82% at 50% 2%, rgba(8, 18, 38, 0.05) 0%, rgba(8, 18, 38, 0.42) 72%, rgba(6, 14, 32, 0.62) 100%),
-      linear-gradient(180deg, rgba(9, 20, 42, 0.32) 0%, rgba(9, 20, 42, 0.10) 32%, rgba(9, 20, 42, 0.34) 100%);
+      radial-gradient(130% 82% at 50% 2%, rgba(8, 18, 38, 0.00) 0%, rgba(8, 18, 38, 0.24) 72%, rgba(6, 14, 32, 0.48) 100%),
+      linear-gradient(180deg, rgba(9, 20, 42, 0.22) 0%, rgba(9, 20, 42, 0.08) 30%, rgba(9, 20, 42, 0.34) 62%, rgba(7, 16, 36, 0.56) 100%);
   }
 
   /* 눈 내리는 효과 (터치·스크롤 방해 금지) */
@@ -1855,8 +1849,8 @@
     background: var(--glass-bg);
     border-color: var(--glass-line);
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: blur(9px) saturate(118%);
-    backdrop-filter: blur(9px) saturate(118%);
+    -webkit-backdrop-filter: blur(6px) saturate(118%);
+    backdrop-filter: blur(6px) saturate(118%);
   }
 
   /* 카드가 많아 성능 부담이 큰 목표 카드·요약 카드는 블러 없이 살짝 더 불투명하게 */
@@ -1978,16 +1972,9 @@
 
   /* 목표 달성 핑크 카드 (반투명) */
   .goal-card.goal-met {
-    background: rgba(255, 240, 245, 0.92);
-    border-color: #f0a8c4;
-    box-shadow: 0 6px 18px rgba(214, 51, 108, 0.18);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .goal-card.goal-met {
-      background: rgba(58, 32, 44, 0.9);
-      border-color: #7c3d58;
-    }
+    background: linear-gradient(180deg, rgba(74, 24, 48, 0.50) 0%, rgba(38, 12, 30, 0.62) 100%);
+    border-color: rgba(255, 160, 198, 0.50);
+    box-shadow: 0 6px 18px rgba(120, 24, 66, 0.26);
   }
 
   .foot-tip {
@@ -2044,6 +2031,165 @@
     .study-badge {
       max-width: 100%;
     }
+  }
+
+  /* ==================== 🪟 투명도 강화: 밤 배경 위에서도 읽히는 어두운 유리 ==================== */
+  /* 카드를 얇게 만들면 뒤의 밤하늘이 비치는 대신 바탕이 어두워지므로,
+     카드 위 글씨는 밝은 색으로 바꿔 대비를 지킨다. */
+  html.xmas {
+    color-scheme: dark;
+    --surface: rgba(12, 24, 45, 0.52);
+    --surface-2: rgba(255, 255, 255, 0.10);
+    --ink: #f6f9ff;
+    --ink-muted: #cfdbea;
+    --line: rgba(170, 198, 236, 0.22);
+    --accent: #8fe3b4;
+    --accent-soft: rgba(126, 224, 170, 0.18);
+    --accent-ink: #06231a;
+    --warm: #ffc28a;
+    --warm-soft: rgba(255, 176, 112, 0.18);
+    --today-bg: rgba(255, 194, 120, 0.13);
+    --today-ring: #f2b955;
+    --gold: #f7cf74;
+    --gold-soft: rgba(247, 207, 116, 0.18);
+    --danger: #ff9d9d;
+    --shadow: 0 6px 18px rgba(3, 9, 22, 0.28);
+  }
+
+  /* 반투명 카드 위 글씨가 밝은 눈·조명과 겹쳐도 또렷하게 */
+  html.xmas .wrap {
+    text-shadow: 0 1px 2px rgba(4, 10, 24, 0.55);
+  }
+
+  /* 트리·마을처럼 밝은 부분 위에 놓이는 카드는 글씨 그림자를 한 겹 더 */
+  html.xmas .rank-grid,
+  html.xmas .chart-card,
+  html.xmas .penalty-card {
+    text-shadow: 0 1px 3px rgba(3, 8, 20, 0.55);
+  }
+
+  html.xmas .hero-banner {
+    background: var(--glass-bg-strong);
+  }
+
+  html.xmas .hero-banner img {
+    opacity: 0.93;
+  }
+
+  html.xmas .study-title {
+    color: #eef8f1;
+  }
+
+  html.xmas .study-badge {
+    background: linear-gradient(135deg, rgba(30, 70, 50, 0.55), rgba(72, 56, 26, 0.50));
+    border-color: rgba(214, 178, 92, 0.36);
+    color: #cdf0d8;
+  }
+
+  html.xmas .member-welcome {
+    background: rgba(126, 224, 170, 0.16);
+    border-color: rgba(143, 227, 180, 0.36);
+    color: #b8f2cf;
+  }
+
+  html.xmas .btn-ghost,
+  html.xmas .btn-master {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--line);
+  }
+
+  html.xmas .btn-master.active {
+    background: rgba(247, 207, 116, 0.20);
+    color: #ffe6a6;
+  }
+
+  html.xmas .view-tabs {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  html.xmas .view-tab.active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* 목표 문장·순위 칩은 밝은 조명·마을 위에서도 글자가 묻히지 않도록 자체 바탕을 갖는다 */
+  html.xmas .goal-card-text {
+    background: rgba(6, 14, 28, 0.52);
+  }
+
+  html.xmas .quick-check-pill {
+    background: rgba(10, 20, 38, 0.45);
+  }
+
+  html.xmas .rank-pill {
+    background: rgba(10, 20, 38, 0.42);
+  }
+
+  html.xmas .rank-pill.top1 {
+    background: rgba(186, 146, 44, 0.34);
+  }
+
+  html.xmas .vac-badge {
+    background: rgba(14, 42, 74, 0.62);
+    color: #cfe9ff;
+    border-color: rgba(120, 190, 250, 0.42);
+  }
+
+  html.xmas .vac-badge.upcoming {
+    background: rgba(10, 20, 38, 0.42);
+    color: var(--ink-muted);
+    border-color: var(--line);
+  }
+
+  /* 매트릭스에서 스크롤해도 뒤 칸이 비쳐 보이지 않도록 붙박이 칸은 조금 진하게 */
+  html.xmas table.matrix thead th {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  html.xmas table.matrix td.col-member {
+    background: rgba(11, 22, 42, 0.86);
+  }
+
+  html.xmas table.matrix thead th.col-member {
+    background: rgba(16, 30, 54, 0.92);
+  }
+
+  html.xmas .goal-card.goal-met .goal-card-text {
+    background: rgba(6, 14, 28, 0.45);
+  }
+
+  html.xmas .goal-edit-btn {
+    background: rgba(10, 20, 38, 0.45);
+  }
+
+  html.xmas .goal-card.has-vacation {
+    border-color: rgba(120, 190, 250, 0.45);
+  }
+
+  html.xmas .stamp-btn.vac-day {
+    background: rgba(56, 150, 220, 0.16);
+    border-color: rgba(120, 190, 250, 0.35);
+  }
+
+  html.xmas .foot-tip {
+    background: rgba(10, 20, 40, 0.50);
+    color: var(--ink-muted);
+  }
+
+  html.xmas .admin-btn-expel {
+    background: rgba(220, 38, 38, 0.18);
+    border-color: rgba(248, 113, 113, 0.34);
+    color: #fca5a5;
+  }
+
+  /* 입력·수정 모달은 가독성을 위해 카드보다 진하게 */
+  html.xmas .modal {
+    background: rgba(10, 19, 36, 0.90);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    backdrop-filter: blur(10px) saturate(120%);
+  }
+
+  html.xmas .modal-backdrop {
+    background: rgba(4, 10, 22, 0.55);
   }
 </style>
 </head>
