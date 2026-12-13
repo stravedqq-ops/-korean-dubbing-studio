@@ -4795,7 +4795,7 @@
 
   render();
   syncFromServer();
-  setInterval(syncFromServer, 12000);
+  // TEST: 자동 동기화 끔
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) syncFromServer();
   });
