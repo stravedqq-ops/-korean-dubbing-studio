@@ -1710,6 +1710,17 @@
     background-color: var(--bg);
   }
 
+  /* 눈 내리는 캔버스 (터치·스크롤 방해 금지, 화면 위에 고정) */
+  #snowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
   /* 1번 상단 일러스트 배너: 그대로 유지 + 아래 전구 줄 포인트 */
   .hero-banner {
     position: relative;
