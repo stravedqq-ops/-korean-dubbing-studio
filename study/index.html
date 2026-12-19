@@ -5207,7 +5207,7 @@
 </script>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 <script>
-/* 🎄 크리스마스 눈 내리는 효과 — 화면 전체에 눈이 흩날린다 (터치·스크롤 방해 없음, prefers-reduced-motion 준중) */
+/* 🎄 크리스마스 눈 내리는 효과 — 화면 전체에 눈이 흩날리고 트리 오너먼트(방울·별·캔디케인·선물)가 섞여 내린다 (터치·스크롤 방해 없음, prefers-reduced-motion 준중) */
 (function () {
   "use strict";
   var canvas = document.getElementById("snowCanvas");
@@ -5252,6 +5252,276 @@
         star: star
       });
     }
+  }
+
+  /* 🎄 트리 오너먼트 — 눈송이와 섞여 함께 떨어진다 (OS별 이모지 편차 없이 캔버스 벡터로 그림) */
+  var ornaments = [];
+  var candyPattern = makeCandyPattern();
+
+  var ORN_BALL_COLORS = [
+    { light: "#ffb3ba", mid: "#e23b4a", dark: "#8f1420", rim: "#ff8a94" }, // 빨강
+    { light: "#fff3b8", mid: "#f2c13d", dark: "#a06d0a", rim: "#ffe58a" }, // 골드
+    { light: "#b6f0c9", mid: "#2ea862", dark: "#0f5a30", rim: "#8fe6b0" }, // 초록
+    { light: "#cfe2ff", mid: "#4d7fd6", dark: "#1d3f85", rim: "#a8c6ff" }  // 블루
+  ];
+
+  function makeCandyPattern() {
+    // 캔디케인 대각선 줄무늬 패턴 (작은 캔버스 타일)
+    var pc = document.createElement("canvas");
+    pc.width = 14; pc.height = 14;
+    var p = pc.getContext("2d");
+    if (!p) return null;
+    p.fillStyle = "#fffaf4";
+    p.fillRect(0, 0, 14, 14);
+    p.strokeStyle = "#e03141";
+    p.lineWidth = 5.2;
+    p.lineCap = "butt";
+    for (var k = -1; k < 3; k++) {
+      p.beginPath();
+      p.moveTo(k * 14 - 2, 16);
+      p.lineTo(k * 14 + 16, -2);
+      p.stroke();
+    }
+    return ctx.createPattern(pc, "repeat");
+  }
+
+  function ornamentCount() {
+    // 휴대폰 5~8개 · 데스크톱 11~16개 — 눈 사이에 포인트로 보이되 글자 읽기를 방해하지 않을 만큼
+    var area = W * H;
+    if (Math.min(W, H) < 700 || W <= 760) {
+      return Math.max(5, Math.min(8, Math.round(area / 45000)));
+    }
+    return Math.max(11, Math.min(16, Math.round(area / 85000)));
+  }
+
+  function buildOrnaments() {
+    var n = ornamentCount();
+    ornaments = [];
+    var scale = W <= 760 ? 0.9 : 1;
+    var kinds = ["ball", "star", "candy", "gift"];
+    // 종류가 골고루 섞이도록 순서를 섞는다
+    for (var s = kinds.length - 1; s > 0; s--) {
+      var j = Math.floor(Math.random() * (s + 1));
+      var tmp = kinds[s]; kinds[s] = kinds[j]; kinds[j] = tmp;
+    }
+    for (var i = 0; i < n; i++) {
+      var kind = kinds[i % kinds.length];
+      var size;
+      if (kind === "ball") size = rand(8.5, 12.5) * scale;
+      else if (kind === "star") size = rand(10, 14) * scale;
+      else if (kind === "candy") size = rand(27, 35) * scale;
+      else size = rand(19, 24) * scale;
+      ornaments.push({
+        kind: kind,
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: size,
+        color: kind === "ball" ? Math.floor(Math.random() * ORN_BALL_COLORS.length)
+             : kind === "gift" ? (Math.random() < 0.5 ? 0 : 1) : 0,
+        speed: rand(11, 22),
+        drift: rand(-6, 6),
+        sway: rand(10, 22),
+        phase: rand(0, Math.PI * 2),
+        swaySpeed: rand(0.35, 0.7),
+        tiltPhase: rand(0, Math.PI * 2),
+        tiltSpeed: rand(0.5, 1.1),
+        tiltAmp: kind === "star" ? rand(0.14, 0.28) : rand(0.28, 0.5),
+        tilt: 0,
+        alpha: rand(0.94, 1)
+      });
+    }
+  }
+
+  function drawOrnament(g) {
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.globalAlpha = g.alpha;
+    ctx.rotate(g.tilt);
+    if (g.kind === "ball") drawBallOrnament(g.size, ORN_BALL_COLORS[g.color]);
+    else if (g.kind === "star") drawStarOrnament(g.size);
+    else if (g.kind === "candy") drawCandyOrnament(g.size);
+    else drawGiftOrnament(g.size, g.color);
+    ctx.restore();
+  }
+
+  function drawBallOrnament(r, c) {
+    // 고리(줄)와 금색 캡
+    ctx.save();
+    ctx.strokeStyle = "rgba(232, 190, 96, 0.95)";
+    ctx.lineWidth = Math.max(1.2, r * 0.12);
+    ctx.beginPath();
+    ctx.arc(0, -r - r * 0.46, r * 0.2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    var capW = r * 0.56, capH = r * 0.34;
+    var capGrad = ctx.createLinearGradient(-capW / 2, 0, capW / 2, 0);
+    capGrad.addColorStop(0, "#f9dc8a");
+    capGrad.addColorStop(0.5, "#e9b544");
+    capGrad.addColorStop(1, "#b07d1b");
+    ctx.fillStyle = capGrad;
+    ctx.beginPath();
+    ctx.moveTo(-capW / 2, -r - capH * 0.7);
+    ctx.lineTo(capW / 2, -r - capH * 0.7);
+    ctx.lineTo(capW * 0.42, -r + capH * 0.32);
+    ctx.lineTo(-capW * 0.42, -r + capH * 0.32);
+    ctx.closePath();
+    ctx.fill();
+
+    // 구체: 왼쪽 위 하이라이트가 있는 구형 그라데이션
+    var grad = ctx.createRadialGradient(-r * 0.36, -r * 0.4, r * 0.1, 0, 0, r * 1.12);
+    grad.addColorStop(0, c.light);
+    grad.addColorStop(0.45, c.mid);
+    grad.addColorStop(1, c.dark);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 아래쪽 반사광(림 라이트)
+    ctx.save();
+    ctx.globalAlpha *= 0.55;
+    ctx.strokeStyle = c.rim;
+    ctx.lineWidth = Math.max(1, r * 0.11);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.84, Math.PI * 0.12, Math.PI * 0.62);
+    ctx.stroke();
+    ctx.restore();
+
+    // 유리 하이라이트
+    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.36, -r * 0.38, r * 0.24, r * 0.14, -0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-r * 0.42, -r * 0.02, r * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawStarOrnament(R) {
+    var rIn = R * 0.46;
+    ctx.save();
+    ctx.shadowColor = "rgba(255, 214, 102, 0.85)";
+    ctx.shadowBlur = 9;
+    var grad = ctx.createRadialGradient(-R * 0.22, -R * 0.28, R * 0.08, 0, 0, R * 1.08);
+    grad.addColorStop(0, "#fff8cc");
+    grad.addColorStop(0.45, "#f7ce55");
+    grad.addColorStop(1, "#c98a12");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = (i % 2 === 0) ? R : rIn;
+      var a = -Math.PI / 2 + (Math.PI / 5) * i;
+      var px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(150, 96, 10, 0.55)";
+    ctx.lineWidth = Math.max(1, R * 0.08);
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    // 작은 반짝임
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.ellipse(-R * 0.16, -R * 0.24, R * 0.16, R * 0.09, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCandyOrnament(h) {
+    // 지팡이 사탕: 흰 테두리 위에 빨간 대각선 줄무늬(패턴)를 입힌다
+    var w = h * 0.2;
+    var R = h * 0.16;
+    var topY = -h / 2 + w / 2;
+    var hookY = topY + R;
+    var offX = -R;
+    ctx.save();
+    ctx.translate(offX, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    function tracePath() {
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2 - w / 2);
+      ctx.lineTo(0, hookY);
+      ctx.arc(R, hookY, R, Math.PI, 0, false);
+      ctx.lineTo(R * 2, hookY + R * 0.92);
+    }
+    ctx.save();
+    ctx.shadowColor = "rgba(255, 245, 230, 0.45)";
+    ctx.shadowBlur = 6;
+    ctx.strokeStyle = "#fffaf4";
+    ctx.lineWidth = w + 1.6;
+    tracePath();
+    ctx.stroke();
+    ctx.restore();
+    if (candyPattern) {
+      ctx.strokeStyle = candyPattern;
+      ctx.lineWidth = w;
+      tracePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawGiftOrnament(h, colorIdx) {
+    var pal = colorIdx === 0
+      ? { light: "#ff9aa4", mid: "#e23b4a", dark: "#9c1a26" }
+      : { light: "#9be8b8", mid: "#2ea862", dark: "#13633a" };
+    var bw = h * 0.96, bh = h * 0.56;
+    var lw = bw * 1.14, lh = h * 0.26;
+    var bottom = h * 0.48;
+    var bodyTop = bottom - bh;
+    var lidTop = bodyTop - lh * 0.72;
+    var ribbonW = bw * 0.24;
+
+    // 상자 몸통
+    var bodyGrad = ctx.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+    bodyGrad.addColorStop(0, pal.light);
+    bodyGrad.addColorStop(0.5, pal.mid);
+    bodyGrad.addColorStop(1, pal.dark);
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(-bw / 2, bodyTop, bw, bottom - bodyTop);
+    // 상자 아래쪽 음영
+    ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+    ctx.fillRect(-bw / 2, bottom - bh * 0.16, bw, bh * 0.16);
+
+    // 뚜껑
+    var lidGrad = ctx.createLinearGradient(-lw / 2, 0, lw / 2, 0);
+    lidGrad.addColorStop(0, pal.light);
+    lidGrad.addColorStop(0.5, pal.mid);
+    lidGrad.addColorStop(1, pal.dark);
+    ctx.fillStyle = lidGrad;
+    ctx.fillRect(-lw / 2, lidTop, lw, lh);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.fillRect(-lw / 2, lidTop, lw, lh * 0.22);
+
+    // 금색 리본(세로)
+    var ribGrad = ctx.createLinearGradient(-ribbonW / 2, 0, ribbonW / 2, 0);
+    ribGrad.addColorStop(0, "#ffe9a3");
+    ribGrad.addColorStop(0.5, "#f4c64d");
+    ribGrad.addColorStop(1, "#b8851b");
+    ctx.fillStyle = ribGrad;
+    ctx.fillRect(-ribbonW / 2, lidTop, ribbonW, bottom - lidTop);
+
+    // 리본 나비매듭
+    ctx.fillStyle = "#f6cf5a";
+    ctx.strokeStyle = "#b8851b";
+    ctx.lineWidth = Math.max(0.8, h * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(0, lidTop);
+    ctx.bezierCurveTo(-bw * 0.42, lidTop - h * 0.26, -bw * 0.5, lidTop + h * 0.04, 0, lidTop + h * 0.02);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, lidTop);
+    ctx.bezierCurveTo(bw * 0.42, lidTop - h * 0.26, bw * 0.5, lidTop + h * 0.04, 0, lidTop + h * 0.02);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, lidTop + h * 0.01, h * 0.075, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawFlake(f) {
@@ -5308,6 +5578,11 @@
   function drawStatic() {
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < flakes.length; i++) drawFlake(flakes[i]);
+    for (var j = 0; j < ornaments.length; j++) {
+      var g = ornaments[j];
+      g.tilt = Math.sin(g.tiltPhase) * g.tiltAmp;
+      drawOrnament(g);
+    }
   }
 
   function step(ts) {
@@ -5327,6 +5602,20 @@
       if (f.x < -12) f.x = W + 12;
       else if (f.x > W + 12) f.x = -12;
       drawFlake(f);
+    }
+
+    // 트리 오너먼트: 눈보다 살짝 천천히, 좌우로 흔들리며 살랑살랑 기울어지며 내린다
+    for (var j = 0; j < ornaments.length; j++) {
+      var g = ornaments[j];
+      g.phase += g.swaySpeed * dt;
+      g.tiltPhase += g.tiltSpeed * dt;
+      g.y += g.speed * dt;
+      g.x += (g.drift + Math.sin(g.phase) * g.sway) * dt;
+      g.tilt = Math.sin(g.tiltPhase) * g.tiltAmp;
+      if (g.y - g.size > H + 14) { g.y = -g.size - 12; g.x = Math.random() * W; }
+      if (g.x < -g.size - 8) g.x = W + g.size + 8;
+      else if (g.x > W + g.size + 8) g.x = -g.size - 8;
+      drawOrnament(g);
     }
     rafId = window.requestAnimationFrame(step);
   }
@@ -5352,6 +5641,7 @@
     canvas.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     buildFlakes();
+    buildOrnaments();
   }
 
   function refresh() {
