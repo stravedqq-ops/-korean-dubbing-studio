@@ -1951,48 +1951,79 @@
     }
   }
 
-  /* ==================== 🎶 캐롤 듣기 버튼 (2번 헤더 카드 오른쪽 위) ==================== */
+  /* ==================== ✨ 캐롤 듣기 버튼 (2번 헤더 카드 오른쪽 위) ==================== */
+  /* 캔디처럼 통통하고 반짝이는 파스텔 크리스마스 알약 버튼 */
   .carol-btn {
+    --carol-fill: linear-gradient(135deg, #ffe6f3 0%, #ffcfe6 30%, #ffe9a6 58%, #fff6cf 76%, #c9f7e8 100%);
+    --carol-ring: linear-gradient(135deg, #fff8fc 0%, #ffd76e 34%, #ff9ecb 66%, #96ecd7 100%);
+    --carol-glow-1: rgba(255, 158, 205, 0.52);
+    --carol-glow-2: rgba(255, 214, 120, 0.30);
     position: absolute;
-    top: 20px;
-    right: 22px;
-    z-index: 3;
+    top: 18px;
+    right: 20px;
+    z-index: 4;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 8px 13px;
+    padding: 9px 15px 10px;
     border-radius: 999px;
-    font-size: 13px;
+    border: 2px solid transparent;
+    font-size: 13.5px;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    color: #fff1c2;
-    background: linear-gradient(135deg, rgba(255, 233, 156, 0.34) 0%, rgba(201, 149, 46, 0.30) 46%, rgba(12, 36, 32, 0.68) 100%);
-    border: 1px solid rgba(255, 216, 116, 0.85);
-    box-shadow: 0 4px 14px rgba(3, 9, 22, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 0 18px rgba(255, 203, 86, 0.36);
-    -webkit-backdrop-filter: blur(8px) saturate(1.25);
-    backdrop-filter: blur(8px) saturate(1.25);
-    text-shadow: 0 1px 2px rgba(4, 10, 24, 0.78);
-    overflow: hidden;
-    transition: transform 0.12s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    color: #7a1f4b;
+    background:
+      radial-gradient(120% 95% at 26% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 52%) padding-box,
+      linear-gradient(115deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0) 64%) padding-box,
+      var(--carol-fill) padding-box,
+      var(--carol-ring) border-box;
+    background-size: 100% 100%, 280% 100%, 100% 100%, 100% 100%;
+    background-position: 0 0, 140% 0, 0 0, 0 0;
+    background-repeat: no-repeat;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -3px 0 rgba(214, 92, 152, 0.26),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+      0 5px 12px rgba(6, 14, 32, 0.42),
+      0 0 14px var(--carol-glow-1),
+      0 0 26px var(--carol-glow-2);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.88);
+    overflow: visible;
+    cursor: pointer;
+    isolation: isolate;
+    transition: transform 0.14s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    animation: carolIdleGlow 2.8s ease-in-out infinite, carolShine 4.4s ease-in-out infinite;
   }
 
-  /* 은은하게 한 번씩 쓸고 지나가는 금빛 광택 */
+  /* 돌아가는 파스텔 캔디 링 (버튼 테두리 바깥을 살짝 감싼다) */
+  @property --carol-spin {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
   .carol-btn::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.42) 48%, transparent 62%);
-    transform: translateX(-130%);
-    animation: carolSheen 3.6s ease-in-out infinite;
+    inset: -5px;
+    border-radius: 999px;
+    padding: 2.5px;
+    background: conic-gradient(from var(--carol-spin, 0deg), #ffd1e8, #fff3b0, #c9f7e6, #ffd1e8, #fff3b0, #c9f7e6, #ffd1e8);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.65;
+    animation: carolRingHue 6.5s linear infinite;
     pointer-events: none;
   }
 
   .carol-btn:hover {
-    border-color: #ffeeb4;
-    box-shadow: 0 4px 16px rgba(3, 9, 22, 0.50), 0 0 0 1px rgba(255, 255, 255, 0.20) inset, 0 0 22px rgba(255, 206, 90, 0.55);
+    transform: translateY(-1px) scale(1.03);
+    filter: saturate(1.08) brightness(1.03);
   }
 
   .carol-btn:active {
@@ -2000,16 +2031,17 @@
   }
 
   .carol-btn:focus-visible {
-    outline: 2px solid #ffe08a;
-    outline-offset: 2px;
+    outline: 2px solid #ffd1e8;
+    outline-offset: 4px;
   }
 
   .carol-btn-icon {
-    display: inline-block;
     position: relative;
     z-index: 1;
+    display: inline-block;
     font-size: 14px;
     line-height: 1;
+    filter: drop-shadow(0 1px 1px rgba(120, 30, 80, 0.28));
   }
 
   .carol-btn-label {
@@ -2017,60 +2049,145 @@
     z-index: 1;
   }
 
+  /* 반짝이는 별 장식 — 버튼 가장자리에 살짝 걸쳐 반짝인다 */
+  .carol-sparkle {
+    position: absolute;
+    z-index: 2;
+    line-height: 1;
+    font-size: 14px;
+    pointer-events: none;
+    color: #fff6c9;
+    text-shadow: 0 0 5px rgba(255, 232, 140, 1), 0 0 10px rgba(255, 170, 210, 0.95);
+    animation: carolTwinkle 1.9s ease-in-out infinite;
+  }
+
+  .carol-sparkle-a { top: -7px; left: 10px; animation-delay: 0s; }
+  .carol-sparkle-b { bottom: -8px; right: 14px; font-size: 12px; color: #fff0f8; animation-delay: 0.62s; }
+  .carol-sparkle-c { top: -5px; right: 26px; font-size: 10px; color: #d6fff2; animation-delay: 1.15s; }
+
+  /* 재생 중: 더 발랄한 캔디 골드빛 + 글로우 + 음표 흔들림 */
   .carol-btn.is-playing {
-    color: #3b2300;
-    background: linear-gradient(135deg, #fff0b0 0%, #f8c64e 48%, #e3932a 100%);
-    border-color: #fff6d6;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.50);
-    box-shadow: 0 4px 16px rgba(3, 9, 22, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.38) inset, 0 0 24px rgba(255, 198, 72, 0.78);
-    animation: carolGlow 1.25s ease-in-out infinite;
+    --carol-fill: linear-gradient(135deg, #fff5b8 0%, #ffd166 34%, #ffa9d2 70%, #b7f5e3 100%);
+    --carol-ring: linear-gradient(135deg, #ffffff 0%, #ffcf4a 36%, #ff7fb8 70%, #6fe2c4 100%);
+    --carol-glow-1: rgba(255, 150, 200, 0.85);
+    --carol-glow-2: rgba(255, 210, 95, 0.62);
+    color: #5a1440;
+    animation: carolPlayGlow 0.95s ease-in-out infinite, carolShine 2.6s ease-in-out infinite;
+  }
+
+  .carol-btn.is-playing::after {
+    opacity: 1;
+    inset: -5px;
+    padding: 3px;
+    animation-duration: 2.6s;
   }
 
   .carol-btn.is-playing .carol-btn-icon {
-    animation: carolNoteBounce 0.62s ease-in-out infinite;
+    animation: carolNoteBounce 0.58s ease-in-out infinite;
   }
 
-  @keyframes carolSheen {
-    0%, 58% { transform: translateX(-130%); }
-    86%, 100% { transform: translateX(130%); }
+  .carol-btn.is-playing .carol-sparkle {
+    font-size: 15px;
+    animation-duration: 0.82s;
   }
 
-  @keyframes carolGlow {
-    0%, 100% { box-shadow: 0 4px 16px rgba(3, 9, 22, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.38) inset, 0 0 16px rgba(255, 198, 72, 0.55); }
-    50% { box-shadow: 0 4px 16px rgba(3, 9, 22, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.48) inset, 0 0 30px rgba(255, 210, 95, 0.92); }
+  .carol-btn.is-playing .carol-sparkle-b { font-size: 13px; }
+  .carol-btn.is-playing .carol-sparkle-c { font-size: 11px; }
+
+  /* 음표가 위로 톡톡 떠오르는 장식 */
+  .carol-btn.is-playing .carol-btn-icon::before,
+  .carol-btn.is-playing .carol-btn-icon::after {
+    content: "♪";
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    font-size: 10px;
+    font-weight: 900;
+    color: #e2448f;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 1), 0 0 9px rgba(255, 190, 225, 0.95);
+    pointer-events: none;
+    animation: carolFloatNote 1.05s ease-out infinite;
+  }
+
+  .carol-btn.is-playing .carol-btn-icon::after {
+    content: "♫";
+    color: #d98a00;
+    animation-delay: 0.52s;
+  }
+
+  @keyframes carolShine {
+    0%, 55% { background-position: 0 0, 140% 0, 0 0, 0 0; }
+    90%, 100% { background-position: 0 0, -40% 0, 0 0, 0 0; }
+  }
+
+  @keyframes carolIdleGlow {
+    0%, 100% {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.92), inset 0 -3px 0 rgba(214, 92, 152, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 5px 12px rgba(6, 14, 32, 0.42), 0 0 12px rgba(255, 158, 205, 0.46), 0 0 22px rgba(255, 214, 120, 0.24);
+    }
+    50% {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 0 rgba(214, 92, 152, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.48), 0 5px 12px rgba(6, 14, 32, 0.42), 0 0 18px rgba(255, 170, 212, 0.72), 0 0 30px rgba(255, 222, 130, 0.44);
+    }
+  }
+
+  @keyframes carolPlayGlow {
+    0%, 100% {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 0 rgba(196, 64, 128, 0.30), inset 0 0 0 1px rgba(255, 255, 255, 0.50), 0 5px 14px rgba(6, 14, 32, 0.42), 0 0 16px rgba(255, 150, 200, 0.78), 0 0 30px rgba(255, 210, 95, 0.55);
+    }
+    50% {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 1), inset 0 -3px 0 rgba(196, 64, 128, 0.30), inset 0 0 0 1px rgba(255, 255, 255, 0.60), 0 5px 14px rgba(6, 14, 32, 0.42), 0 0 24px rgba(255, 180, 220, 0.98), 0 0 42px rgba(255, 225, 120, 0.85);
+    }
+  }
+
+  @keyframes carolRingHue {
+    from { --carol-spin: 0deg; }
+    to { --carol-spin: 360deg; }
+  }
+
+  @keyframes carolTwinkle {
+    0%, 100% { opacity: 0.45; transform: scale(0.75) rotate(-10deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(12deg); }
   }
 
   @keyframes carolNoteBounce {
     0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
-    50% { transform: translateY(-2px) rotate(10deg) scale(1.18); }
+    50% { transform: translateY(-2px) rotate(10deg) scale(1.16); }
+  }
+
+  @keyframes carolFloatNote {
+    0% { opacity: 0; transform: translate(-50%, 2px) scale(0.7) rotate(-8deg); }
+    25% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(-50%, -17px) scale(1.1) rotate(14deg); }
   }
 
   /* 좁은 화면: 제목·환영 배지가 오른쪽 버튼 자리로 흘러들지 않게 오른쪽을 비워 둔다 */
   @media (max-width: 540px) {
     .carol-btn {
-      top: 54px;
-      right: 14px;
-      padding: 7px 11px;
-      font-size: 12.5px;
+      top: 50px;
+      right: 12px;
+      padding: 8px 13px 9px;
+      font-size: 13px;
     }
 
     .header .title-row {
-      padding-right: 104px;
+      padding-right: 112px;
     }
   }
 
   /* 아주 좁은 화면: 버튼을 살짝 줄여 제목이 한 줄에 남도록 */
   @media (max-width: 380px) {
     .carol-btn {
-      right: 12px;
+      right: 10px;
       gap: 4px;
-      padding: 6px 9px;
+      padding: 6px 9px 7px;
       font-size: 11.5px;
     }
 
     .carol-btn-icon {
-      font-size: 12.5px;
+      font-size: 13px;
     }
+
+    .carol-sparkle-a { left: 8px; }
+    .carol-sparkle-c { right: 18px; }
 
     .header .title-row {
       padding-right: 88px;
@@ -2078,9 +2195,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .carol-btn,
     .carol-btn::after,
     .carol-btn.is-playing,
-    .carol-btn.is-playing .carol-btn-icon {
+    .carol-btn.is-playing .carol-btn-icon,
+    .carol-btn.is-playing .carol-btn-icon::before,
+    .carol-btn.is-playing .carol-btn-icon::after,
+    .carol-sparkle {
       animation: none;
     }
   }
@@ -2129,8 +2250,11 @@
         </div>
       </section>
     </div>
-    <button class="carol-btn" id="carolBtn" type="button" aria-pressed="false" aria-label="징글벨 캐롤 듣기" title="징글벨 캐롤 듣기">
+    <button class="carol-btn" id="carolBtn" type="button" aria-pressed="false" aria-label="기쁘다 구주 오셨네 캐롤 듣기" title="기쁘다 구주 오셨네 캐롤 듣기">
+      <span class="carol-sparkle carol-sparkle-a" aria-hidden="true">✦</span>
       <span class="carol-btn-icon" aria-hidden="true">🎵</span><span class="carol-btn-label">캐롤 듣기</span>
+      <span class="carol-sparkle carol-sparkle-b" aria-hidden="true">✧</span>
+      <span class="carol-sparkle carol-sparkle-c" aria-hidden="true">✦</span>
     </button>
   </header>
 
@@ -5566,8 +5690,8 @@
 </script>
 
 <script>
-/* 🎶 캐롤 듣기 버튼 — 복고풍 64폴리 피처폰 벨소리 느낌의 징글벨(Jingle Bells)을 Web Audio API로 직접 합성해 재생한다.
-   인트로 → A절(Dashing through the snow…) → 후렴(Jingle bells…) 순서로 끊김 없이 루프된다. */
+/* ✨🎶 캐롤 듣기 버튼 — 2000년대 초반 16폴리(16화음) 피처폰 벨소리 느낌의 《기쁘다 구주 오셨네 (Joy to the World)》.
+   Web Audio API로 직접 합성해 재생하며, D장조 4/4 · 120 BPM · 38박(≈19초) 풀 코러스를 끊김 없이 무한 루프한다. */
 (function () {
   "use strict";
 
@@ -5577,16 +5701,12 @@
   var labelEl = btn.querySelector(".carol-btn-label");
 
   /* ---------- 음악 상수 ---------- */
-  var BPM = 128;
-  var SPB = 60 / BPM;              // 1박(4분음표) 길이(초)
-  var INTRO_BEATS = 4;
-  var VERSE_BEATS = 32;
-  var CHORUS_BEATS = 32;
-  var TOTAL_BEATS = INTRO_BEATS + VERSE_BEATS + CHORUS_BEATS; // 68박 ≈ 31.9초 루프
-  var SECTION_VERSE = INTRO_BEATS;
-  var SECTION_CHORUS = INTRO_BEATS + VERSE_BEATS;
-  var LOOKAHEAD = 0.22;            // 초 — 이만큼 미리 스케줄링
+  var BPM = 120;                    // 1박(4분음표) = 0.5초, 경쾌한 벨소리 템포
+  var SPB = 60 / BPM;
+  var TOTAL_BEATS = 38;             // 4/4 아홉 마디 + 마지막 2박 = 38박 ≈ 19초
+  var LOOKAHEAD = 0.24;             // 초 — 이만큼 미리 스케줄링
   var TICK_MS = 25;
+  var MASTER_GAIN = 0.86;
 
   var NOTE_IDX = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, B: 11 };
   function freq(name) {
@@ -5596,52 +5716,106 @@
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  /* ---------- 편곡: G장조 징글벨 (8마디 A절 + 8마디 후렴) ---------- */
-  // [시작 박, 음이름, 길이(박)] — 4/4 1마디 = 4박
-  var VERSE = [
-    // Dashing through the snow, in a one-horse open sleigh
-    [0, "D4", 0.5], [0.5, "B4", 0.5], [1, "A4", 0.5], [1.5, "G4", 0.5], [2, "D4", 1], [3.5, "D4", 0.25], [3.75, "D4", 0.25],
-    [4, "D4", 0.5], [4.5, "B4", 0.5], [5, "A4", 0.5], [5.5, "G4", 0.5], [6, "E4", 1],
-    // O'er the fields we go, laughing all the way
-    [8, "E4", 0.5], [8.5, "C5", 0.5], [9, "B4", 0.5], [9.5, "A4", 0.5], [10, "F#4", 1],
-    [12, "D5", 0.5], [12.5, "D5", 0.5], [13, "C5", 0.5], [13.5, "A4", 0.5], [14, "B4", 1], [15, "G4", 0.5],
-    // Bells on bobtail ring, making spirits bright
-    [16, "D4", 0.5], [16.5, "B4", 0.5], [17, "A4", 0.5], [17.5, "G4", 0.5], [18, "D4", 1],
-    [20, "D4", 0.5], [20.5, "B4", 0.5], [21, "A4", 0.5], [21.5, "G4", 0.5], [22, "E4", 1], [23.5, "E4", 0.5],
-    // What fun it is to ride and sing a sleighing song tonight
-    [24, "E4", 0.5], [24.5, "C5", 0.5], [25, "B4", 0.5], [25.5, "A4", 0.5], [26, "D5", 0.5], [26.5, "D5", 0.5], [27, "D5", 0.5], [27.5, "D5", 0.5],
-    [28, "E5", 0.5], [28.5, "D5", 0.5], [29, "C5", 0.5], [29.5, "A4", 0.5], [30, "G4", 1], [31, "D5", 1]
+  /* ---------- 악보: 《기쁘다 구주 오셨네 (Joy to the World)》 D장조 4/4 · 38박 ---------- */
+  // 소프라노 선율 [시작 박, 음이름, 길이(박)] — 57음. 19개 2/4 마디(=38박).
+  // Army and Navy Hymnal(1920) / Wikimedia JoyToTheWorld.mid 기준, Mutopia Antioch 악보와 대조해 검증.
+  var MELODY = [
+    [0, "D5", 1], [1, "C#5", 0.75], [1.75, "B4", 0.25], [2, "A4", 1.5], [3.5, "G4", 0.5],
+    [4, "F#4", 1], [5, "E4", 1], [6, "D4", 1.5], [7.5, "A4", 0.5],
+    [8, "B4", 1.5], [9.5, "B4", 0.5], [10, "C#5", 1.5], [11.5, "C#5", 0.5],
+    [12, "D5", 1.5], [13.5, "D5", 0.5],
+    [14, "D5", 0.5], [14.5, "C#5", 0.5], [15, "B4", 0.5], [15.5, "A4", 0.5],
+    [16, "A4", 0.75], [16.75, "G4", 0.25], [17, "F#4", 0.5], [17.5, "D5", 0.5],
+    [18, "D5", 0.5], [18.5, "C#5", 0.5], [19, "B4", 0.5], [19.5, "A4", 0.5],
+    [20, "A4", 0.75], [20.75, "G4", 0.25], [21, "F#4", 0.5],
+    [21.5, "F#4", 0.5], [22, "F#4", 0.5], [22.5, "F#4", 0.5], [23, "F#4", 0.5], [23.5, "F#4", 0.25], [23.75, "G4", 0.25],
+    [24, "A4", 1.5], [25.5, "G4", 0.25], [25.75, "F#4", 0.25],
+    [26, "E4", 0.5], [26.5, "E4", 0.5], [27, "E4", 0.5], [27.5, "E4", 0.25], [27.75, "F#4", 0.25],
+    [28, "G4", 1.5], [29.5, "F#4", 0.25], [29.75, "E4", 0.25],
+    [30, "D4", 0.5], [30.5, "D5", 1], [31.5, "B4", 0.5],
+    [32, "A4", 0.75], [32.75, "G4", 0.25], [33, "F#4", 0.5], [33.5, "G4", 0.5],
+    [34, "F#4", 1], [35, "E4", 1], [36, "D4", 2]
   ];
 
-  var CHORUS = [
-    // Jingle bells, jingle bells, jingle all the way
-    [0, "B4", 0.5], [0.5, "B4", 0.5], [1, "B4", 1], [2, "B4", 0.5], [2.5, "B4", 0.5], [3, "B4", 1],
-    [4, "B4", 0.5], [4.5, "D5", 0.5], [5, "G4", 0.75], [5.75, "A4", 0.25], [6, "B4", 1.5],
-    // Oh what fun it is to ride in a one-horse open sleigh, hey!
-    [8, "C5", 0.5], [8.5, "C5", 0.5], [9, "C5", 0.75], [9.75, "C5", 0.25], [10, "C5", 0.5], [10.5, "B4", 0.5], [11, "B4", 0.5], [11.5, "B4", 0.25], [11.75, "B4", 0.25],
-    [12, "B4", 0.5], [12.5, "A4", 0.5], [13, "A4", 0.5], [13.5, "B4", 0.5], [14, "A4", 1], [15, "D5", 1],
-    // Jingle bells, jingle bells, jingle all the way
-    [16, "B4", 0.5], [16.5, "B4", 0.5], [17, "B4", 1], [18, "B4", 0.5], [18.5, "B4", 0.5], [19, "B4", 1],
-    [20, "B4", 0.5], [20.5, "D5", 0.5], [21, "G4", 0.75], [21.75, "A4", 0.25], [22, "B4", 1.5],
-    // Oh what fun it is to ride in a one-horse open sleigh
-    [24, "C5", 0.5], [24.5, "C5", 0.5], [25, "C5", 0.75], [25.75, "C5", 0.25], [26, "C5", 0.5], [26.5, "B4", 0.5], [27, "B4", 0.5], [27.5, "B4", 0.25], [27.75, "B4", 0.25],
-    [28, "D5", 0.5], [28.5, "D5", 0.5], [29, "C5", 0.5], [29.5, "A4", 0.5], [30, "G4", 2]
+  // 알토 성부 [시작 박, 음이름, 길이(박)] — 소프라노 아래에서 나란히 흐르는 카운터 멜로디(4부 화음의 알토)
+  var HARMONY = [
+    [0, "F#4", 1], [1, "A4", 0.75], [1.75, "G4", 0.25], [2, "F#4", 1.5], [3.5, "E4", 0.5],
+    [4, "D4", 1], [5, "C#4", 1], [6, "D4", 1.5], [7.5, "A4", 0.5],
+    [8, "G4", 1.5], [9.5, "G4", 0.5], [10, "E4", 1.5], [11.5, "E4", 0.5],
+    [12, "F#4", 1.5], [13.5, "F#4", 0.5],
+    [14, "F#4", 0.5], [14.5, "A4", 0.5], [15, "G4", 0.5], [15.5, "F#4", 0.5],
+    [16, "F#4", 0.75], [16.75, "E4", 0.25], [17, "F#4", 0.5], [17.5, "F#4", 0.5],
+    [18, "F#4", 0.5], [18.5, "A4", 0.5], [19, "G4", 0.5], [19.5, "F#4", 0.5],
+    [20, "F#4", 0.75], [20.75, "E4", 0.25], [21, "D4", 0.5],
+    [21.5, "D4", 0.5], [22, "D4", 0.5], [22.5, "D4", 0.5], [23, "D4", 0.5], [23.5, "D4", 0.25], [23.75, "E4", 0.25],
+    [24, "F#4", 1.5], [25.5, "E4", 0.25], [25.75, "D4", 0.25],
+    [26, "C#4", 0.5], [26.5, "C#4", 0.5], [27, "C#4", 0.5], [27.5, "C#4", 0.25], [27.75, "D4", 0.25],
+    [28, "E4", 1.5], [29.5, "D4", 0.25], [29.75, "C#4", 0.25],
+    [30, "D4", 0.5], [30.5, "F#4", 1], [31.5, "G4", 0.5],
+    [32, "F#4", 0.75], [32.75, "E4", 0.25], [33, "D4", 0.5], [33.5, "E4", 0.5],
+    [34, "D4", 1], [35, "C#4", 1], [36, "D4", 2]
   ];
 
-  // 2박(반마디)마다 코드 — 인트로 2 + A절 16 + 후렴 16 = 34개
-  var CHORDS = [
-    "G", "D7",
-    "G", "G", "G", "C", "C", "D", "D7", "G", "G", "G", "G", "C", "C", "D7", "D7", "G",
-    "G", "G", "G", "G", "C", "G", "A7", "D7", "G", "G", "G", "G", "C", "G", "D7", "G"
+  // 반주 코드 진행 [시작 박, 끝 박, 코드] — 4부 찬송가 화성(Mutopia Antioch) 기준
+  var CHORD_SEGMENTS = [
+    [0, 3.5, "D"],
+    [3.5, 4, "G/D"],
+    [4, 5, "D/A"],
+    [5, 6, "A"],
+    [6, 7.5, "D"],
+    [7.5, 8, "D/F#"],
+    [8, 10, "G"],
+    [10, 12, "A"],
+    [12, 14, "D"],
+    [14, 15, "D"],
+    [15, 15.5, "G/D"],
+    [15.5, 19, "D"],
+    [19, 19.5, "G/D"],
+    [19.5, 25.5, "D"],
+    [25.5, 26, "G/D"],
+    [26, 28, "A"],
+    [28, 29.5, "A7"],
+    [29.5, 30, "D/A"],
+    [30, 31.5, "D"],
+    [31.5, 32, "G/D"],
+    [32, 33.5, "D"],
+    [33.5, 34, "Em/G"],
+    [34, 35, "D/A"],
+    [35, 36, "A"],
+    [36, 38, "D"]
   ];
 
+  // 아르페지오 음형: 루트-3음-5음-3음 (8분음표로 반복)
   var CHORD = {
-    G:  { root: "G2", fifth: "D3", pad: ["G3", "B3", "D4"], arp: ["G4", "B4", "D5", "B4"], stab: ["G4", "B4", "D5"] },
-    C:  { root: "C3", fifth: "G3", pad: ["G3", "C4", "E4"], arp: ["C4", "E4", "G4", "E4"], stab: ["E4", "G4", "C5"] },
-    D:  { root: "D3", fifth: "A3", pad: ["A3", "D4", "F#4"], arp: ["D4", "F#4", "A4", "F#4"], stab: ["F#4", "A4", "D5"] },
-    D7: { root: "D3", fifth: "A3", pad: ["A3", "C4", "F#4"], arp: ["D4", "F#4", "A4", "C5"], stab: ["F#4", "A4", "C5"] },
-    A7: { root: "A2", fifth: "E3", pad: ["G3", "C#4", "E4"], arp: ["A4", "C#5", "E5", "G5"], stab: ["G4", "C#5", "E5"] }
+    "D":    { arp: ["A3", "D4", "F#4", "D4"] },
+    "D/A":  { arp: ["A3", "D4", "F#4", "D4"] },
+    "D/F#": { arp: ["A3", "D4", "F#4", "D4"] },
+    "G":    { arp: ["B3", "D4", "G4", "D4"] },
+    "G/D":  { arp: ["G3", "B3", "D4", "B3"] },
+    "Em/G": { arp: ["G3", "B3", "E4", "B3"] },
+    "A":    { arp: ["A3", "C#4", "E4", "C#4"] },
+    "A7":   { arp: ["A3", "C#4", "E4", "G4"] }
   };
+
+  // 통통 튀는 베이스 [박, 음이름, 길이(박), 세기] — 루트와 5도(또는 옥타브)를 번갈아
+  var BASS = [
+    [0, "D3", 0.82, 1.0], [1.5, "A3", 0.40, 0.85], [2, "D3", 0.82, 1.0], [3.5, "G3", 0.40, 0.85],
+    [4, "A2", 0.82, 0.95], [5, "A2", 0.82, 0.95], [6, "D3", 0.82, 1.0], [7.5, "F#3", 0.40, 0.85],
+    [8, "G3", 0.82, 1.0], [9.5, "D4", 0.40, 0.85], [10, "A2", 0.82, 1.0], [11.5, "E3", 0.40, 0.85],
+    [12, "D3", 0.82, 1.0], [13.5, "A3", 0.40, 0.85], [14, "D3", 0.82, 1.0], [15, "G3", 0.38, 0.85], [15.5, "D3", 0.40, 0.9],
+    [16, "D3", 0.82, 1.0], [17.5, "A3", 0.40, 0.85], [18, "D3", 0.82, 1.0], [19, "G3", 0.38, 0.85], [19.5, "D3", 0.40, 0.9],
+    [20, "D3", 0.82, 1.0], [21.5, "A3", 0.40, 0.85], [22, "D3", 0.82, 1.0], [23.5, "A3", 0.40, 0.85],
+    [24, "D3", 0.82, 1.0], [25.5, "G3", 0.40, 0.85], [26, "A2", 0.82, 1.0], [27.5, "E3", 0.40, 0.85],
+    [28, "A2", 1.0, 0.95], [29.5, "A2", 0.40, 0.85], [30, "D3", 0.82, 1.0], [31.5, "G3", 0.40, 0.85],
+    [32, "D3", 0.82, 1.0], [33.5, "G3", 0.40, 0.85], [34, "A2", 0.82, 0.95], [35, "A2", 0.82, 0.95], [35.5, "G3", 0.34, 0.8],
+    [36, "D3", 1.5, 1.0], [37.5, "A3", 0.35, 0.75]
+  ];
+
+  // 문장이 바뀔 때 가볍게 반짝이는 오르골 차임 [박, 음이름, 세기]
+  var CHIMES = [
+    [12, "D6", 0.55], [17.5, "D6", 0.5], [24, "D6", 0.5], [30.5, "D6", 0.6],
+    [36, "D6", 0.85], [36.25, "F#6", 0.75], [36.5, "A6", 0.8], [36.75, "D7", 0.9]
+  ];
 
   function buildEvents() {
     var ev = [];
@@ -5650,366 +5824,246 @@
       if (data) for (var k in data) o[k] = data[k];
       ev.push(o);
     }
+    var i;
+    for (i = 0; i < MELODY.length; i++) add(MELODY[i][0], "lead", { note: MELODY[i][1], beats: MELODY[i][2] });
+    for (i = 0; i < HARMONY.length; i++) add(HARMONY[i][0], "harm", { note: HARMONY[i][1], beats: HARMONY[i][2] });
 
-    // 반주: 베이스(oom) + 코드 스트럼(pah) + 아르페지오 + 따뜻한 패드
-    for (var h = 0; h < CHORDS.length; h++) {
-      var c = CHORD[CHORDS[h]];
-      var hb = h * 2;
-      add(hb, "pad", { notes: c.pad, dur: 2 * SPB * 0.96 });
-      add(hb, "bass", { note: c.root, dur: SPB * 0.80, vel: 1 });
-      add(hb + 1, "bass", { note: c.fifth, dur: SPB * 0.70, vel: 0.86 });
-      add(hb + 0.5, "stab", { notes: c.stab, vel: 0.92 });
-      add(hb + 1.5, "stab", { notes: c.stab, vel: 0.78 });
-      for (var k = 0; k < 4; k++) add(hb + k * 0.5, "arp", { note: c.arp[k], vel: k === 0 ? 0.92 : 0.72 });
+    // 아르페지오/코드 반주: 코드 세그먼트마다 8분음표로 [루트-3음-5음-3음] 반복
+    for (i = 0; i < CHORD_SEGMENTS.length; i++) {
+      var seg = CHORD_SEGMENTS[i];
+      var tones = CHORD[seg[2]].arp;
+      var idx = 0;
+      for (var t = seg[0]; t < seg[1] - 0.001; t += 0.5) {
+        var onBeat = Math.abs(t - Math.round(t)) < 0.001;
+        add(t, "arp", { note: tones[idx % tones.length], vel: onBeat ? (idx % 4 === 0 ? 0.95 : 0.82) : 0.70 });
+        idx++;
+      }
     }
 
-    // 멜로디
-    for (var i = 0; i < VERSE.length; i++) add(SECTION_VERSE + VERSE[i][0], "melody", { note: VERSE[i][1], dur: VERSE[i][2] * SPB });
-    for (var j = 0; j < CHORUS.length; j++) add(SECTION_CHORUS + CHORUS[j][0], "melody", { note: CHORUS[j][1], dur: CHORUS[j][2] * SPB });
+    // 통통 튀는 베이스
+    for (i = 0; i < BASS.length; i++) add(BASS[i][0], "bass", { note: BASS[i][1], beats: BASS[i][2], vel: BASS[i][3] });
 
-    // 징글 벨(썰매 방울) 리듬 — 인트로는 16분음표 롤로 시작
-    for (var b = INTRO_BEATS; b < TOTAL_BEATS; b++) {
-      add(b, "bell", { vel: 0.92 });
-      add(b + 0.5, "bell", { vel: 0.50 });
-      add(b + 0.75, "bell", { vel: 0.64 });
+    // 가벼운 미디 드럼: 하이햇 8분음표 + 스네어 2·4박
+    for (var hb = 0; hb < TOTAL_BEATS; hb += 0.5) {
+      var hOn = Math.abs(hb - Math.round(hb)) < 0.001;
+      add(hb, "hat", { vel: hOn ? (Math.round(hb) % 2 === 0 ? 1.0 : 0.82) : 0.58 });
     }
-    for (var r = 0; r < 8; r++) add(r * 0.25, "bell", { vel: 0.28 + r * 0.09 });
-    for (var b2 = 2; b2 < 4; b2++) {
-      add(b2, "bell", { vel: 0.95 });
-      add(b2 + 0.5, "bell", { vel: 0.55 });
-      add(b2 + 0.75, "bell", { vel: 0.68 });
-    }
+    for (var sb = 1; sb < TOTAL_BEATS; sb += 2) add(sb, "snare", { vel: Math.round(sb) % 4 === 1 ? 1.0 : 0.9 });
 
-    // 인트로 글로켄슈필 아르페지오 + 후렴 시작 반짝임
-    add(2.0, "chime", { note: "D5", vel: 0.85 });
-    add(2.25, "chime", { note: "F#5", vel: 0.80 });
-    add(2.5, "chime", { note: "A5", vel: 0.88 });
-    add(2.75, "chime", { note: "D6", vel: 1.0 });
-    add(3.5, "chime", { note: "D5", vel: 0.75 });
-    add(SECTION_CHORUS, "chime", { note: "G5", vel: 0.9 });
+    // 반짝임 차임
+    for (i = 0; i < CHIMES.length; i++) add(CHIMES[i][0], "chime", { note: CHIMES[i][1], vel: CHIMES[i][2] });
 
     ev.sort(function (a, b) { return a.beat - b.beat; });
     return ev;
   }
   var EVENTS = buildEvents();
 
-  /* ---------- 버퍼(잔향 임펄스·방울 노이즈) ---------- */
-  function makeImpulseBuffer(ctx) {
-    var rate = ctx.sampleRate;
-    var len = Math.floor(rate * 1.8);
-    var buf = ctx.createBuffer(2, len, rate);
-    for (var ch = 0; ch < 2; ch++) {
-      var d = buf.getChannelData(ch);
-      var fadeIn = Math.floor(rate * 0.008);
-      for (var i = 0; i < len; i++) {
-        var t = i / len;
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.6) * (i < fadeIn ? i / fadeIn : 1);
-      }
-    }
-    return buf;
-  }
-
+  /* ---------- 버퍼(하이햇·스네어용 노이즈) ---------- */
   function makeNoiseBuffer(ctx) {
-    var len = Math.floor(ctx.sampleRate * 2);
+    var len = Math.floor(ctx.sampleRate * 1.2);
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
     var d = buf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     return buf;
   }
 
-  /* ---------- 64폴리 악기들 ---------- */
+  /* ---------- 16폴리 벨소리 악기들 (모두 Oscillator/BufferSource 합성, 잔향 없는 마른 소리) ---------- */
 
-  // 멜로디: 트라이앵글 몸통 + 스퀘어/소우 엣지 → 필터 → 빠른 어택·감쇠 + 한 옥타브 위 글로켄슈필 반짝임
-  function playMelody(ctx, out, t, f, dur) {
-    var gate = Math.max(0.08, dur * 0.86);
-    var rel = 0.09;
+  // 리드 멜로디: 트라이앵글 몸통 + 약한 스퀘어 펄스 + 옥타브 위 오르골(사인) 반짝임
+  function playLead(ctx, out, t, f, beats) {
+    var dur = beats * SPB;
+    var gate = Math.max(0.06, dur * 0.86);
+    var rel = 0.05;
+    var stopAt = t + gate + rel + 0.03;
+
     var filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.Q.value = 0.8;
-    filter.frequency.setValueAtTime(Math.min(5200, f * 7 + 1200), t);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(900, f * 3.2), t + Math.max(0.08, gate));
+    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(Math.min(5600, f * 6.5 + 1200), t);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(1500, f * 3.4), t + Math.max(0.07, gate));
 
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.30, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.17, t + 0.07);
-    g.gain.setValueAtTime(0.17, t + gate);
+    g.gain.linearRampToValueAtTime(0.335, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.20, t + 0.06);
+    g.gain.setValueAtTime(0.20, t + gate);
     g.gain.exponentialRampToValueAtTime(0.0001, t + gate + rel);
     filter.connect(g);
     g.connect(out);
 
     var o1 = ctx.createOscillator();
-    o1.type = "triangle";
-    o1.frequency.value = f;
-    o1.connect(filter);
+    o1.type = "triangle"; o1.frequency.value = f; o1.connect(filter);
 
     var o2 = ctx.createOscillator();
-    o2.type = "square";
-    o2.frequency.value = f;
-    o2.detune.value = 5;
-    var g2 = ctx.createGain();
-    g2.gain.value = 0.34;
-    o2.connect(g2);
-    g2.connect(filter);
+    o2.type = "square"; o2.frequency.value = f; o2.detune.value = 4;
+    var g2 = ctx.createGain(); g2.gain.value = 0.15;
+    o2.connect(g2); g2.connect(filter);
 
+    o1.start(t); o1.stop(stopAt);
+    o2.start(t); o2.stop(stopAt);
+
+    // 한 옥타브 위 오르골 반짝임 (짧게 감쇠)
+    var sparkLen = Math.max(0.18, Math.min(0.42, dur * 1.05));
     var o3 = ctx.createOscillator();
-    o3.type = "sawtooth";
-    o3.frequency.value = f;
-    o3.detune.value = -7;
+    o3.type = "sine"; o3.frequency.value = f * 2;
     var g3 = ctx.createGain();
-    g3.gain.value = 0.22;
-    o3.connect(g3);
-    g3.connect(filter);
+    g3.gain.setValueAtTime(0.0001, t);
+    g3.gain.linearRampToValueAtTime(0.085, t + 0.004);
+    g3.gain.exponentialRampToValueAtTime(0.0001, t + sparkLen);
+    o3.connect(g3); g3.connect(out);
+    o3.start(t); o3.stop(t + sparkLen + 0.03);
 
+    // 3배음 아주 옅은 틴클
+    var o4 = ctx.createOscillator();
+    o4.type = "sine"; o4.frequency.value = f * 3;
+    var g4 = ctx.createGain();
+    g4.gain.setValueAtTime(0.0001, t);
+    g4.gain.linearRampToValueAtTime(0.022, t + 0.003);
+    g4.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    o4.connect(g4); g4.connect(out);
+    o4.start(t); o4.stop(t + 0.14);
+  }
+
+  // 알토 화음(카운터 멜로디): 부드러운 플루트/리드 느낌 — 트라이앵글 + 옥타브 사인 + 아주 약한 스퀘어
+  function playHarm(ctx, out, t, f, beats) {
+    var dur = beats * SPB;
+    var gate = Math.max(0.055, dur * 0.88);
+    var rel = 0.055;
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 0.6;
+    filter.frequency.value = Math.min(3400, f * 5 + 1000);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.118, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.074, t + 0.07);
+    g.gain.setValueAtTime(0.074, t + gate);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + gate + rel);
+    filter.connect(g); g.connect(out);
+
+    var o1 = ctx.createOscillator(); o1.type = "triangle"; o1.frequency.value = f; o1.connect(filter);
+    var o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = f * 2;
+    var g2 = ctx.createGain(); g2.gain.value = 0.24; o2.connect(g2); g2.connect(filter);
+    var o3 = ctx.createOscillator(); o3.type = "square"; o3.frequency.value = f; o3.detune.value = -4;
+    var g3 = ctx.createGain(); g3.gain.value = 0.075; o3.connect(g3); g3.connect(filter);
     var stopAt = t + gate + rel + 0.03;
     o1.start(t); o1.stop(stopAt);
     o2.start(t); o2.stop(stopAt);
     o3.start(t); o3.stop(stopAt);
-
-    // 한 옥타브 위 반짝이는 글로켄슈필
-    var bell = ctx.createOscillator();
-    bell.type = "sine";
-    bell.frequency.value = f * 2;
-    var bg = ctx.createGain();
-    bg.gain.setValueAtTime(0.0001, t);
-    bg.gain.linearRampToValueAtTime(0.085, t + 0.004);
-    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-    bell.connect(bg);
-    bg.connect(out);
-    bell.start(t); bell.stop(t + 0.36);
-
-    var tinkle = ctx.createOscillator();
-    tinkle.type = "sine";
-    tinkle.frequency.value = f * 4;
-    var tg = ctx.createGain();
-    tg.gain.setValueAtTime(0.0001, t);
-    tg.gain.linearRampToValueAtTime(0.022, t + 0.003);
-    tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-    tinkle.connect(tg);
-    tg.connect(out);
-    tinkle.start(t); tinkle.stop(t + 0.18);
   }
 
-  // 따뜻한 현악 패드(살짝 디튠한 소우 두 겹 + 로우패스)
-  function playPad(ctx, out, t, dur, notes) {
-    for (var n = 0; n < notes.length; n++) {
-      var f = freq(notes[n]);
-      var filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 950;
-      filter.Q.value = 0.5;
-      var g = ctx.createGain();
-      var peak = 0.045;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(peak, t + 0.18);
-      g.gain.setValueAtTime(peak, t + Math.max(0.2, dur - 0.12));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.28);
-      filter.connect(g);
-      g.connect(out);
-      for (var d = -1; d <= 1; d += 2) {
-        var o = ctx.createOscillator();
-        o.type = "sawtooth";
-        o.frequency.value = f;
-        o.detune.value = d * 6;
-        o.connect(filter);
-        o.start(t);
-        o.stop(t + dur + 0.32);
-      }
-    }
-  }
-
-  // 코드 스트럼 "빠" (살짝 줄 맞춰 튕기는 짧은 화음)
-  function playStab(ctx, out, t, notes, vel) {
-    for (var i = 0; i < notes.length; i++) {
-      var f = freq(notes[i]);
-      var tt = t + i * 0.012;
-      var o1 = ctx.createOscillator();
-      o1.type = "square";
-      o1.frequency.value = f;
-      var o2 = ctx.createOscillator();
-      o2.type = "triangle";
-      o2.frequency.value = f;
-      o2.detune.value = 4;
-      var filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 2100;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, tt);
-      g.gain.linearRampToValueAtTime(0.075 * vel, tt + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.20);
-      o1.connect(filter);
-      o2.connect(filter);
-      filter.connect(g);
-      g.connect(out);
-      o1.start(tt); o2.start(tt);
-      o1.stop(tt + 0.24); o2.stop(tt + 0.24);
-    }
-  }
-
-  // 아르페지오(뮤직박스 플럭)
+  // 아르페지오/코드 반주: 통통 튀는 뮤직박스 플럭 (트라이앵글 + 약한 스퀘어)
   function playArp(ctx, out, t, f, vel) {
-    var o1 = ctx.createOscillator();
-    o1.type = "triangle";
-    o1.frequency.value = f;
-    var o2 = ctx.createOscillator();
-    o2.type = "sine";
-    o2.frequency.value = f * 2;
-    var g2 = ctx.createGain();
-    g2.gain.value = 0.35;
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.09 * vel, t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-    o1.connect(g);
-    o2.connect(g2);
-    g2.connect(g);
-    g.connect(out);
-    o1.start(t); o2.start(t);
-    o1.stop(t + 0.26); o2.stop(t + 0.26);
-  }
-
-  // 경쾌한 리듬 베이스(트라이앵글 + 사인 + 약간의 스퀘어 엣지, 한 옥타브 위 보강)
-  function playBass(ctx, out, t, f, dur, vel) {
     var filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = 520;
+    filter.frequency.value = Math.min(4400, f * 5 + 1500);
+    filter.Q.value = 0.8;
     var g = ctx.createGain();
-    var peak = 0.34 * vel;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(peak * 0.55, t + 0.09);
-    g.gain.setValueAtTime(peak * 0.55, t + Math.max(0.1, dur - 0.03));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.07);
+    g.gain.linearRampToValueAtTime(0.088 * vel, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.165);
+    filter.connect(g); g.connect(out);
 
-    var o1 = ctx.createOscillator();
-    o1.type = "triangle";
-    o1.frequency.value = f;
-    o1.connect(g);
+    var o1 = ctx.createOscillator(); o1.type = "triangle"; o1.frequency.value = f; o1.connect(filter);
+    var o2 = ctx.createOscillator(); o2.type = "square"; o2.frequency.value = f;
+    var g2 = ctx.createGain(); g2.gain.value = 0.18; o2.connect(g2); g2.connect(filter);
+    o1.start(t); o2.start(t);
+    o1.stop(t + 0.19); o2.stop(t + 0.19);
+  }
 
-    var o2 = ctx.createOscillator();
-    o2.type = "sine";
-    o2.frequency.value = f;
-    o2.connect(g);
+  // 통통 튀는 베이스: 트라이앵글 + 약한 스퀘어 + 옥타브 사인
+  function playBass(ctx, out, t, f, beats, vel) {
+    var dur = beats * SPB;
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 950;
+    filter.Q.value = 0.5;
+    var g = ctx.createGain();
+    var peak = 0.30 * vel;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(peak * 0.62, t + 0.08);
+    g.gain.setValueAtTime(peak * 0.62, t + Math.max(0.09, dur - 0.02));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+    filter.connect(g); g.connect(out);
 
-    var o3 = ctx.createOscillator();
-    o3.type = "square";
-    o3.frequency.value = f;
-    var g3 = ctx.createGain();
-    g3.gain.value = 0.12;
-    o3.connect(g3);
-    g3.connect(filter);
-
-    var o4 = ctx.createOscillator();
-    o4.type = "triangle";
-    o4.frequency.value = f * 2;
-    var g4 = ctx.createGain();
-    g4.gain.value = 0.30;
-    o4.connect(g4);
-    g4.connect(g);
-
-    filter.connect(g);
-    g.connect(out);
-
-    var stopAt = t + dur + 0.1;
+    var o1 = ctx.createOscillator(); o1.type = "triangle"; o1.frequency.value = f; o1.connect(filter);
+    var o2 = ctx.createOscillator(); o2.type = "square"; o2.frequency.value = f;
+    var g2 = ctx.createGain(); g2.gain.value = 0.20; o2.connect(g2); g2.connect(filter);
+    var o3 = ctx.createOscillator(); o3.type = "sine"; o3.frequency.value = f * 2;
+    var g3 = ctx.createGain(); g3.gain.value = 0.22; o3.connect(g3); g3.connect(filter);
+    var stopAt = t + dur + 0.08;
     o1.start(t); o1.stop(stopAt);
     o2.start(t); o2.stop(stopAt);
     o3.start(t); o3.stop(stopAt);
-    o4.start(t); o4.stop(stopAt);
   }
 
-  // 썰매 방울 "짤랑" — 하이패스 노이즈 버스트 + 고주파 메탈릭 배음
-  function playBellHit(ctx, out, noiseBuf, t, vel) {
+  // 가벼운 미디 하이햇 — 하이패스 노이즈 짧은 틱
+  function playHat(ctx, out, noiseBuf, t, vel) {
     var src = ctx.createBufferSource();
     src.buffer = noiseBuf;
-    var hp = ctx.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 5200;
-    var peakFilter = ctx.createBiquadFilter();
-    peakFilter.type = "peaking";
-    peakFilter.frequency.value = 7800;
-    peakFilter.gain.value = 6;
-    peakFilter.Q.value = 1.2;
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7200; hp.Q.value = 0.7;
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.16 * vel, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085 + 0.04 * vel);
-    src.connect(hp);
-    hp.connect(peakFilter);
-    peakFilter.connect(g);
-    g.connect(out);
-    src.start(t, Math.random() * 1.5, 0.16);
-
-    var base = 4300 + Math.random() * 900;
-    var mults = [1, 1.47, 2.09];
-    for (var i = 0; i < mults.length; i++) {
-      var o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.setValueAtTime(base * mults[i] * (1 + (Math.random() - 0.5) * 0.03), t);
-      var og = ctx.createGain();
-      var p = (0.05 - i * 0.012) * vel;
-      og.gain.setValueAtTime(0.0001, t);
-      og.gain.linearRampToValueAtTime(p, t + 0.002);
-      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.07 + 0.05 * vel);
-      o.connect(og);
-      og.connect(out);
-      o.start(t); o.stop(t + 0.16);
-    }
+    g.gain.linearRampToValueAtTime(0.085 * vel, t + 0.0015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.032 + 0.018 * vel);
+    src.connect(hp); hp.connect(g); g.connect(out);
+    src.start(t, Math.random() * 0.9, 0.09);
   }
 
-  // 인트로 글로켄슈필 차임
+  // 가벼운 미디 스네어 — 밴드패스 노이즈 + 짧은 바디 톤
+  function playSnare(ctx, out, noiseBuf, t, vel) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1850; bp.Q.value = 0.9;
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 500;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.15 * vel, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(out);
+    src.start(t, Math.random() * 0.9, 0.16);
+
+    var o = ctx.createOscillator(); o.type = "triangle";
+    o.frequency.setValueAtTime(185, t);
+    o.frequency.exponentialRampToValueAtTime(120, t + 0.05);
+    var og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.linearRampToValueAtTime(0.075 * vel, t + 0.002);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    o.connect(og); og.connect(out);
+    o.start(t); o.stop(t + 0.08);
+  }
+
+  // 반짝임 차임 — 오르골 벨
   function playChime(ctx, out, t, f, vel) {
-    var mults = [1, 2.0, 3.01];
-    var peaks = [0.11, 0.035, 0.012];
-    var decays = [0.5, 0.3, 0.18];
+    var mults = [1, 2.0, 3.01, 4.1];
+    var peaks = [0.075, 0.030, 0.014, 0.006];
+    var decays = [0.42, 0.28, 0.18, 0.12];
     for (var i = 0; i < mults.length; i++) {
-      var o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.value = f * mults[i];
+      var o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f * mults[i];
       var g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peaks[i] * vel, t + 0.003);
       g.gain.exponentialRampToValueAtTime(0.0001, t + decays[i]);
-      o.connect(g);
-      g.connect(out);
-      o.start(t); o.stop(t + 0.55);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + decays[i] + 0.04);
     }
   }
 
   /* ---------- 재생/정지 관리 ---------- */
   var playState = null;
 
-  function makeBus(ctx, dry, reverb, delay, dryLevel, verbLevel, delayLevel) {
-    var bus = ctx.createGain();
-    bus.gain.value = 1;
-    var d = ctx.createGain();
-    d.gain.value = dryLevel;
-    bus.connect(d);
-    d.connect(dry);
-    if (verbLevel > 0) {
-      var v = ctx.createGain();
-      v.gain.value = verbLevel;
-      bus.connect(v);
-      v.connect(reverb);
-    }
-    if (delayLevel > 0) {
-      var e = ctx.createGain();
-      e.gain.value = delayLevel;
-      bus.connect(e);
-      e.connect(delay);
-    }
-    return bus;
-  }
-
   function fireEvent(st, ev, when) {
     var ctx = st.ctx, buses = st.buses;
     switch (ev.kind) {
-      case "melody": playMelody(ctx, buses.melody, when, freq(ev.note), ev.dur); break;
-      case "pad": playPad(ctx, buses.pad, when, ev.dur, ev.notes); break;
-      case "stab": playStab(ctx, buses.stab, when, ev.notes, ev.vel); break;
-      case "arp": playArp(ctx, buses.arp, when, freq(ev.note), ev.vel); break;
-      case "bass": playBass(ctx, buses.bass, when, freq(ev.note), ev.dur, ev.vel); break;
-      case "bell": playBellHit(ctx, buses.bell, st.noiseBuf, when, ev.vel); break;
-      case "chime": playChime(ctx, buses.chime, when, freq(ev.note), ev.vel); break;
+      case "lead":  playLead(ctx, buses.lead, when, freq(ev.note), ev.beats); break;
+      case "harm":  playHarm(ctx, buses.harm, when, freq(ev.note), ev.beats); break;
+      case "arp":   playArp(ctx, buses.arp, when, freq(ev.note), ev.vel); break;
+      case "bass":  playBass(ctx, buses.bass, when, freq(ev.note), ev.beats, ev.vel); break;
+      case "hat":   playHat(ctx, buses.drum, st.noiseBuf, when, ev.vel); break;
+      case "snare": playSnare(ctx, buses.drum, st.noiseBuf, when, ev.vel); break;
+      case "chime": playChime(ctx, buses.spark, when, freq(ev.note), ev.vel); break;
     }
   }
 
@@ -6035,57 +6089,40 @@
       try { ctx.resume(); } catch (e) {}
     }
 
-    // 마스터 → 컴프레서 → 출력
+    // 마스터 → 컴프레서 → 출력 (잔향 없이 쨍하고 균일한 벨소리 톤)
     var master = ctx.createGain();
-    master.gain.value = 0.85;
+    master.gain.value = MASTER_GAIN;
     master.connect(ctx.destination);
     try {
       var comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.knee.value = 18;
-      comp.ratio.value = 4;
-      comp.attack.value = 0.004;
-      comp.release.value = 0.18;
+      comp.threshold.value = -12;
+      comp.knee.value = 16;
+      comp.ratio.value = 3.5;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.15;
       master.disconnect();
       master.connect(comp);
       comp.connect(ctx.destination);
     } catch (e) {}
 
-    // 잔향(작은 홀) + 살짝 뒤따라오는 에코
-    var conv = ctx.createConvolver();
-    conv.buffer = makeImpulseBuffer(ctx);
-    var verbReturn = ctx.createGain();
-    verbReturn.gain.value = 0.26;
-    conv.connect(verbReturn);
-    verbReturn.connect(master);
-
-    var delay = ctx.createDelay(1.0);
-    delay.delayTime.value = SPB * 0.75;
-    var delayFilter = ctx.createBiquadFilter();
-    delayFilter.type = "lowpass";
-    delayFilter.frequency.value = 2400;
-    var delayFb = ctx.createGain();
-    delayFb.gain.value = 0.24;
-    var delayReturn = ctx.createGain();
-    delayReturn.gain.value = 0.20;
-    delay.connect(delayFilter);
-    delayFilter.connect(delayFb);
-    delayFb.connect(delay);
-    delayFilter.connect(delayReturn);
-    delayReturn.connect(master);
-
     var dry = ctx.createGain();
     dry.gain.value = 1;
     dry.connect(master);
 
+    function layer(level) {
+      var g = ctx.createGain();
+      g.gain.value = level;
+      g.connect(dry);
+      return g;
+    }
+
     var buses = {
-      melody: makeBus(ctx, dry, conv, delay, 1.0, 0.30, 0.16),
-      pad:    makeBus(ctx, dry, conv, delay, 0.85, 0.30, 0),
-      stab:   makeBus(ctx, dry, conv, delay, 0.9, 0.14, 0),
-      arp:    makeBus(ctx, dry, conv, delay, 0.82, 0.26, 0.14),
-      bass:   makeBus(ctx, dry, conv, delay, 1.0, 0, 0),
-      bell:   makeBus(ctx, dry, conv, delay, 0.82, 0.26, 0.08),
-      chime:  makeBus(ctx, dry, conv, delay, 0.9, 0.34, 0.18)
+      lead:  layer(0.92),
+      harm:  layer(0.95),
+      arp:   layer(0.90),
+      bass:  layer(0.92),
+      drum:  layer(0.85),
+      spark: layer(0.90)
     };
 
     var st = {
@@ -6153,7 +6190,7 @@
           var g = st.master.gain;
           try {
             if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(now);
-            else { g.cancelScheduledValues(now); g.setValueAtTime(0.85, now); }
+            else { g.cancelScheduledValues(now); g.setValueAtTime(MASTER_GAIN, now); }
             g.exponentialRampToValueAtTime(0.0001, now + 0.09);
           } catch (e) {}
         }
@@ -6170,9 +6207,10 @@
   function updateButton(on) {
     btn.classList.toggle("is-playing", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
-    btn.setAttribute("aria-label", on ? "징글벨 캐롤 끄기" : "징글벨 캐롤 듣기");
-    btn.title = on ? "징글벨 캐롤 끄기" : "징글벨 캐롤 듣기";
-    if (iconEl) iconEl.textContent = on ? "⏹️" : "🎵";
+    var label = on ? "기쁘다 구주 오셨네 연주 중 · 누르면 끄기" : "기쁘다 구주 오셨네 캐롤 듣기";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    if (iconEl) iconEl.textContent = on ? "🎶" : "🎵";
     if (labelEl) labelEl.textContent = on ? "캐롤 끄기" : "캐롤 듣기";
   }
 
