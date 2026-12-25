@@ -3979,16 +3979,18 @@
       const slotTrack = document.createElement("div");
       slotTrack.className = "goal-card-slots";
       const showMakeupSlot = penaltyStatus.activePoints > 0 && checked.length >= t && checked.length < 7;
-      const slotCount = Math.max(t, checked.length) + (showMakeupSlot ? 1 : 0);
+      const showExtraSlot = !showMakeupSlot && checked.length >= t && checked.length < 7;
+      const slotCount = Math.max(t, checked.length) + (showMakeupSlot || showExtraSlot ? 1 : 0);
       for (let i = 0; i < slotCount; i++) {
         const isFilled = i < checked.length;
         const isBonus = isFilled && i >= t;
         const isMakeupAdd = showMakeupSlot && i === slotCount - 1;
+        const isExtraAdd = showExtraSlot && i === slotCount - 1;
         const slotBtn = document.createElement("button");
         slotBtn.type = "button";
         slotBtn.className = isBonus
           ? "slot-cell done bonus"
-          : (isFilled ? "slot-cell done" : (isMakeupAdd ? "slot-cell makeup" : "slot-cell"));
+          : (isFilled ? "slot-cell done" : (isMakeupAdd || isExtraAdd ? "slot-cell makeup" : "slot-cell"));
         if (isFilled) {
           const parts = checked[i].split("-");
           slotBtn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
@@ -3996,6 +3998,9 @@
         } else if (isMakeupAdd) {
           slotBtn.textContent = "+ 만회 인증";
           slotBtn.setAttribute("aria-label", `${m.name} 벌점 차감용 추가 인증하기`);
+        } else if (isExtraAdd) {
+          slotBtn.textContent = "+ 추가 인증";
+          slotBtn.setAttribute("aria-label", `${m.name} 목표 초과 추가 인증하기`);
         } else {
           slotBtn.textContent = `${i + 1}회`;
           slotBtn.setAttribute("aria-label", `${m.name} ${i + 1}회차 인증`);
