@@ -3978,9 +3978,10 @@
 
       const slotTrack = document.createElement("div");
       slotTrack.className = "goal-card-slots";
+      const baseSlotCount = Math.max(t, checked.length);
       const showMakeupSlot = penaltyStatus.activePoints > 0 && checked.length >= t && checked.length < 7;
-      const showExtraSlot = !showMakeupSlot && checked.length >= t && checked.length < 7;
-      const slotCount = Math.max(t, checked.length) + (showMakeupSlot || showExtraSlot ? 1 : 0);
+      const showExtraSlot = !showMakeupSlot && baseSlotCount < 7;
+      const slotCount = baseSlotCount + (showMakeupSlot || showExtraSlot ? 1 : 0);
       for (let i = 0; i < slotCount; i++) {
         const isFilled = i < checked.length;
         const isBonus = isFilled && i >= t;
@@ -3999,7 +4000,8 @@
           slotBtn.textContent = "+ 만회 인증";
           slotBtn.setAttribute("aria-label", `${m.name} 벌점 차감용 추가 인증하기`);
         } else if (isExtraAdd) {
-          slotBtn.textContent = "+ 추가 인증";
+          slotBtn.textContent = checked.length >= t ? "+ 추가 인증" : "+";
+          slotBtn.title = "목표 외 추가 인증 (Weekly view 자동 반영)";
           slotBtn.setAttribute("aria-label", `${m.name} 목표 초과 추가 인증하기`);
         } else {
           slotBtn.textContent = `${i + 1}회`;
