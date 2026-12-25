@@ -2877,7 +2877,17 @@
   <!-- Poll / Voting Main View -->
   <div id="pollMainView" style="display:none; flex-direction:column; gap:13px;">
     <section class="board-card" aria-label="스터디 투표">
-      <div class="poll-toolbar">
+      <div class="poll-toolbar" style="margin-bottom:8px;">
+        <span id="pollLoginBadge" style="font-size:12.5px; font-weight:800; color:#0F766E;">🔒 로그인 후 투표 이용</span>
+        <button type="button" class="btn-ghost" id="pollSwitchUserBtn" style="display:none; padding:5px 10px; font-size:12px;">다른 멤버로 바꾸기</button>
+      </div>
+      <div id="pollLoginGate" style="display:none; flex-direction:column; gap:10px; padding:12px; border-radius:12px; background:#F0FDFA; border:1px solid #99F6E4;">
+        <div style="font-size:13px; font-weight:700; color:#0F766E; line-height:1.45;">
+          🔐 스터디 멤버 로그인(4자리 비번) 후 투표를 만들거나 참여할 수 있어요!
+        </div>
+        <div id="pollLoginMemberList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+      <div class="poll-toolbar" id="pollControlsBar" style="display:none;">
         <div class="poll-filter-pills" id="pollFilterPills">
           <button type="button" class="poll-filter-pill active" data-poll-filter="all">전체</button>
           <button type="button" class="poll-filter-pill" data-poll-filter="open">진행 중</button>
@@ -2950,8 +2960,8 @@
       <input id="pollDeadlineInput" type="datetime-local">
     </div>
     <div class="field">
-      <label for="pollCreatorInput">만든 사람 (선택)</label>
-      <input id="pollCreatorInput" type="text" placeholder="비워두면 '익명'" maxlength="30">
+      <label for="pollCreatorInput">만든 사람 (로그인 멤버 자동 입력)</label>
+      <input id="pollCreatorInput" type="text" readonly style="background:var(--surface-2); color:var(--ink-muted);">
     </div>
     <div class="err-msg" id="pollFormErr" style="display:none; margin-bottom:8px;"></div>
     <div class="modal-actions">
@@ -5264,12 +5274,79 @@
     return `${mo}/${da} ${hh}:${mm} 마감 · ${leftText}`;
   }
 
+  function getPollActor() {
+    const m = getLoggedInMember();
+    if (m) {
+      return { id: m.id, name: m.name, displayName: `${m.emoji || "🥒"} ${m.name}`, isAdmin: isMasterUnlocked() };
+    }
+    if (isMasterUnlocked()) {
+      return { id: "admin_master", name: "관리자", displayName: "👑 관리자", isAdmin: true };
+    }
+    return null;
+  }
+
+  function updatePollAuthUI() {
+    const actor = getPollActor();
+    const badge = document.getElementById("pollLoginBadge");
+    const switchBtn = document.getElementById("pollSwitchUserBtn");
+    const gate = document.getElementById("pollLoginGate");
+    const controls = document.getElementById("pollControlsBar");
+    const listEl = document.getElementById("pollList");
+    if (!badge || !gate || !controls || !listEl) return Boolean(actor);
+
+    if (actor) {
+      badge.textContent = `${actor.displayName}님 로그인됨`;
+      switchBtn.style.display = getLoggedInMember() ? "inline-flex" : "none";
+      gate.style.display = "none";
+      controls.style.display = "flex";
+      listEl.style.display = "flex";
+      return true;
+    }
+
+    badge.textContent = "🔒 로그인 후 투표 이용";
+    switchBtn.style.display = "none";
+    gate.style.display = "flex";
+    controls.style.display = "none";
+    listEl.style.display = "none";
+    const memberListEl = document.getElementById("pollLoginMemberList");
+    memberListEl.textContent = "";
+    getMembersList().forEach((mem) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-ghost";
+      b.style.cssText = "padding:6px 10px; font-size:12.5px; white-space:nowrap; flex-shrink:0;";
+      b.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
+      b.addEventListener("click", () => {
+        requestUnlockMember(mem, () => {
+          sessionStorage.setItem("study:currentMemberId", mem.id);
+          updateQuizAuthUI();
+          renderPolls();
+        });
+      });
+      memberListEl.appendChild(b);
+    });
+    return false;
+  }
+
+  document.getElementById("pollSwitchUserBtn")?.addEventListener("click", () => {
+    sessionStorage.removeItem("study:currentMemberId");
+    getMembersList().forEach((m) => sessionStorage.removeItem(`study:unlocked:${m.id}`));
+    render();
+    updateQuizAuthUI();
+    renderPolls();
+  });
+
   function renderPolls() {
     const listEl = document.getElementById("pollList");
     if (!listEl) return;
+    if (!updatePollAuthUI()) {
+      listEl.textContent = "";
+      return;
+    }
     listEl.textContent = "";
 
-    const voterId = getVoterId();
+    const actor = getPollActor();
+    const voterId = actor.id;
     const pollsObj = state.polls && typeof state.polls === "object" ? state.polls : {};
     let polls = Object.keys(pollsObj)
       .map((id) => ({ id, ...pollsObj[id] }))
@@ -5438,15 +5515,11 @@
       if (!closed) {
         const submitRow = document.createElement("div");
         submitRow.className = "poll-voter-input-row";
-        let nameInput = null;
         if (!poll.anonymous) {
-          nameInput = document.createElement("input");
-          nameInput.type = "text";
-          nameInput.className = "poll-voter-input";
-          nameInput.placeholder = "이름(닉네임) 입력 *";
-          nameInput.maxLength = 24;
-          nameInput.value = (myVote && myVote.name) || localStorage.getItem("study:voterName") || "";
-          submitRow.appendChild(nameInput);
+          const whoHint = document.createElement("span");
+          whoHint.style.cssText = "font-size:12px; font-weight:700; color:#1D4ED8; background:#EFF6FF; border:1px solid #BFDBFE; padding:6px 10px; border-radius:9px;";
+          whoHint.textContent = `투표자: ${actor.displayName}`;
+          submitRow.appendChild(whoHint);
         }
         const submitBtn = document.createElement("button");
         submitBtn.type = "button";
@@ -5454,29 +5527,24 @@
         submitBtn.textContent = hasVoted ? "다시 투표하기" : "투표하기";
         submitBtn.disabled = draftSet.size === 0;
         submitBtn.addEventListener("click", async () => {
+          const currentActor = getPollActor();
+          if (!currentActor) {
+            renderPolls();
+            return;
+          }
           const selections = [...draftSet].sort((a, b) => a - b);
           if (selections.length === 0) return;
-          let voterName = "";
-          if (!poll.anonymous) {
-            voterName = (nameInput.value || "").trim();
-            if (!voterName) {
-              nameInput.focus();
-              alert("기명 투표는 이름(닉네임)을 입력해 주세요!");
-              return;
-            }
-            localStorage.setItem("study:voterName", voterName);
-          }
           submitBtn.disabled = true;
           submitBtn.textContent = "저장 중…";
           const payload = {
             selections,
             votedAt: new Date().toISOString()
           };
-          if (!poll.anonymous) payload.name = voterName;
+          if (!poll.anonymous) payload.name = currentActor.displayName;
           try {
-            await fbRequest(`/polls/${encodeURIComponent(poll.id)}/votes/${encodeURIComponent(voterId)}`, "PUT", payload);
+            await fbRequest(`/polls/${encodeURIComponent(poll.id)}/votes/${encodeURIComponent(currentActor.id)}`, "PUT", payload);
             if (!state.polls[poll.id].votes) state.polls[poll.id].votes = {};
-            state.polls[poll.id].votes[voterId] = payload;
+            state.polls[poll.id].votes[currentActor.id] = payload;
             renderPolls();
           } catch (e) {
             console.error(e);
@@ -5492,7 +5560,7 @@
       const foot = document.createElement("div");
       foot.className = "poll-foot";
       const meta = document.createElement("span");
-      meta.textContent = `참여 ${totalVoters}명 · 작성: ${poll.creator || "익명"}`;
+      meta.textContent = `참여 ${totalVoters}명 · 작성: ${poll.creator || "스터디원"}`;
       foot.appendChild(meta);
 
       const canManage = isMasterUnlocked() || (poll.creatorId && poll.creatorId === voterId);
@@ -5583,10 +5651,11 @@
   }
 
   function resetPollForm() {
+    const actor = getPollActor();
     document.getElementById("pollTitleInput").value = "";
     document.getElementById("pollDescInput").value = "";
     document.getElementById("pollDeadlineInput").value = "";
-    document.getElementById("pollCreatorInput").value = localStorage.getItem("study:voterName") || "";
+    document.getElementById("pollCreatorInput").value = actor ? actor.displayName : "";
     const err = document.getElementById("pollFormErr");
     err.style.display = "none";
     err.textContent = "";
@@ -5603,6 +5672,10 @@
   }
 
   function openCreatePollModal() {
+    if (!getPollActor()) {
+      renderPolls();
+      return;
+    }
     resetPollForm();
     document.getElementById("pollCreateModal").classList.add("open");
   }
@@ -5638,6 +5711,12 @@
   });
 
   document.getElementById("submitCreatePollBtn")?.addEventListener("click", async () => {
+    const actor = getPollActor();
+    if (!actor) {
+      closeCreatePollModal();
+      renderPolls();
+      return;
+    }
     const err = document.getElementById("pollFormErr");
     const showErr = (msg) => { err.textContent = msg; err.style.display = "block"; };
     const title = (document.getElementById("pollTitleInput").value || "").trim();
@@ -5646,7 +5725,7 @@
       .map((i) => i.value.trim())
       .filter(Boolean);
     const deadlineRaw = document.getElementById("pollDeadlineInput").value;
-    const creator = (document.getElementById("pollCreatorInput").value || "").trim() || "익명";
+    const creator = actor.displayName;
 
     if (!title) return showErr("투표 제목을 입력해 주세요.");
     if (options.length < 2) return showErr("보기를 최소 2개 이상 입력해 주세요.");
@@ -5669,7 +5748,7 @@
       deadline,
       closed: false,
       creator,
-      creatorId: getVoterId(),
+      creatorId: actor.id,
       createdAt: new Date().toISOString(),
       votes: {}
     };
