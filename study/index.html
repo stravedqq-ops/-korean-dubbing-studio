@@ -356,6 +356,71 @@
     opacity: 0.85;
   }
 
+  .rank-pill.cleared {
+    background: #e9f8ef;
+    color: #1d7a46;
+    border: 1px solid rgba(29, 122, 70, 0.28);
+  }
+
+  .rank-pill.cleared .rank-time {
+    color: #1d7a46;
+    opacity: 0.9;
+  }
+
+  /* Member card penalty & make-up status bar */
+  .goal-card-penalty {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  .goal-card-penalty.is-warn {
+    background: #fff5e6;
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: #9a4b00;
+  }
+
+  .goal-card-penalty.is-expel {
+    background: #ffecec;
+    border: 1px solid rgba(198, 59, 59, 0.42);
+    color: #a62424;
+  }
+
+  .goal-card-penalty.is-cleared {
+    background: #ebf9f0;
+    border: 1px solid rgba(29, 122, 70, 0.3);
+    color: #1b6e3f;
+  }
+
+  .goal-card-penalty-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 800;
+  }
+
+  .goal-card-penalty-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.92;
+  }
+
+  .slot-cell.makeup {
+    border: 1.5px dashed #d97706;
+    background: #fff8eb;
+    color: #b45309;
+    font-weight: 800;
+  }
+
+  .slot-cell.makeup:hover {
+    background: #ffefd1;
+  }
+
     /* Compact Monthly Performance Chart */
   .chart-card {
     background: var(--surface);
@@ -2339,7 +2404,7 @@
   <section class="penalty-card" aria-label="주간 벌점 및 퇴출 현황">
     <div class="rank-head">
       <span>🚨 주간 벌점 · 퇴출 현황</span>
-      <span class="rank-sub" id="penaltyRuleSub">주간 목표 미달 경고 1점 · 월 3점 퇴출</span>
+      <span class="rank-sub" id="penaltyRuleSub">주간 미달 경고 1점 · 월 3점 퇴출 · 추가 인증으로 차감</span>
     </div>
     <div class="penalty-block">
       <div class="penalty-label" id="lastWeekPenaltyLabel">지난주 벌점 정산 (매주 월 00:00)</div>
@@ -2859,6 +2924,110 @@
     return dates;
   }
 
+  function getWeekOffsetForDate(dateObj) {
+    const startMon = parseLocalDate(STUDY_START_STR);
+    const targetDay = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    const diffDays = Math.floor((targetDay.getTime() - startMon.getTime()) / (24 * 60 * 60 * 1000));
+    return Math.max(0, Math.floor(diffDays / 7));
+  }
+
+  // 지난주 미달로 생긴 벌점을 이후 주차(이번 주 포함)의 목표 초과 추가 인증(surplus)으로 FIFO 차감 계산
+  function computeMemberPenaltyStatus(member, nowDate) {
+    const now = nowDate || new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const currentWeekOffset = getWeekOffsetForDate(now);
+    const target = member.target || 7;
+    const vac = getVacationRange(member);
+
+    const allPenalties = [];
+    const pendingQueue = [];
+
+    for (let offset = 0; offset <= Math.min(currentWeekOffset, 200); offset++) {
+      const weekDates = getWeekDates(offset);
+      const sun = weekDates[6];
+      const settleTime = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 1, 0, 0, 0, 0);
+      const isSettled = now >= settleTime;
+      const checked = getCheckedDatesInWeek(member.id, weekDates).length;
+
+      let surplus = Math.max(0, checked - target);
+      if (surplus > 0 && pendingQueue.length > 0) {
+        for (let i = 0; i < pendingQueue.length && surplus > 0; i++) {
+          const p = pendingQueue[i];
+          if (p.remaining <= 0) continue;
+          const used = Math.min(p.remaining, surplus);
+          p.remaining -= used;
+          p.paid += used;
+          surplus -= used;
+          if (p.remaining === 0) {
+            p.cleared = true;
+            p.clearedWeekOffset = offset;
+          }
+        }
+      }
+
+      if (isSettled) {
+        if (member.createdAt && member.createdAt >= settleTime.getTime()) continue;
+        if (checked < target && !isVacationWeek(vac, weekDates)) {
+          const deficit = target - checked;
+          const rec = {
+            offset,
+            weekDates,
+            settleTime,
+            checked,
+            target,
+            deficit,
+            paid: 0,
+            remaining: deficit,
+            cleared: false,
+            clearedWeekOffset: null,
+            inCurrentMonth: settleTime.getFullYear() === curYear && settleTime.getMonth() === curMonth
+          };
+          allPenalties.push(rec);
+          pendingQueue.push(rec);
+        }
+      }
+    }
+
+    const monthPenalties = allPenalties.filter((p) => p.inCurrentMonth);
+    const activeMonthPenalties = monthPenalties.filter((p) => !p.cleared);
+    const clearedMonthPenalties = monthPenalties.filter((p) => p.cleared);
+    const activeAll = allPenalties.filter((p) => !p.cleared);
+
+    const activePoints = activeMonthPenalties.length;
+    const rawMonthPoints = monthPenalties.length;
+    const clearedPoints = clearedMonthPenalties.length;
+    const nextToClear = activeMonthPenalties[0] || activeAll[0] || null;
+    const totalNeeded = activeMonthPenalties.reduce((sum, p) => sum + p.remaining, 0);
+
+    return {
+      allPenalties,
+      monthPenalties,
+      activeMonthPenalties,
+      clearedMonthPenalties,
+      activePoints,
+      rawMonthPoints,
+      clearedPoints,
+      nextToClear,
+      neededForNext: nextToClear ? nextToClear.remaining : 0,
+      paidForNext: nextToClear ? nextToClear.paid : 0,
+      deficitForNext: nextToClear ? nextToClear.deficit : 0,
+      totalNeeded,
+      isExpel: activePoints >= 3
+    };
+  }
+
+  function getMemberMonthlyPenaltyCount(member, year, monthZeroBased) {
+    const now = new Date();
+    const refDate = (year === now.getFullYear() && monthZeroBased === now.getMonth())
+      ? now
+      : new Date(year, monthZeroBased + 1, 0, 23, 59, 59, 999);
+    const status = computeMemberPenaltyStatus(member, refDate);
+    return status.allPenalties.filter(
+      (p) => !p.cleared && p.settleTime.getFullYear() === year && p.settleTime.getMonth() === monthZeroBased
+    ).length;
+  }
+
   // --- 🏖️ On vacation (휴가 홀드) ---
   const DATE_STR_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -3281,6 +3450,11 @@
       return;
     }
 
+    const statusByMemberId = {};
+    members.forEach((m) => {
+      statusByMemberId[m.id] = computeMemberPenaltyStatus(m, now);
+    });
+
     const lastSettled = settledWeeks[settledWeeks.length - 1];
     const wf = lastSettled.weekDates[0];
     const wl = lastSettled.weekDates[6];
@@ -3295,13 +3469,22 @@
       lastListEl.appendChild(okPill);
     } else {
       lastSettled.penalties.forEach(({ member, checked, target }) => {
+        const st = statusByMemberId[member.id];
+        const thisRec = st ? st.allPenalties.find((p) => p.offset === lastSettled.offset) : null;
+        const isCleared = Boolean(thisRec && thisRec.cleared);
         const pill = document.createElement("span");
-        pill.className = "rank-pill warn";
+        pill.className = isCleared ? "rank-pill cleared" : "rank-pill warn";
         const label = document.createElement("span");
-        label.textContent = `⚠️ ${member.emoji || "🥒"} ${member.name}`;
+        label.textContent = `${isCleared ? "✨" : "⚠️"} ${member.emoji || "🥒"} ${member.name}`;
         const detail = document.createElement("span");
         detail.className = "rank-time";
-        detail.textContent = `${checked}/${target}회 (+1점)`;
+        if (isCleared) {
+          detail.textContent = `${checked}/${target}회 (추가 인증 차감 완료)`;
+        } else if (thisRec && thisRec.paid > 0) {
+          detail.textContent = `${checked}/${target}회 (+1점 · ${thisRec.remaining}회 더 인증 시 차감)`;
+        } else {
+          detail.textContent = `${checked}/${target}회 (+1점 · ${target - checked}회 더 인증 시 차감)`;
+        }
         pill.appendChild(label);
         pill.appendChild(detail);
         lastListEl.appendChild(pill);
@@ -3322,28 +3505,25 @@
       lastListEl.appendChild(pill);
     });
 
-    const monthWarnMap = {};
-    settledWeeks.forEach((w) => {
-      if (w.settleTime.getFullYear() === curYear && w.settleTime.getMonth() === curMonth) {
-        w.penalties.forEach(({ member }) => {
-          monthWarnMap[member.id] = (monthWarnMap[member.id] || 0) + 1;
-        });
-      }
-    });
-
     const monthWarnList = members
-      .map((m) => ({ member: m, points: monthWarnMap[m.id] || 0 }))
-      .filter((x) => x.points > 0)
-      .sort((a, b) => b.points - a.points || (a.member.createdAt || 0) - (b.member.createdAt || 0));
+      .map((m) => ({ member: m, status: statusByMemberId[m.id] }))
+      .filter((x) => x.status && x.status.activePoints > 0)
+      .sort((a, b) => b.status.activePoints - a.status.activePoints || (a.member.createdAt || 0) - (b.member.createdAt || 0));
 
-    if (monthWarnList.length === 0) {
+    const monthClearedList = members
+      .map((m) => ({ member: m, status: statusByMemberId[m.id] }))
+      .filter((x) => x.status && x.status.activePoints === 0 && x.status.clearedPoints > 0)
+      .sort((a, b) => (a.member.createdAt || 0) - (b.member.createdAt || 0));
+
+    if (monthWarnList.length === 0 && monthClearedList.length === 0) {
       const mEmpty = document.createElement("span");
       mEmpty.className = "rank-empty";
       mEmpty.textContent = "이번 달 누적 경고자가 없어요.";
       monthListEl.appendChild(mEmpty);
     } else {
-      monthWarnList.forEach(({ member, points }) => {
-        const isExpel = points >= 3;
+      monthWarnList.forEach(({ member, status }) => {
+        const points = status.activePoints;
+        const isExpel = status.isExpel;
         const vacRange = getVacationRange(member);
         const onVacation = isVacationDay(vacRange, getTodayStr());
         const pill = document.createElement("span");
@@ -3352,7 +3532,22 @@
         label.textContent = `${isExpel ? "🚨" : "⚠️"} ${member.emoji || "🥒"} ${member.name}`;
         const detail = document.createElement("span");
         detail.className = "rank-time";
-        detail.textContent = (isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`) + (onVacation ? " · 🏖️" : "");
+        const base = isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`;
+        const extra = status.neededForNext > 0 ? ` · ${status.neededForNext}회 더 인증 시 차감` : "";
+        detail.textContent = base + extra + (onVacation ? " · 🏖️" : "");
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        monthListEl.appendChild(pill);
+      });
+
+      monthClearedList.forEach(({ member, status }) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill cleared";
+        const label = document.createElement("span");
+        label.textContent = `✨ ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = `벌점 ${status.clearedPoints}점 차감 완료`;
         pill.appendChild(label);
         pill.appendChild(detail);
         monthListEl.appendChild(pill);
@@ -3741,19 +3936,66 @@
       gText.textContent = m.goal || "목표가 아직 없어요. 눌러서 입력해 주세요.";
 
       // 이번 주 인증 칸 (Setting goals의 주간 체크 칸을 카드 안으로 통합)
+      const penaltyStatus = computeMemberPenaltyStatus(m);
+      let penaltyBox = null;
+      if (penaltyStatus.activePoints > 0) {
+        penaltyBox = document.createElement("div");
+        penaltyBox.className = penaltyStatus.isExpel
+          ? "goal-card-penalty is-expel"
+          : "goal-card-penalty is-warn";
+
+        const pTop = document.createElement("div");
+        pTop.className = "goal-card-penalty-top";
+        const pTitle = document.createElement("span");
+        pTitle.textContent = penaltyStatus.isExpel
+          ? `🚨 현재 벌점 ${penaltyStatus.activePoints}점 (퇴출 기준 도달)`
+          : `⚠️ 현재 벌점 ${penaltyStatus.activePoints}점`;
+        const pBadge = document.createElement("span");
+        pBadge.textContent = penaltyStatus.paidForNext > 0
+          ? `${penaltyStatus.paidForNext}/${penaltyStatus.deficitForNext} 채움`
+          : (penaltyStatus.clearedPoints > 0 ? `${penaltyStatus.clearedPoints}점 차감됨` : "");
+        pTop.appendChild(pTitle);
+        if (pBadge.textContent) pTop.appendChild(pBadge);
+
+        const pSub = document.createElement("div");
+        pSub.className = "goal-card-penalty-sub";
+        if (penaltyStatus.activePoints === 1) {
+          pSub.textContent = `벌점 까려면 추가 인증 ${penaltyStatus.neededForNext}번 더 하세요!`;
+        } else {
+          pSub.textContent = `벌점 1점 까려면 추가 인증 ${penaltyStatus.neededForNext}번 더 하세요! (전체 ${penaltyStatus.totalNeeded}번)`;
+        }
+
+        penaltyBox.appendChild(pTop);
+        penaltyBox.appendChild(pSub);
+      } else if (penaltyStatus.clearedPoints > 0) {
+        penaltyBox = document.createElement("div");
+        penaltyBox.className = "goal-card-penalty is-cleared";
+        const pTop = document.createElement("div");
+        pTop.className = "goal-card-penalty-top";
+        pTop.textContent = `🎉 추가 인증으로 벌점 ${penaltyStatus.clearedPoints}점 차감 완료!`;
+        penaltyBox.appendChild(pTop);
+      }
+
       const slotTrack = document.createElement("div");
       slotTrack.className = "goal-card-slots";
-      const slotCount = Math.max(t, checked.length);
+      const showMakeupSlot = penaltyStatus.activePoints > 0 && checked.length >= t && checked.length < 7;
+      const slotCount = Math.max(t, checked.length) + (showMakeupSlot ? 1 : 0);
       for (let i = 0; i < slotCount; i++) {
         const isFilled = i < checked.length;
         const isBonus = isFilled && i >= t;
+        const isMakeupAdd = showMakeupSlot && i === slotCount - 1;
         const slotBtn = document.createElement("button");
         slotBtn.type = "button";
-        slotBtn.className = isBonus ? "slot-cell done bonus" : (isFilled ? "slot-cell done" : "slot-cell");
+        slotBtn.className = isBonus
+          ? "slot-cell done bonus"
+          : (isFilled ? "slot-cell done" : (isMakeupAdd ? "slot-cell makeup" : "slot-cell"));
         if (isFilled) {
           const parts = checked[i].split("-");
           slotBtn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
           slotBtn.setAttribute("aria-label", `${m.name} ${Number(parts[1])}월 ${Number(parts[2])}일 인증 취소`);
+        } else if (isMakeupAdd) {
+          slotBtn.textContent = "+ 만회 인증";
+          slotBtn.setAttribute("aria-label", `${m.name} 벌점 차감용 추가 인증하기`);
         } else {
           slotBtn.textContent = `${i + 1}회`;
           slotBtn.setAttribute("aria-label", `${m.name} ${i + 1}회차 인증`);
@@ -3791,6 +4033,7 @@
 
       card.appendChild(top);
       if (vacRow) card.appendChild(vacRow);
+      if (penaltyBox) card.appendChild(penaltyBox);
       card.appendChild(gText);
       card.appendChild(slotTrack);
       card.appendChild(foot);
