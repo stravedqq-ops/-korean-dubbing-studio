@@ -1022,7 +1022,7 @@
 
   .goals-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 10px;
   }
 
@@ -2607,6 +2607,581 @@
       transition: none;
     }
   }
+
+  /* ============================================================
+     🧍 픽셀 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
+     ============================================================ */
+  /* 카드 2열 본문: 왼쪽 픽셀 미니미 + 💰 NP / 오른쪽 기존 내용 */
+  .goal-card-body {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 9px;
+    align-items: start;
+    min-width: 0;
+  }
+  .goal-card-body-right {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+  .minime-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .minime-box {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: #f7fbf8;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 2px 6px rgba(31, 74, 54, 0.08);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .minime-box:hover {
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 0 0 3px rgba(47, 111, 78, 0.16);
+  }
+  .minime-box:active { transform: scale(0.95); }
+  .minime-box.is-poor { border-style: dashed; border-color: #c9b99f; }
+  .minime-box.is-met { border-color: #f4b8d0; }
+  .minime-canvas,
+  .minime-box canvas,
+  .shop-minime-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .minime-np {
+    font-size: 11px;
+    font-weight: 800;
+    color: #8a6100;
+    background: var(--gold-soft);
+    border: 1px solid #efd489;
+    border-radius: 999px;
+    padding: 2px 7px;
+    line-height: 1.3;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .minime-np.is-zero { color: #7b7263; background: #f1ece1; border-color: #ddd3c0; }
+
+  /* 카드 안 슬롯 줄: 2열 오른쪽에서도 글자가 잘리지 않게 flex-wrap */
+  .goal-card-body .goal-card-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .goal-card-body .goal-card-slots .slot-cell {
+    flex: 1 1 38px;
+    min-width: 0;
+    height: 31px;
+    font-size: 10.5px;
+    padding: 0 3px;
+  }
+  .goal-card-body .goal-card-slots .slot-cell.slot-wide {
+    flex: 1 1 58px;
+    font-size: 9.5px;
+    letter-spacing: -0.04em;
+  }
+  .goal-card-body .goal-card-penalty { padding: 6px 8px; font-size: 11.5px; }
+  .goal-card-body .goal-card-penalty-top { flex-wrap: wrap; }
+  .goal-card-body .goal-card-penalty-sub { font-size: 11px; }
+  .goal-card-body .goal-card-text { padding: 8px 9px; font-size: 13px; line-height: 1.4; }
+  .goal-card-body .goal-card-vac { gap: 4px; }
+  .goal-card-body .goal-card-vac .vac-badge { white-space: normal; line-height: 1.35; }
+
+  /* 상단 내비게이션: 4/5개 탭이 모바일에서도 안 넘치게 2줄 허용 */
+  .main-nav-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .main-nav-tabs.has-admin { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .main-nav-btn {
+    white-space: normal;
+    line-height: 1.22;
+    text-align: center;
+    word-break: keep-all;
+    padding: 8px 4px;
+    font-size: 12px;
+    min-height: 42px;
+  }
+  .main-nav-tabs.has-admin .main-nav-btn { font-size: 11px; padding: 8px 3px; gap: 3px; }
+  .main-nav-btn.shop-active {
+    background: #D97706;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.28);
+  }
+  @media (min-width: 640px) {
+    .main-nav-btn { font-size: 13px; padding: 10px 8px; white-space: nowrap; }
+    .main-nav-tabs.has-admin .main-nav-btn { font-size: 12.5px; padding: 10px 4px; white-space: nowrap; }
+  }
+
+  /* 🛍️ 포인트 상점 탭 */
+  .shop-hero { display: flex; flex-direction: column; gap: 10px; }
+  .shop-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .shop-hero-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .shop-member-select {
+    padding: 5px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    max-width: 170px;
+  }
+  .shop-login-gate {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff8eb;
+    border: 1px solid #f2d59b;
+  }
+  .shop-login-gate-title { font-size: 13.5px; font-weight: 800; color: #8a5300; line-height: 1.4; }
+  .shop-login-gate-sub { font-size: 11.5px; color: #8a6a3a; line-height: 1.4; }
+  .shop-login-members { display: flex; flex-wrap: wrap; gap: 6px; }
+  .shop-preview-row { display: flex; gap: 12px; align-items: center; }
+  .shop-preview-canvas-wrap {
+    width: 124px;
+    height: 124px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    overflow: hidden;
+    background: #f7fbf8;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 3px 10px rgba(31, 74, 54, 0.1);
+  }
+  .shop-preview-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .shop-bubble {
+    position: relative;
+    display: inline-block;
+    align-self: flex-start;
+    max-width: 100%;
+    background: #ffffff;
+    border: 1.5px solid #cfe4d8;
+    border-radius: 12px 12px 12px 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .shop-points-summary { display: flex; flex-wrap: wrap; gap: 5px; }
+  .shop-pt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 3px 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .shop-pt-chip.balance {
+    background: var(--gold-soft);
+    border-color: #efd489;
+    color: #8a6100;
+    font-size: 12px;
+  }
+  .shop-preview-note {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8a5300;
+    background: #fff4dc;
+    border: 1px dashed #e5bf6c;
+    border-radius: 9px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .shop-preview-note button {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid #e5bf6c;
+    background: #fff;
+    color: #8a5300;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .shop-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .shop-subtab {
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .shop-subtab.active {
+    background: #fff3df;
+    border-color: #e5a23c;
+    color: #8a5300;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.14);
+  }
+  .shop-cat-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .shop-cat-tab {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .shop-cat-tab.active { background: #2f6f4e; border-color: #2f6f4e; color: #fff; }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+  }
+  .shop-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 7px 7px 8px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
+    text-align: center;
+    min-width: 0;
+  }
+  .shop-item:active { transform: scale(0.98); }
+  .shop-item.is-equipped { border-color: #2f6f4e; box-shadow: 0 0 0 2px rgba(47, 111, 78, 0.16); }
+  .shop-item.is-preview { border-color: #d97706; box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2); background: #fffaf1; }
+  .shop-item-thumb-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #f4f8f5;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .shop-item-thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .shop-item-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.25;
+    word-break: keep-all;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .shop-item-price { font-size: 10.5px; font-weight: 800; color: #8a6100; }
+  .shop-item-price.free { color: #2f6f4e; }
+  .shop-item-btn {
+    width: 100%;
+    padding: 5px 4px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shop-item-btn.buy { background: #2f6f4e; color: #fff; }
+  .shop-item-btn.equip { background: var(--accent-soft); color: var(--accent); border-color: #a9d4bd; }
+  .shop-item-btn.equipped { background: #e9f8ef; color: #1d7a46; border-color: #a9d9bd; cursor: default; }
+  .shop-item-btn.insufficient { background: #f1ece1; color: #8d8272; border-color: #ddd3c0; cursor: default; }
+  .shop-item-btn.login { background: #fff3df; color: #8a5300; border-color: #e5bf6c; }
+  .shop-item-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #2f6f4e;
+    color: #fff;
+    z-index: 1;
+  }
+  .shop-item-badge.preview { background: #d97706; }
+
+  .shop-friends-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 6px;
+  }
+  .shop-friend {
+    flex: 0 0 auto;
+    width: 74px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+  .shop-friend:active { transform: scale(0.97); }
+  .shop-friend-canvas-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .shop-friend-name {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--ink);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shop-friend-pts { font-size: 9.5px; font-weight: 800; color: #8a6100; }
+
+  /* 💡 희망물품 리퀘스트 */
+  .req-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    margin-bottom: 10px;
+  }
+  .req-form-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; }
+  .req-input, .req-select, .req-textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .req-select { width: auto; flex: 0 1 108px; padding: 8px 6px; font-size: 12.5px; font-weight: 700; }
+  .req-textarea { resize: vertical; min-height: 54px; }
+  .req-submit-btn {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: none;
+    background: #d97706;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .req-submit-btn:active { transform: scale(0.98); }
+  .req-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .req-sort-pills { display: inline-flex; gap: 5px; }
+  .req-sort-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .req-sort-pill.active { background: #fff3df; border-color: #e5a23c; color: #8a5300; }
+  .req-list { display: flex; flex-direction: column; gap: 8px; }
+  .req-card {
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .req-card.is-done { border-color: #a9d9bd; background: #f4fbf7; }
+  .req-card-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .req-cat-pill {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+  .req-status-badge {
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 1px 7px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .req-status-badge.st-pending { background: #f1ece1; color: #7b6a4a; border-color: #ddd3c0; }
+  .req-status-badge.st-review { background: #fff3df; color: #9a5b00; border-color: #efc987; }
+  .req-status-badge.st-released { background: #e9f8ef; color: #1d7a46; border-color: #a9d9bd; }
+  .req-status-badge.st-hold { background: #f3e8ff; color: #6d28d9; border-color: #d8bffa; }
+  .req-title { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.3; word-break: break-word; }
+  .req-note { font-size: 12px; color: var(--ink-muted); line-height: 1.4; word-break: break-word; white-space: pre-wrap; }
+  .req-meta { font-size: 11px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .req-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .req-vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .req-vote-btn.voted { background: #ffe9f1; border-color: #f4a9c6; color: #b03060; }
+  .req-vote-btn:active { transform: scale(0.96); }
+  .req-mini-btn {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .req-mini-btn.del { color: #b03030; border-color: #ecc0c0; }
+  .req-status-select {
+    padding: 3px 6px;
+    border-radius: 8px;
+    border: 1px solid #d8bffa;
+    background: #faf5ff;
+    color: #5b21b6;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .req-empty { text-align: center; font-size: 12.5px; color: var(--ink-muted); padding: 18px 8px; }
+
+  /* 모달 미니미/상점 공용 */
+  #avatarModal { z-index: 45; }
+  .avatar-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .avatar-gate {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px;
+    border-radius: 12px;
+    background: #fff8eb;
+    border: 1px solid #f2d59b;
+  }
+  .avatar-gate-title { font-size: 13px; font-weight: 800; color: #8a5300; line-height: 1.4; }
+  .avatar-gate-sub { font-size: 11px; color: #8a6a3a; line-height: 1.4; }
+  .avatar-gate-btn {
+    align-self: flex-start;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #e5a23c;
+    background: #fff3df;
+    color: #8a5300;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .shop-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    z-index: 120;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(24, 40, 32, 0.92);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    text-align: center;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .shop-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -2666,6 +3241,7 @@
     <button class="main-nav-btn active" id="navStudyBtn" type="button">📋 스터디 인증표</button>
     <button class="main-nav-btn" id="navQuizBtn" type="button">🧩 유닛 1~75 퀴즈</button>
     <button class="main-nav-btn" id="navPollBtn" type="button">🗳️ 투표</button>
+    <button class="main-nav-btn" id="navShopBtn" type="button">🛍️ 포인트 상점</button>
     <button class="main-nav-btn" id="navAdminMembersBtn" type="button" style="display:none;">👥 회원관리</button>
   </nav>
 
@@ -2900,6 +3476,74 @@
       </div>
     </section>
     <div class="poll-list" id="pollList"></div>
+  </div>
+
+  <!-- 🛍️ Point Shop & 💡 Item Request Main View -->
+  <div id="shopMainView" style="display:none; flex-direction:column; gap:13px;">
+    <section class="board-card" aria-label="내 미니미와 포인트">
+      <div class="shop-hero" id="shopHero"></div>
+    </section>
+
+    <div class="shop-subtabs" id="shopSubtabs" role="tablist" aria-label="상점 메뉴">
+      <button type="button" class="shop-subtab active" id="shopSubTabItems" data-shop-subtab="items" role="tab" aria-selected="true">🛍️ 상점 아이템</button>
+      <button type="button" class="shop-subtab" id="shopSubTabRequests" data-shop-subtab="requests" role="tab" aria-selected="false">💡 희망물품 리퀘스트</button>
+    </div>
+
+    <section class="board-card" id="shopItemsPanel" aria-label="포인트 상점 아이템">
+      <div class="rank-head" style="margin-bottom:8px;">
+        <span>🛍️ 포인트 상점</span>
+        <span class="rank-sub" id="shopItemsCount">0개 아이템</span>
+      </div>
+      <div class="shop-cat-tabs" id="shopCatTabs"></div>
+      <div class="shop-grid" id="shopItemsGrid" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="board-card" id="shopRequestsPanel" aria-label="희망물품 리퀘스트" style="display:none;">
+      <div class="rank-head" style="margin-bottom:8px;">
+        <span>💡 희망물품 리퀘스트</span>
+        <span class="rank-sub" id="reqCountSub">0건</span>
+      </div>
+      <div id="reqLoginGate" class="shop-login-gate" style="display:none; margin-bottom:10px;">
+        <div class="shop-login-gate-title">🔐 리퀘스트를 올리려면 스터디 멤버 로그인(4자리 비번)이 필요해요!</div>
+        <div class="shop-login-gate-sub">목록과 공감은 누구나 볼 수 있고, 공감(👍)은 로그인 후 누를 수 있어요.</div>
+        <div class="shop-login-members" id="reqLoginMemberList"></div>
+      </div>
+      <div class="req-form" id="reqForm">
+        <div class="req-form-row">
+          <select class="req-select" id="reqCatInput" aria-label="희망 카테고리">
+            <option value="outfit">옷</option>
+            <option value="hair">머리</option>
+            <option value="hat">모자·안경</option>
+            <option value="acc">소품·펫</option>
+            <option value="bg">배경</option>
+            <option value="etc">기타</option>
+          </select>
+          <input class="req-input" id="reqNameInput" type="text" maxlength="40" placeholder="원하는 아이템 이름 (필수)" style="flex:2 1 160px; width:auto;" aria-label="원하는 아이템 이름">
+        </div>
+        <textarea class="req-textarea" id="reqNoteInput" maxlength="200" rows="2" placeholder="설명 / 참고 메모 (선택) — 예: 오이 모양 배지, 노란색이면 좋아요" aria-label="설명 또는 참고 메모"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="reqFormAuthor" style="font-size:11.5px; font-weight:700; color:var(--ink-muted);"></span>
+          <button type="button" class="req-submit-btn" id="reqSubmitBtn">💡 리퀘스트 올리기</button>
+        </div>
+        <div id="reqFormErr" style="font-size:11.5px; font-weight:700; color:var(--danger); display:none;"></div>
+      </div>
+      <div class="req-toolbar">
+        <span style="font-size:12px; font-weight:800; color:var(--ink-muted);" id="reqListLabel">리퀘스트 목록</span>
+        <div class="req-sort-pills" id="reqSortPills">
+          <button type="button" class="req-sort-pill active" data-req-sort="popular">👍 인기순</button>
+          <button type="button" class="req-sort-pill" data-req-sort="recent">🕒 최신순</button>
+        </div>
+      </div>
+      <div class="req-list" id="reqList"></div>
+    </section>
+
+    <section class="board-card" id="shopFriendsCard" aria-label="친구 미니미 구경">
+      <div class="rank-head" style="margin-bottom:8px;">
+        <span>👀 친구 미니미 구경</span>
+        <span class="rank-sub">눌러서 구경·꾸미기</span>
+      </div>
+      <div class="shop-friends-row" id="shopFriendsRow"></div>
+    </section>
   </div>
 
   <!-- Admin-Only Member Management View -->
@@ -3140,6 +3784,18 @@
   </div>
 </div>
 
+<!-- 🧍 Pixel Minime Shop Modal -->
+<div class="modal-backdrop" id="avatarModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle" style="max-width:500px; max-height:90vh;">
+    <div class="avatar-modal-head">
+      <h3 id="avatarModalTitle">🧍 픽셀 미니미 꾸미기 & 포인트 상점</h3>
+      <button class="btn-ghost" id="closeAvatarModalBtn" type="button" style="padding:5px 10px;">✕</button>
+    </div>
+    <div id="avatarModalBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+<div class="shop-toast" id="shopToast" role="status" aria-live="polite"></div>
+
 <script>
 (function () {
   const DB_URL = "https://study-cucumber-default-rtdb.firebaseio.com";
@@ -3174,7 +3830,9 @@
     checks: {},
     quizSentences: {},
     quizScores: {},
-    polls: {}
+    polls: {},
+    avatars: {},
+    itemRequests: {}
   };
 
   const STUDY_START_STR = "2026-12-07"; // 2주 스터디 시작일 (월요일)
@@ -3252,8 +3910,29 @@
             state.quizScores[mid] = sv;
           }
         });
+        // 🧍 미니미 아바타: 방금 구매·장착한 로컬 변경(updatedAt이 더 최신)을 덮어쓰지 않는다
+        const serverAvatars = data.avatars && typeof data.avatars === "object" ? data.avatars : {};
+        Object.keys(serverAvatars).forEach((mid) => {
+          const sv = serverAvatars[mid];
+          const lc = state.avatars[mid];
+          if (!lc || Number(sv?.updatedAt || 0) >= Number(lc?.updatedAt || 0)) {
+            state.avatars[mid] = sv;
+          }
+        });
+        // 💡 희망물품 리퀘스트: 서버 원본 + 미반영 로컬 변경(더 최신 updatedAt) 병합
+        const serverReqs = data.itemRequests && typeof data.itemRequests === "object" ? data.itemRequests : {};
+        const mergedReqs = {};
+        Object.keys(serverReqs).forEach((k) => { mergedReqs[k] = serverReqs[k]; });
+        Object.keys(state.itemRequests && typeof state.itemRequests === "object" ? state.itemRequests : {}).forEach((k) => {
+          const lc = state.itemRequests[k];
+          const sv = serverReqs[k];
+          if (lc && (!sv || Number(lc.updatedAt || 0) > Number(sv.updatedAt || 0))) {
+            mergedReqs[k] = lc;
+          }
+        });
+        state.itemRequests = mergedReqs;
       } else {
-        state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {}, quizSentences: {}, quizScores: {}, polls: {} };
+        state = { title: "오이네 스터디 인증표", masterPin: "", members: {}, checks: {}, quizSentences: {}, quizScores: {}, polls: {}, avatars: {}, itemRequests: {} };
       }
       render();
     } catch (e) {
@@ -4259,6 +4938,7 @@
       const checked = getCheckedDatesInWeek(m.id, dates);
       const t = m.target || 7;
       const met = checked.length >= t;
+      const memberPoints = computeMemberPoints(m);
 
       // 🏖️ 보는 주가 휴가 기간과 겹치는지 / 아직 시작 전인지
       const vacRange = getVacationRange(m);
@@ -4365,9 +5045,10 @@
         const isExtraAdd = showExtraSlot && i === slotCount - 1;
         const slotBtn = document.createElement("button");
         slotBtn.type = "button";
-        slotBtn.className = isBonus
+        slotBtn.className = (isBonus
           ? "slot-cell done bonus"
-          : (isFilled ? "slot-cell done" : (isMakeupAdd || isExtraAdd ? "slot-cell makeup" : "slot-cell"));
+          : (isFilled ? "slot-cell done" : (isMakeupAdd || isExtraAdd ? "slot-cell makeup" : "slot-cell")))
+          + ((isMakeupAdd || isExtraAdd) ? " slot-wide" : "");
         if (isFilled) {
           const parts = checked[i].split("-");
           slotBtn.textContent = `✓ ${Number(parts[1])}/${Number(parts[2])}`;
@@ -4414,17 +5095,52 @@
       foot.appendChild(wSpan);
       foot.appendChild(eBtn);
 
+      // 🧍 왼쪽: 픽셀 미니미 + 💰 NP / 오른쪽: 기존 vacRow·penaltyBox·gText·slotTrack
+      const avatarState = memberPoints.avatar;
+      const ownedPaidCount = avatarState.owned.filter((id) => SHOP_ITEM_BY_ID[id] && SHOP_ITEM_BY_ID[id].price > 0).length;
+      const minimeCol = document.createElement("div");
+      minimeCol.className = "minime-col";
+      const minimeBox = document.createElement("div");
+      minimeBox.className = "minime-box" + (ownedPaidCount === 0 ? " is-poor" : "") + (met ? " is-met" : "");
+      minimeBox.setAttribute("role", "button");
+      minimeBox.tabIndex = 0;
+      minimeBox.title = getMinimeBubble(m.id, memberPoints, avatarState, null) + " · 눌러서 미니미 꾸미기";
+      minimeBox.setAttribute("aria-label", `${m.name} 픽셀 미니미 꾸미기 & 포인트 상점 열기`);
+      const minimeCanvas = document.createElement("canvas");
+      minimeCanvas.className = "minime-canvas";
+      renderMinimeToCanvas(minimeCanvas, avatarState.equipped, { scale: 4 });
+      minimeBox.appendChild(minimeCanvas);
+      minimeBox.addEventListener("click", (e) => { e.stopPropagation(); openAvatarModal(m.id); });
+      minimeBox.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openAvatarModal(m.id); }
+      });
+      const npBadge = document.createElement("div");
+      npBadge.className = "minime-np" + (memberPoints.balance === 0 ? " is-zero" : "");
+      npBadge.textContent = `💰 ${memberPoints.balance}P`;
+      npBadge.title = `총 적립 ${memberPoints.earned}P · 사용 ${memberPoints.spent}P · 잔액 ${memberPoints.balance}P`;
+      minimeCol.appendChild(minimeBox);
+      minimeCol.appendChild(npBadge);
+
+      const body = document.createElement("div");
+      body.className = "goal-card-body";
+      const rightCol = document.createElement("div");
+      rightCol.className = "goal-card-body-right";
+      if (vacRow) rightCol.appendChild(vacRow);
+      if (penaltyBox) rightCol.appendChild(penaltyBox);
+      rightCol.appendChild(gText);
+      rightCol.appendChild(slotTrack);
+      body.appendChild(minimeCol);
+      body.appendChild(rightCol);
+
       card.appendChild(top);
-      if (vacRow) card.appendChild(vacRow);
-      if (penaltyBox) card.appendChild(penaltyBox);
-      card.appendChild(gText);
-      card.appendChild(slotTrack);
+      card.appendChild(body);
       card.appendChild(foot);
       grid.appendChild(card);
     });
 
     // 멤버 수정 창의 날짜별 인증 체크판도 현재 state로 다시 그린다
     renderCheckEditPanel();
+    if (mainMode === "shop") renderShop();
   }
 
   // PIN Gate
@@ -5107,6 +5823,8 @@
     document.getElementById("quizMainView").style.display = mode === "quiz" ? "flex" : "none";
     const pollView = document.getElementById("pollMainView");
     if (pollView) pollView.style.display = mode === "poll" ? "flex" : "none";
+    const shopView = document.getElementById("shopMainView");
+    if (shopView) shopView.style.display = mode === "shop" ? "flex" : "none";
     const adminView = document.getElementById("adminMembersMainView");
     if (adminView) adminView.style.display = mode === "adminMembers" ? "flex" : "none";
     document.getElementById("navStudyBtn").className = "main-nav-btn" + (mode === "study" ? " active" : "");
@@ -5114,6 +5832,10 @@
     const navPollBtn = document.getElementById("navPollBtn");
     if (navPollBtn) {
       navPollBtn.className = "main-nav-btn" + (mode === "poll" ? " poll-active" : "");
+    }
+    const navShopBtn = document.getElementById("navShopBtn");
+    if (navShopBtn) {
+      navShopBtn.className = "main-nav-btn" + (mode === "shop" ? " shop-active" : "");
     }
     const navAdminBtn = document.getElementById("navAdminMembersBtn");
     if (navAdminBtn) {
@@ -5124,6 +5846,8 @@
       if (!qQueue.length) startQuizRound();
     } else if (mode === "poll") {
       renderPolls();
+    } else if (mode === "shop") {
+      renderShop();
     }
   }
 
@@ -5230,6 +5954,7 @@
   document.getElementById("navStudyBtn").addEventListener("click", () => setMainMode("study"));
   document.getElementById("navQuizBtn").addEventListener("click", () => setMainMode("quiz"));
   document.getElementById("navPollBtn").addEventListener("click", () => setMainMode("poll"));
+  document.getElementById("navShopBtn")?.addEventListener("click", () => setMainMode("shop"));
   document.getElementById("navAdminMembersBtn").addEventListener("click", () => setMainMode("adminMembers"));
 
   // =========================================================================
@@ -6423,6 +7148,1934 @@
 
   document.getElementById("qListFilterUnit").addEventListener("change", renderQuizSentenceList);
 
+  /* ============================================================
+     🧍 픽셀 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
+     ============================================================ */
+  const SHOP_PTS_BASE = 10;      // 기본 인증 1회
+  const SHOP_PTS_EXTRA = 15;     // 주간 목표 초과(추가·만회) 인증 1회
+  const SHOP_PTS_WEEK_BONUS = 20; // 주간 목표 달성 보너스
+  const MINIME_GRID = 20;
+
+  const SHOP_CATS = [
+    { id: "all", label: "전체" },
+    { id: "outfit", label: "옷" },
+    { id: "hair", label: "머리" },
+    { id: "hat", label: "모자·안경" },
+    { id: "acc", label: "소품·펫" },
+    { id: "bg", label: "배경" }
+  ];
+  const SHOP_EQUIP_CATS = ["hair", "outfit", "hat", "acc", "bg"];
+  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", hat: "hat_none", acc: "acc_none", bg: "bg_alley" };
+
+  const SHOP_ITEMS = [
+    // 머리
+    { id: "hair_messy", cat: "hair", name: "헝클어진 머리", price: 0 },
+    { id: "hair_bob", cat: "hair", name: "단정한 단발", price: 15 },
+    { id: "hair_wave", cat: "hair", name: "웨이브 롱", price: 25 },
+    { id: "hair_two", cat: "hair", name: "투블럭 댄디", price: 25 },
+    { id: "hair_twintail", cat: "hair", name: "양갈래", price: 30 },
+    { id: "hair_pink", cat: "hair", name: "핑크 아이돌 헤어", price: 45 },
+    { id: "hair_gold", cat: "hair", name: "금발 슈퍼스타", price: 60 },
+    // 옷
+    { id: "outfit_ragged", cat: "outfit", name: "누더기 옷", price: 0 },
+    { id: "outfit_white", cat: "outfit", name: "기본 흰티", price: 20 },
+    { id: "outfit_green", cat: "outfit", name: "오이 그린 맨투맨", price: 35 },
+    { id: "outfit_hoodie", cat: "outfit", name: "포근한 후드티", price: 45 },
+    { id: "outfit_check", cat: "outfit", name: "체크 셔츠", price: 50 },
+    { id: "outfit_uniform", cat: "outfit", name: "학생 교복", price: 70 },
+    { id: "outfit_suit", cat: "outfit", name: "깔끔한 정장", price: 100 },
+    { id: "outfit_hanbok", cat: "outfit", name: "파스텔 한복", price: 130 },
+    { id: "outfit_princess", cat: "outfit", name: "프린세스 드레스", price: 150 },
+    { id: "outfit_royal", cat: "outfit", name: "황금 망토 로열 세트", price: 220 },
+    // 모자·안경
+    { id: "hat_none", cat: "hat", name: "없음", price: 0 },
+    { id: "hat_bandaid", cat: "hat", name: "반창고", price: 15 },
+    { id: "hat_glasses", cat: "hat", name: "둥근 안경", price: 25 },
+    { id: "hat_ribbon", cat: "hat", name: "리본 핀", price: 25 },
+    { id: "hat_cap", cat: "hat", name: "낡은 야구모자", price: 30 },
+    { id: "hat_sunglasses", cat: "hat", name: "선글라스", price: 45 },
+    { id: "hat_beret", cat: "hat", name: "화가 베레모", price: 55 },
+    { id: "hat_santa", cat: "hat", name: "산타 모자", price: 60 },
+    { id: "hat_cucumber", cat: "hat", name: "오이 머리띠", price: 65 },
+    { id: "hat_halo", cat: "hat", name: "천사 링", price: 100 },
+    { id: "hat_crown", cat: "hat", name: "반짝 왕관", price: 150 },
+    // 소품·펫
+    { id: "acc_none", cat: "acc", name: "없음", price: 0 },
+    { id: "acc_twig", cat: "acc", name: "마른 나뭇가지", price: 10 },
+    { id: "acc_pencil", cat: "acc", name: "연필", price: 20 },
+    { id: "acc_coffee", cat: "acc", name: "아메리카노", price: 30 },
+    { id: "acc_book", cat: "acc", name: "영어 단어책", price: 40 },
+    { id: "acc_cucumber", cat: "acc", name: "반짝 오이봉", price: 60 },
+    { id: "acc_trophy", cat: "acc", name: "트로피", price: 90 },
+    { id: "acc_cat", cat: "acc", name: "미니 아기 고양이", price: 120 },
+    { id: "acc_wand", cat: "acc", name: "마법 지팡이", price: 140 },
+    { id: "acc_goldcucumber", cat: "acc", name: "황금 오이", price: 200 },
+    // 배경
+    { id: "bg_alley", cat: "bg", name: "칙칙한 골목", price: 0 },
+    { id: "bg_mint", cat: "bg", name: "민트 바탕", price: 20 },
+    { id: "bg_sky", cat: "bg", name: "맑은 하늘", price: 30 },
+    { id: "bg_pink", cat: "bg", name: "파스텔 핑크", price: 30 },
+    { id: "bg_room", cat: "bg", name: "아늑한 방", price: 55 },
+    { id: "bg_cherry", cat: "bg", name: "벚꽃 정원", price: 80 },
+    { id: "bg_stars", cat: "bg", name: "별빛 밤하늘", price: 100 },
+    { id: "bg_xmas", cat: "bg", name: "크리스마스 트리방", price: 120 },
+    { id: "bg_rainbow", cat: "bg", name: "무지개 스테이지", price: 180 }
+  ];
+  const SHOP_ITEM_BY_ID = {};
+  SHOP_ITEMS.forEach((it) => { SHOP_ITEM_BY_ID[it.id] = it; });
+
+  /* ---------- 픽셀 아트 팔레트 & 스프라이트 ---------- */
+  const PX_PAL = {
+    k: "#3a2a24", s: "#ffe0bd", S: "#efb98f", e: "#2b1b16", p: "#ff9db4", M: "#c9564f",
+    w: "#ffffff", W: "#dfe3ea", a: "#b9b3a4", A: "#827c70", b: "#e8d8ba", B: "#8a6a48",
+    c: "#5c452e", h: "#43332a", H: "#6b4e39", g: "#58a84a", G: "#2f7a34", l: "#b7e37a",
+    r: "#e5484d", R: "#a52a31", o: "#f0932b", y: "#f6d24a", Y: "#d99b1e",
+    u: "#4a90d9", U: "#a9d8ff", n: "#2f4166", N: "#44475c", L: "#62667e",
+    v: "#8e5bd0", V: "#d9c2f2", P: "#ff7eb6", q: "#ffd1e3", Q: "#e79ab8",
+    t: "#2bb6a3", T: "#8fe3d3", d: "#7a6a52", x: "#4a3f33", f: "#ffd166", i: "#9ad0f5"
+  };
+
+  function px(ctx, x, y, w, h, color) {
+    if (w <= 0 || h <= 0) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  function drawSprite(ctx, rows, ox, oy, pal) {
+    const map = pal || PX_PAL;
+    for (let y = 0; y < rows.length; y++) {
+      const row = rows[y];
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === "." || ch === " ") continue;
+        const color = map[ch];
+        if (!color) continue;
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + x, oy + y, 1, 1);
+      }
+    }
+  }
+
+  const MINIME_HEAD = [
+    "..kkkkkk..",
+    ".kssssssk.",
+    "kssssssssk",
+    "kseesseesk",
+    "kseesseesk",
+    "kspsssspsk",
+    "ksssMMsssk",
+    "..kkkkkk.."
+  ];
+
+  /* ---------- 머리 ---------- */
+  function drawHairTwintailExt(ctx) {
+    const left = [".kh.", "khhk", "khhk", "khhk", "kHhk", "khhk", ".kh."];
+    const right = [".hk.", "khhk", "khhk", "khhk", "khHk", "khhk", ".hk."];
+    px(ctx, 2, 6, 2, 1, "#ff7eb6");
+    px(ctx, 16, 6, 2, 1, "#ff7eb6");
+    drawSprite(ctx, left, 1, 7);
+    drawSprite(ctx, right, 15, 7);
+  }
+  function drawHairPinkPin(ctx) {
+    px(ctx, 13, 1, 1, 3, "#f6d24a");
+    px(ctx, 12, 2, 3, 1, "#f6d24a");
+    px(ctx, 13, 2, 1, 1, "#fff3b0");
+  }
+  function drawHairGoldSparkle(ctx) {
+    px(ctx, 2, 3, 1, 1, "#ffffff");
+    px(ctx, 17, 5, 1, 1, "#fff3b0");
+    px(ctx, 3, 8, 1, 1, "#ffffff");
+    px(ctx, 18, 1, 1, 1, "#fff3b0");
+  }
+
+  const HAIR_SPRITES = {
+    hair_messy: {
+      top: [
+        "..k.k..k.k..",
+        ".khkkhkkhkk.",
+        "khhhHhhHhhhk",
+        "khkhkhkkhkhk",
+        "k..........k",
+        "k..........k"
+      ]
+    },
+    hair_bob: {
+      top: [
+        "...kkkkkk...",
+        "..khhhhhhk..",
+        ".khhhhhhhhk.",
+        "khhhkkkkkhhk",
+        "khhk....khhk",
+        "khhk....khhk",
+        "khhk....khhk",
+        ".kk......kk."
+      ]
+    },
+    hair_wave: {
+      back: {
+        ox: 3, oy: 5,
+        rows: [
+          ".hh........hh.",
+          ".hhH......Hhh.",
+          ".hhH......Hhh.",
+          ".hhH......Hhh.",
+          ".hhH......Hhh.",
+          ".hhH......Hhh.",
+          ".hhH......Hhh.",
+          ".hhH......Hhh.",
+          ".hhhH....Hhhh.",
+          "..hH......Hh.."
+        ]
+      },
+      top: [
+        "...kkkkkk...",
+        "..khhhhhhk..",
+        ".khhhHhhhhk.",
+        "khhhkkkkkhhk",
+        "khhk....khhk",
+        "khhk....khhk"
+      ],
+      lower: {
+        ox: 4, oy: 6,
+        rows: [
+          "khhk....khhk",
+          "khHk....kHhk",
+          "khHk....kHhk",
+          ".kh......hk."
+        ]
+      }
+    },
+    hair_two: {
+      top: [
+        "...kkkkkk...",
+        "..khhhHhhk..",
+        ".khhhHHhhhk.",
+        "khhhHkkkkhhk",
+        "kHHk....kHHk",
+        "kHHk....kHHk"
+      ]
+    },
+    hair_twintail: {
+      top: [
+        "...kkkkkk...",
+        "..khhhhhhk..",
+        ".khhhhhhhhk.",
+        "khhhkkkkkhhk",
+        "khhk....khhk"
+      ],
+      backFn: drawHairTwintailExt
+    },
+    hair_pink: {
+      back: {
+        ox: 3, oy: 5,
+        rows: [
+          ".PP........PP.",
+          ".PPq......qPP.",
+          ".PPq......qPP.",
+          ".PPq......qPP.",
+          ".PPq......qPP.",
+          ".PPq......qPP.",
+          ".PPq......qPP.",
+          ".PPq......qPP.",
+          ".PPPq....qPPP.",
+          "..PP......PP.."
+        ]
+      },
+      top: [
+        "...kkkkkk...",
+        "..kPPPPPPk..",
+        ".kPPqPPPPQk.",
+        "kPPPkkkkkPPk",
+        "kPPk....kPPk",
+        "kPPk....kPPk"
+      ],
+      lower: {
+        ox: 4, oy: 6,
+        rows: [
+          "kPPk....kPPk",
+          "kPQk....kQPk",
+          "kPQk....kQPk",
+          ".kP......Pk."
+        ]
+      },
+      ext: drawHairPinkPin
+    },
+    hair_gold: {
+      top: [
+        ".k.k.k.k.k..",
+        "kykykykykyk.",
+        "kyyyyyyyyyyk",
+        "kyykkkkkkyyk",
+        "kyyk....kyyk",
+        "kyyk....kyyk"
+      ],
+      ext: drawHairGoldSparkle
+    }
+  };
+
+  /* ---------- 옷 ---------- */
+  function drawHanbokSkirt(ctx) {
+    px(ctx, 5, 15, 10, 1, "#8fc5ef");
+    px(ctx, 5, 16, 10, 1, "#a9d8ff");
+    px(ctx, 6, 17, 8, 1, "#8fc5ef");
+  }
+  function drawPrincessDress(ctx) {
+    px(ctx, 4, 10, 2, 2, "#ff7eb6");
+    px(ctx, 14, 10, 2, 2, "#ff7eb6");
+    px(ctx, 8, 14, 4, 1, "#fff3b0");
+    px(ctx, 5, 15, 10, 1, "#ff7eb6");
+    px(ctx, 4, 16, 12, 1, "#ff9cc5");
+    px(ctx, 4, 17, 12, 1, "#ffb8d4");
+    px(ctx, 5, 18, 10, 1, "#ffd1e3");
+    px(ctx, 5, 18, 1, 1, "#d99b1e");
+    px(ctx, 9, 18, 2, 1, "#f6d24a");
+    px(ctx, 14, 18, 1, 1, "#d99b1e");
+  }
+  function drawRoyalCape(ctx) {
+    px(ctx, 3, 10, 3, 4, "#d99b1e");
+    px(ctx, 14, 10, 3, 4, "#d99b1e");
+    px(ctx, 3, 10, 3, 1, "#f6d24a");
+    px(ctx, 14, 10, 3, 1, "#f6d24a");
+    px(ctx, 3, 14, 2, 2, "#d99b1e");
+    px(ctx, 15, 14, 2, 2, "#d99b1e");
+    px(ctx, 2, 5, 1, 1, "#fff3b0");
+    px(ctx, 17, 7, 1, 1, "#fff3b0");
+    px(ctx, 1, 12, 1, 1, "#ffffff");
+    px(ctx, 18, 13, 1, 1, "#fff3b0");
+  }
+
+  const OUTFIT_DEFS = {
+    outfit_ragged: {
+      body: [
+        ".kkkkkk.",
+        "kaaaaaak",
+        "kaddaaak",
+        "kaaxxaak",
+        "kaBBaadk",
+        ".kk.kkk."
+      ],
+      legs: [".ss..ss.", ".kk..kk."]
+    },
+    outfit_white: {
+      body: [
+        ".kkkkkk.",
+        "kwwwwwwk",
+        "kwwwwwwk",
+        "kswwwwsk",
+        "kswwwwsk",
+        ".kWWWWk."
+      ],
+      legs: [".ww..ww.", ".WW..WW."]
+    },
+    outfit_green: {
+      body: [
+        ".kkkkkk.",
+        "kggggggk",
+        "kgGlGlgk",
+        "kggGGggk",
+        "kGGGGGGk",
+        ".GGGGGG."
+      ],
+      legs: [".ww..ww.", ".uu..uu."]
+    },
+    outfit_hoodie: {
+      body: [
+        ".kkkkkk.",
+        "kqqqqqqk",
+        "kwqqqqwk",
+        "kqqqqqqk",
+        "kqQQQQqk",
+        ".kkqqkk."
+      ],
+      legs: [".qq..qq.", ".QQ..QQ."]
+    },
+    outfit_check: {
+      body: [
+        ".kkkkkk.",
+        "kuwuwuwk",
+        "kwuwuwuk",
+        "kuwuwuwk",
+        "kwuwuwuk",
+        ".kkwwkk."
+      ],
+      legs: [".ss..ss.", ".BB..BB."]
+    },
+    outfit_uniform: {
+      body: [
+        ".kkkkkk.",
+        "knnwwnnk",
+        "knnrrnnk",
+        "knnwwnnk",
+        "knnYnnnk",
+        ".kNNNNk."
+      ],
+      legs: [".ww..ww.", ".NN..NN."]
+    },
+    outfit_suit: {
+      body: [
+        ".kkkkkk.",
+        "kNNwwNNk",
+        "kNNrrNNk",
+        "kNNwwNNk",
+        "kNyNNNNk",
+        ".kNNNNk."
+      ],
+      legs: [".NN..NN.", ".kk..kk."]
+    },
+    outfit_hanbok: {
+      body: [
+        ".kkkkkk.",
+        "kqqqqqqk",
+        "kqrrqqqk",
+        "kqQQQQqk",
+        "kuUUUUuk",
+        ".uUUUUu."
+      ],
+      legs: [".ww..ww.", ".ww..ww."],
+      ext: drawHanbokSkirt
+    },
+    outfit_princess: {
+      body: [
+        ".kkkkkk.",
+        "kPqqqqPk",
+        "kPqYYqPk",
+        "kPqqqqPk",
+        "kPPPPPPk",
+        ".kPPPPk."
+      ],
+      legs: [".ww..ww.", ".YY..YY."],
+      ext: drawPrincessDress
+    },
+    outfit_royal: {
+      body: [
+        ".kkkkkk.",
+        "kYwwwwYk",
+        "kRRRYRRk",
+        "kRRRRRRk",
+        "kYRRRRYk",
+        ".kYYYYk."
+      ],
+      legs: [".YY..YY.", ".YY..YY."],
+      ext: drawRoyalCape
+    }
+  };
+
+  /* ---------- 모자·안경 ---------- */
+  const HAT_DRAW = {
+    hat_none: function () {},
+    hat_bandaid: function (ctx) {
+      px(ctx, 10, 6, 4, 2, "#f2d6ae");
+      px(ctx, 11, 6, 2, 2, "#ffffff");
+      px(ctx, 10, 6, 1, 2, "#d9b98c");
+      px(ctx, 13, 6, 1, 2, "#d9b98c");
+    },
+    hat_glasses: function (ctx) {
+      px(ctx, 6, 4, 4, 1, "#3a2a24");
+      px(ctx, 6, 7, 4, 1, "#3a2a24");
+      px(ctx, 6, 5, 1, 2, "#3a2a24");
+      px(ctx, 9, 5, 1, 2, "#3a2a24");
+      px(ctx, 10, 4, 4, 1, "#3a2a24");
+      px(ctx, 10, 7, 4, 1, "#3a2a24");
+      px(ctx, 10, 5, 1, 2, "#3a2a24");
+      px(ctx, 13, 5, 1, 2, "#3a2a24");
+      ctx.fillStyle = "rgba(169,216,255,0.30)";
+      ctx.fillRect(7, 5, 2, 2);
+      ctx.fillRect(11, 5, 2, 2);
+      px(ctx, 4, 5, 2, 1, "#3a2a24");
+      px(ctx, 14, 5, 2, 1, "#3a2a24");
+    },
+    hat_ribbon: function (ctx) {
+      px(ctx, 11, 1, 2, 2, "#ff7eb6");
+      px(ctx, 11, 3, 2, 1, "#e79ab8");
+      px(ctx, 14, 1, 2, 2, "#ff7eb6");
+      px(ctx, 14, 3, 2, 1, "#e79ab8");
+      px(ctx, 13, 2, 1, 2, "#e5484d");
+      px(ctx, 11, 1, 1, 1, "#ffd1e3");
+    },
+    hat_cap: function (ctx) {
+      px(ctx, 7, 0, 6, 1, "#8a6a48");
+      px(ctx, 6, 0, 1, 1, "#3a2a24");
+      px(ctx, 13, 0, 1, 1, "#3a2a24");
+      px(ctx, 5, 1, 10, 1, "#8a6a48");
+      px(ctx, 4, 1, 1, 1, "#3a2a24");
+      px(ctx, 15, 1, 1, 1, "#3a2a24");
+      px(ctx, 4, 2, 12, 1, "#7a6a52");
+      px(ctx, 12, 2, 3, 1, "#9a8a70");
+      px(ctx, 3, 2, 1, 1, "#3a2a24");
+      px(ctx, 16, 2, 1, 1, "#3a2a24");
+      px(ctx, 4, 3, 13, 1, "#5c452e");
+      px(ctx, 4, 3, 1, 1, "#3a2a24");
+      px(ctx, 17, 3, 1, 1, "#3a2a24");
+    },
+    hat_sunglasses: function (ctx) {
+      px(ctx, 6, 4, 4, 3, "#2b1b16");
+      px(ctx, 10, 4, 4, 3, "#2b1b16");
+      px(ctx, 9, 5, 1, 1, "#2b1b16");
+      px(ctx, 4, 4, 2, 1, "#2b1b16");
+      px(ctx, 14, 4, 2, 1, "#2b1b16");
+      px(ctx, 7, 5, 1, 1, "#ffffff");
+      px(ctx, 11, 5, 1, 1, "#ffffff");
+    },
+    hat_beret: function (ctx) {
+      px(ctx, 7, 0, 7, 1, "#e5484d");
+      px(ctx, 5, 1, 10, 1, "#e5484d");
+      px(ctx, 4, 2, 12, 1, "#e5484d");
+      px(ctx, 4, 3, 12, 1, "#a52a31");
+      px(ctx, 15, 0, 1, 1, "#a52a31");
+      px(ctx, 8, 0, 3, 1, "#ff7b7e");
+    },
+    hat_santa: function (ctx) {
+      px(ctx, 7, 0, 7, 1, "#e5484d");
+      px(ctx, 5, 1, 9, 2, "#e5484d");
+      px(ctx, 14, 0, 2, 2, "#ffffff");
+      px(ctx, 4, 3, 12, 1, "#ffffff");
+      px(ctx, 4, 4, 12, 1, "#e8e8ee");
+      px(ctx, 5, 2, 2, 1, "#ff7b7e");
+    },
+    hat_cucumber: function (ctx) {
+      px(ctx, 4, 3, 12, 1, "#58a84a");
+      px(ctx, 4, 4, 12, 1, "#2f7a34");
+      px(ctx, 9, 0, 3, 3, "#58a84a");
+      px(ctx, 9, 0, 3, 1, "#2f7a34");
+      px(ctx, 9, 2, 3, 1, "#2f7a34");
+      px(ctx, 8, 1, 1, 1, "#2f7a34");
+      px(ctx, 12, 1, 1, 1, "#2f7a34");
+      px(ctx, 10, 1, 1, 1, "#b7e37a");
+      px(ctx, 13, 0, 1, 1, "#2f7a34");
+    },
+    hat_halo: function (ctx) {
+      px(ctx, 6, 0, 8, 1, "#f6d24a");
+      px(ctx, 5, 1, 2, 1, "#f6d24a");
+      px(ctx, 13, 1, 2, 1, "#f6d24a");
+      px(ctx, 7, 1, 6, 1, "#fff3b0");
+    },
+    hat_crown: function (ctx) {
+      px(ctx, 5, 1, 2, 2, "#f6d24a");
+      px(ctx, 9, 0, 2, 3, "#f6d24a");
+      px(ctx, 13, 1, 2, 2, "#f6d24a");
+      px(ctx, 5, 3, 10, 1, "#d99b1e");
+      px(ctx, 6, 3, 1, 1, "#e5484d");
+      px(ctx, 9, 3, 1, 1, "#4a90d9");
+      px(ctx, 12, 3, 1, 1, "#58a84a");
+      px(ctx, 5, 0, 1, 1, "#fff3b0");
+      px(ctx, 9, 0, 1, 1, "#fff3b0");
+      px(ctx, 13, 0, 1, 1, "#fff3b0");
+    }
+  };
+
+  /* ---------- 소품·펫 ---------- */
+  const ACC_DRAW = {
+    acc_none: function () {},
+    acc_twig: function (ctx) {
+      px(ctx, 16, 9, 1, 2, "#6b4e39");
+      px(ctx, 15, 11, 1, 2, "#6b4e39");
+      px(ctx, 14, 13, 1, 2, "#6b4e39");
+      px(ctx, 17, 11, 1, 1, "#6b4e39");
+      px(ctx, 13, 12, 1, 1, "#6b4e39");
+      px(ctx, 15, 11, 1, 1, "#9a7a58");
+    },
+    acc_pencil: function (ctx) {
+      px(ctx, 15, 8, 2, 1, "#3a2a24");
+      px(ctx, 15, 9, 2, 5, "#f6d24a");
+      px(ctx, 15, 9, 1, 5, "#ffd166");
+      px(ctx, 15, 14, 2, 1, "#ff9db4");
+    },
+    acc_coffee: function (ctx) {
+      px(ctx, 16, 9, 1, 4, "#e8d8ba");
+      px(ctx, 14, 12, 4, 1, "#5c452e");
+      px(ctx, 14, 13, 4, 1, "#e8d8ba");
+      px(ctx, 14, 14, 4, 3, "#8a6a48");
+      px(ctx, 14, 17, 4, 1, "#c98f5a");
+      px(ctx, 15, 14, 1, 1, "#ffffff");
+      px(ctx, 16, 15, 1, 1, "#e8d8ba");
+      px(ctx, 13, 13, 1, 4, "#5c452e");
+      px(ctx, 18, 13, 1, 4, "#5c452e");
+    },
+    acc_book: function (ctx) {
+      px(ctx, 13, 10, 5, 5, "#4a90d9");
+      px(ctx, 13, 10, 1, 5, "#2f4166");
+      px(ctx, 17, 11, 1, 3, "#ffffff");
+      px(ctx, 15, 11, 1, 3, "#ffffff");
+      px(ctx, 14, 12, 1, 1, "#ffffff");
+      px(ctx, 16, 12, 1, 1, "#ffffff");
+    },
+    acc_cucumber: function (ctx) {
+      px(ctx, 17, 8, 1, 2, "#58a84a");
+      px(ctx, 16, 10, 1, 2, "#58a84a");
+      px(ctx, 15, 12, 1, 2, "#58a84a");
+      px(ctx, 14, 14, 1, 1, "#2f7a34");
+      px(ctx, 16, 9, 1, 1, "#b7e37a");
+      px(ctx, 15, 11, 1, 1, "#b7e37a");
+      px(ctx, 15, 6, 1, 1, "#ffffff");
+      px(ctx, 12, 9, 1, 1, "#fff3b0");
+      px(ctx, 18, 11, 1, 1, "#ffffff");
+      px(ctx, 13, 15, 1, 1, "#fff3b0");
+      px(ctx, 16, 17, 1, 1, "#ffffff");
+    },
+    acc_trophy: function (ctx) {
+      px(ctx, 14, 9, 4, 1, "#d99b1e");
+      px(ctx, 13, 10, 6, 1, "#f6d24a");
+      px(ctx, 14, 11, 4, 2, "#f6d24a");
+      px(ctx, 13, 10, 1, 2, "#d99b1e");
+      px(ctx, 18, 10, 1, 2, "#d99b1e");
+      px(ctx, 15, 13, 2, 1, "#d99b1e");
+      px(ctx, 14, 14, 4, 1, "#8a6a48");
+      px(ctx, 14, 15, 4, 1, "#5c452e");
+      px(ctx, 15, 11, 2, 1, "#fff3b0");
+    },
+    acc_cat: function (ctx) {
+      px(ctx, 14, 13, 1, 1, "#f0932b");
+      px(ctx, 17, 13, 1, 1, "#f0932b");
+      px(ctx, 14, 14, 4, 2, "#ffffff");
+      px(ctx, 14, 14, 1, 1, "#f0932b");
+      px(ctx, 15, 14, 1, 1, "#2b1b16");
+      px(ctx, 17, 14, 1, 1, "#2b1b16");
+      px(ctx, 16, 15, 1, 1, "#ff9db4");
+      px(ctx, 14, 16, 4, 3, "#ffffff");
+      px(ctx, 18, 16, 1, 3, "#f0932b");
+    },
+    acc_wand: function (ctx) {
+      px(ctx, 17, 6, 1, 1, "#f6d24a");
+      px(ctx, 16, 7, 3, 1, "#f6d24a");
+      px(ctx, 17, 8, 1, 1, "#f6d24a");
+      px(ctx, 17, 7, 1, 1, "#ffffff");
+      px(ctx, 17, 9, 1, 1, "#8a6a48");
+      px(ctx, 16, 10, 1, 2, "#8a6a48");
+      px(ctx, 15, 12, 1, 2, "#8a6a48");
+      px(ctx, 14, 6, 1, 1, "#ffffff");
+      px(ctx, 18, 10, 1, 1, "#ffffff");
+      px(ctx, 13, 11, 1, 1, "#fff3b0");
+      px(ctx, 12, 8, 1, 1, "#ffffff");
+      px(ctx, 18, 4, 1, 1, "#fff3b0");
+    },
+    acc_goldcucumber: function (ctx) {
+      px(ctx, 16, 7, 2, 2, "#f6d24a");
+      px(ctx, 15, 9, 2, 2, "#f6d24a");
+      px(ctx, 14, 11, 2, 2, "#f6d24a");
+      px(ctx, 14, 13, 1, 1, "#d99b1e");
+      px(ctx, 16, 7, 2, 1, "#d99b1e");
+      px(ctx, 17, 8, 1, 1, "#fff3b0");
+      px(ctx, 16, 10, 1, 1, "#fff3b0");
+      px(ctx, 15, 12, 1, 1, "#fff3b0");
+      px(ctx, 12, 6, 1, 1, "#ffffff");
+      px(ctx, 18, 5, 1, 1, "#fff3b0");
+      px(ctx, 11, 10, 1, 1, "#fff3b0");
+      px(ctx, 18, 12, 1, 1, "#ffffff");
+      px(ctx, 13, 15, 1, 1, "#fff3b0");
+      px(ctx, 10, 14, 1, 1, "#ffffff");
+      px(ctx, 16, 4, 1, 1, "#ffffff");
+      px(ctx, 19, 8, 1, 1, "#fff3b0");
+    }
+  };
+
+  /* ---------- 배경 (20x20 전체) ---------- */
+  const BG_DRAW = {
+    bg_alley: function (ctx) {
+      px(ctx, 0, 0, 20, 14, "#b8ae9a");
+      px(ctx, 0, 0, 20, 2, "#9f9584");
+      px(ctx, 2, 4, 4, 2, "#a89f8c");
+      px(ctx, 11, 3, 5, 3, "#a89f8c");
+      px(ctx, 15, 8, 3, 2, "#c4bba8");
+      px(ctx, 6, 9, 3, 2, "#a89f8c");
+      px(ctx, 0, 13, 20, 1, "#8a8070");
+      px(ctx, 0, 14, 20, 6, "#8f8879");
+      px(ctx, 0, 14, 20, 1, "#7c7567");
+      px(ctx, 4, 2, 1, 3, "#7c7567");
+      px(ctx, 17, 9, 1, 3, "#7c7567");
+      px(ctx, 1, 4, 3, 4, "#d8cfb8");
+      px(ctx, 2, 5, 1, 1, "#a89f8c");
+      px(ctx, 2, 7, 1, 1, "#a89f8c");
+      px(ctx, 2, 16, 2, 1, "#6f685c");
+      px(ctx, 3, 17, 1, 1, "#6f685c");
+      px(ctx, 15, 17, 2, 1, "#6f685c");
+      px(ctx, 9, 15, 1, 1, "#6f685c");
+      px(ctx, 18, 15, 1, 2, "#6b8f4e");
+      px(ctx, 0, 11, 2, 1, "#857b68");
+    },
+    bg_mint: function (ctx) {
+      px(ctx, 0, 0, 20, 20, "#d9f0e4");
+      px(ctx, 0, 15, 20, 5, "#c3e8d4");
+      for (let y = 2; y <= 13; y += 4) {
+        for (let x = 1; x <= 18; x += 4) px(ctx, x, y, 1, 1, "#ffffff");
+      }
+      px(ctx, 2, 3, 2, 1, "#8fd0b0");
+      px(ctx, 16, 6, 2, 1, "#8fd0b0");
+      px(ctx, 3, 11, 1, 2, "#8fd0b0");
+      px(ctx, 15, 12, 2, 1, "#8fd0b0");
+    },
+    bg_sky: function (ctx) {
+      px(ctx, 0, 0, 20, 15, "#a9dcff");
+      px(ctx, 0, 0, 20, 4, "#8fd0ff");
+      px(ctx, 2, 1, 3, 3, "#ffe066");
+      px(ctx, 3, 0, 1, 5, "#ffe066");
+      px(ctx, 1, 2, 5, 1, "#ffe066");
+      px(ctx, 0, 6, 4, 1, "#ffffff");
+      px(ctx, 1, 5, 3, 1, "#ffffff");
+      px(ctx, 15, 3, 4, 1, "#ffffff");
+      px(ctx, 16, 2, 3, 1, "#ffffff");
+      px(ctx, 0, 10, 4, 1, "#ffffff");
+      px(ctx, 1, 9, 2, 1, "#ffffff");
+      px(ctx, 0, 15, 20, 5, "#9fe09f");
+      px(ctx, 0, 15, 20, 1, "#7fd07f");
+      px(ctx, 2, 17, 1, 2, "#6cbf6c");
+      px(ctx, 17, 16, 1, 2, "#6cbf6c");
+    },
+    bg_pink: function (ctx) {
+      px(ctx, 0, 0, 20, 20, "#ffe6f1");
+      px(ctx, 0, 15, 20, 5, "#ffd1e3");
+      px(ctx, 2, 4, 2, 1, "#ff9cc5");
+      px(ctx, 1, 5, 1, 1, "#ff9cc5");
+      px(ctx, 3, 5, 1, 1, "#ff9cc5");
+      px(ctx, 2, 6, 1, 1, "#ff9cc5");
+      px(ctx, 16, 3, 1, 1, "#ff9cc5");
+      px(ctx, 17, 4, 2, 1, "#ff9cc5");
+      px(ctx, 16, 5, 1, 1, "#ff9cc5");
+      px(ctx, 17, 11, 2, 1, "#ffb8d4");
+      px(ctx, 17, 12, 1, 1, "#ffb8d4");
+      px(ctx, 2, 9, 2, 1, "#ffb8d4");
+      px(ctx, 2, 10, 1, 1, "#ffb8d4");
+      px(ctx, 9, 2, 1, 1, "#ffffff");
+      px(ctx, 12, 6, 1, 1, "#ffffff");
+      px(ctx, 5, 12, 1, 1, "#ffffff");
+      px(ctx, 14, 13, 1, 1, "#ffffff");
+    },
+    bg_room: function (ctx) {
+      px(ctx, 0, 0, 20, 15, "#f3e2c7");
+      px(ctx, 0, 15, 20, 5, "#c9a06c");
+      px(ctx, 0, 15, 20, 1, "#a87f52");
+      px(ctx, 1, 1, 7, 1, "#8a6a48");
+      px(ctx, 1, 2, 1, 5, "#8a6a48");
+      px(ctx, 7, 2, 1, 5, "#8a6a48");
+      px(ctx, 1, 7, 7, 1, "#8a6a48");
+      px(ctx, 2, 2, 5, 5, "#8fd0ff");
+      px(ctx, 4, 2, 1, 5, "#ffffff");
+      px(ctx, 2, 4, 5, 1, "#ffffff");
+      px(ctx, 15, 4, 4, 10, "#8a6a48");
+      px(ctx, 16, 5, 1, 3, "#e5484d");
+      px(ctx, 17, 5, 1, 3, "#4a90d9");
+      px(ctx, 16, 9, 1, 3, "#f6d24a");
+      px(ctx, 17, 9, 1, 3, "#58a84a");
+      px(ctx, 18, 5, 1, 7, "#8e5bd0");
+      px(ctx, 15, 8, 4, 1, "#5c452e");
+      px(ctx, 15, 12, 4, 1, "#5c452e");
+      px(ctx, 4, 17, 12, 2, "#e8b4b8");
+      px(ctx, 6, 18, 8, 1, "#f5d0d3");
+      px(ctx, 17, 0, 2, 1, "#f6d24a");
+      px(ctx, 16, 1, 4, 1, "#d99b1e");
+    },
+    bg_cherry: function (ctx) {
+      px(ctx, 0, 0, 20, 14, "#d9f2ff");
+      px(ctx, 0, 14, 20, 6, "#a8e08a");
+      px(ctx, 0, 14, 20, 1, "#8ad070");
+      px(ctx, 0, 2, 5, 1, "#8a6a48");
+      px(ctx, 1, 1, 1, 1, "#8a6a48");
+      px(ctx, 17, 1, 3, 1, "#8a6a48");
+      px(ctx, 18, 2, 2, 1, "#8a6a48");
+      px(ctx, 0, 0, 3, 1, "#ff9cc5");
+      px(ctx, 4, 1, 2, 1, "#ffb8d4");
+      px(ctx, 1, 3, 2, 1, "#ff9cc5");
+      px(ctx, 3, 4, 2, 1, "#ffb8d4");
+      px(ctx, 16, 0, 3, 1, "#ff9cc5");
+      px(ctx, 15, 2, 2, 1, "#ffb8d4");
+      px(ctx, 18, 3, 2, 1, "#ff9cc5");
+      px(ctx, 16, 4, 2, 1, "#ffb8d4");
+      px(ctx, 2, 8, 1, 1, "#ffb8d4");
+      px(ctx, 17, 7, 1, 1, "#ffb8d4");
+      px(ctx, 1, 12, 1, 1, "#ff9cc5");
+      px(ctx, 18, 11, 1, 1, "#ff9cc5");
+      px(ctx, 4, 16, 1, 1, "#ffb8d4");
+      px(ctx, 15, 16, 1, 1, "#ff9cc5");
+      px(ctx, 3, 15, 1, 2, "#7cc766");
+      px(ctx, 17, 15, 1, 2, "#7cc766");
+    },
+    bg_stars: function (ctx) {
+      px(ctx, 0, 0, 20, 20, "#1c2748");
+      px(ctx, 0, 14, 20, 6, "#2a3560");
+      px(ctx, 0, 14, 20, 1, "#3a4678");
+      px(ctx, 15, 1, 3, 3, "#fff3b0");
+      px(ctx, 14, 2, 1, 2, "#fff3b0");
+      const stars = [[1, 2], [4, 4], [8, 1], [3, 7], [9, 6], [13, 5], [17, 8], [2, 11], [6, 9], [12, 11], [18, 12], [5, 13], [10, 3]];
+      stars.forEach(function (p, i) {
+        const col = i % 3 === 0 ? "#f6d24a" : "#ffffff";
+        px(ctx, p[0], p[1], 1, 1, col);
+        if (i % 4 === 0) {
+          px(ctx, p[0] - 1, p[1], 1, 1, col);
+          px(ctx, p[0] + 1, p[1], 1, 1, col);
+          px(ctx, p[0], p[1] - 1, 1, 1, col);
+          px(ctx, p[0], p[1] + 1, 1, 1, col);
+        }
+      });
+    },
+    bg_xmas: function (ctx) {
+      px(ctx, 0, 0, 20, 16, "#2f5d4a");
+      px(ctx, 0, 16, 20, 4, "#c9a06c");
+      px(ctx, 0, 16, 20, 1, "#a87f52");
+      px(ctx, 16, 5, 1, 1, "#f6d24a");
+      px(ctx, 15, 6, 4, 1, "#2f7a34");
+      px(ctx, 14, 8, 5, 2, "#2f7a34");
+      px(ctx, 13, 10, 7, 2, "#2f7a34");
+      px(ctx, 12, 12, 9, 2, "#2f7a34");
+      px(ctx, 13, 14, 7, 2, "#2f7a34");
+      px(ctx, 16, 16, 1, 2, "#8a6a48");
+      px(ctx, 15, 9, 1, 1, "#e5484d");
+      px(ctx, 17, 11, 1, 1, "#f6d24a");
+      px(ctx, 14, 13, 1, 1, "#4a90d9");
+      px(ctx, 18, 13, 1, 1, "#e5484d");
+      px(ctx, 1, 14, 3, 2, "#e5484d");
+      px(ctx, 2, 14, 1, 2, "#f6d24a");
+      px(ctx, 3, 15, 2, 1, "#4a90d9");
+      px(ctx, 1, 13, 1, 1, "#f6d24a");
+      px(ctx, 1, 2, 1, 1, "#f6d24a");
+      px(ctx, 4, 1, 1, 1, "#e5484d");
+      px(ctx, 7, 2, 1, 1, "#4a90d9");
+      px(ctx, 10, 1, 1, 1, "#f6d24a");
+      px(ctx, 13, 2, 1, 1, "#58a84a");
+      px(ctx, 0, 0, 20, 1, "#23483a");
+    },
+    bg_rainbow: function (ctx) {
+      px(ctx, 0, 0, 20, 20, "#fff6d9");
+      const cols = ["#e5484d", "#f0932b", "#f6d24a", "#58a84a", "#4a90d9", "#8e5bd0"];
+      for (let i = 0; i < 6; i++) {
+        const r = 14 - i;
+        for (let y = 0; y <= 15; y++) {
+          const dy = 15 - y;
+          if (dy >= r) continue;
+          const half = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+          if (half > 0) px(ctx, 10 - half, y, half * 2, 1, cols[i]);
+        }
+      }
+      for (let y = 0; y <= 15; y++) {
+        const dy = 15 - y, r = 8;
+        if (dy >= r) continue;
+        const half = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+        if (half > 0) px(ctx, 10 - half, y, half * 2, 1, "#fff6d9");
+      }
+      px(ctx, 0, 15, 20, 5, "#f3d9a4");
+      px(ctx, 0, 15, 20, 1, "#d9b877");
+      px(ctx, 1, 17, 18, 1, "#f9e7bd");
+      px(ctx, 2, 2, 1, 1, "#ffffff");
+      px(ctx, 17, 3, 1, 1, "#ffffff");
+      px(ctx, 3, 12, 1, 1, "#ffffff");
+      px(ctx, 16, 13, 1, 1, "#ffffff");
+      px(ctx, 1, 8, 1, 1, "#f6d24a");
+      px(ctx, 18, 9, 1, 1, "#f6d24a");
+    }
+  };
+
+  function drawMinime(ctx, equipped, opts) {
+    const eq = equipped || {};
+    const bgId = eq.bg && BG_DRAW[eq.bg] ? eq.bg : SHOP_FREE_DEFAULT.bg;
+    const hairId = HAIR_SPRITES[eq.hair] ? eq.hair : SHOP_FREE_DEFAULT.hair;
+    const outfitId = OUTFIT_DEFS[eq.outfit] ? eq.outfit : SHOP_FREE_DEFAULT.outfit;
+    const hatId = HAT_DRAW[eq.hat] ? eq.hat : SHOP_FREE_DEFAULT.hat;
+    const accId = ACC_DRAW[eq.acc] ? eq.acc : SHOP_FREE_DEFAULT.acc;
+    const transparentBg = Boolean(opts && opts.transparentBg);
+    const bgOnly = Boolean(opts && opts.bgOnly);
+
+    if (!transparentBg) {
+      BG_DRAW[bgId](ctx);
+      if (bgOnly) return;
+      px(ctx, 6, 18, 8, 1, "rgba(0,0,0,0.18)");
+    } else if (bgOnly) {
+      return;
+    }
+
+    const hair = HAIR_SPRITES[hairId];
+    const outfit = OUTFIT_DEFS[outfitId];
+    if (hair.back) drawSprite(ctx, hair.back.rows, hair.back.ox, hair.back.oy);
+    if (hair.backFn) hair.backFn(ctx);
+    drawSprite(ctx, outfit.legs, 6, 16);
+    drawSprite(ctx, outfit.body, 6, 10);
+    if (outfit.ext) outfit.ext(ctx);
+    drawSprite(ctx, MINIME_HEAD, 5, 2);
+    drawSprite(ctx, hair.top, 4, 0);
+    if (hair.lower) drawSprite(ctx, hair.lower.rows, hair.lower.ox, hair.lower.oy);
+    if (hair.ext) hair.ext(ctx);
+    HAT_DRAW[hatId](ctx);
+    ACC_DRAW[accId](ctx);
+  }
+
+  function renderMinimeToCanvas(canvas, equipped, opts) {
+    if (!canvas) return;
+    const scale = (opts && opts.scale) || 4;
+    const size = MINIME_GRID * scale;
+    if (canvas.width !== size) canvas.width = size;
+    if (canvas.height !== size) canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.scale(scale, scale);
+    drawMinime(ctx, equipped, opts);
+    ctx.restore();
+  }
+
+  function getItemThumbEquipped(item) {
+    const eq = {
+      hair: SHOP_FREE_DEFAULT.hair,
+      outfit: SHOP_FREE_DEFAULT.outfit,
+      hat: SHOP_FREE_DEFAULT.hat,
+      acc: SHOP_FREE_DEFAULT.acc,
+      bg: SHOP_FREE_DEFAULT.bg
+    };
+    if (item.cat === "bg") eq.bg = item.id;
+    else eq[item.cat] = item.id;
+    return eq;
+  }
+
+  /* ---------- 포인트 계산 (state.checks 전체 주차 실시간 소급 합산) ---------- */
+  function getCheckWeekKey(dateStr) {
+    const d = parseLocalDate(dateStr);
+    const dow = d.getDay();
+    const diff = dow === 0 ? -6 : 1 - dow;
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diff);
+    return formatDate(mon);
+  }
+
+  function computeMemberPoints(member) {
+    const target = member && Number(member.target) >= 1 && Number(member.target) <= 7 ? Number(member.target) : 7;
+    const map = (member && state.checks && state.checks[member.id]) || {};
+    const weekCounts = {};
+    Object.keys(map).forEach((ds) => {
+      if (!map[ds] || !DATE_STR_RE.test(ds)) return;
+      const wk = getCheckWeekKey(ds);
+      weekCounts[wk] = (weekCounts[wk] || 0) + 1;
+    });
+    let basePts = 0, extraPts = 0, bonusPts = 0, totalChecks = 0, goalWeeks = 0;
+    const weeks = [];
+    Object.keys(weekCounts).sort().forEach((wk) => {
+      const c = weekCounts[wk];
+      const baseCount = Math.min(c, target);
+      const extraCount = Math.max(0, c - target);
+      const base = baseCount * SHOP_PTS_BASE;
+      const extra = extraCount * SHOP_PTS_EXTRA;
+      const bonus = c >= target ? SHOP_PTS_WEEK_BONUS : 0;
+      basePts += base;
+      extraPts += extra;
+      bonusPts += bonus;
+      totalChecks += c;
+      if (c >= target) goalWeeks++;
+      weeks.push({ weekStart: wk, count: c, target: target, base: base, extra: extra, bonus: bonus, total: base + extra + bonus });
+    });
+    const earned = basePts + extraPts + bonusPts;
+    const avatar = getAvatarState(member.id);
+    const spent = avatar.spent;
+    const balance = Math.max(0, earned - spent);
+    return {
+      earned: earned,
+      spent: spent,
+      balance: balance,
+      basePts: basePts,
+      extraPts: extraPts,
+      bonusPts: bonusPts,
+      totalChecks: totalChecks,
+      goalWeeks: goalWeeks,
+      weeks: weeks,
+      target: target,
+      avatar: avatar
+    };
+  }
+
+  /* ---------- 아바타 상태 · 저장 ---------- */
+  function getAvatarState(memberId) {
+    const raw = (state.avatars && state.avatars[memberId]) || {};
+    const eq = raw.equipped && typeof raw.equipped === "object" ? raw.equipped : {};
+    const equipped = {};
+    SHOP_EQUIP_CATS.forEach((cat) => {
+      const candidate = eq[cat];
+      const item = candidate ? SHOP_ITEM_BY_ID[candidate] : null;
+      equipped[cat] = item && item.cat === cat ? item.id : SHOP_FREE_DEFAULT[cat];
+    });
+    let ownedRaw = raw.owned;
+    let owned = [];
+    if (Array.isArray(ownedRaw)) owned = ownedRaw.slice();
+    else if (ownedRaw && typeof ownedRaw === "object") owned = Object.values(ownedRaw);
+    owned = owned.filter((id, idx, arr) => typeof id === "string" && SHOP_ITEM_BY_ID[id] && arr.indexOf(id) === idx);
+    return {
+      spent: Math.max(0, Number(raw.spent) || 0),
+      owned: owned,
+      equipped: equipped,
+      updatedAt: Number(raw.updatedAt) || 0
+    };
+  }
+
+  function isItemOwned(avatar, item) {
+    if (item.price === 0) return true;
+    return Boolean(avatar && avatar.owned.indexOf(item.id) !== -1);
+  }
+
+  function canEditAvatar(memberId) {
+    if (isMasterUnlocked()) return true;
+    const lm = getLoggedInMember();
+    return Boolean(lm && lm.id === memberId);
+  }
+
+  function getMinimeBubble(memberId, pts, avatar, previewItem) {
+    if (previewItem) return `이거 어때? ${previewItem.name}!`;
+    const ownedPaid = avatar ? avatar.owned.length : 0;
+    let pool;
+    if (ownedPaid === 0) pool = ["옷 좀 사줘...", "나도 꾸미고 싶다...", "누더기 그만 입고 싶어 ㅠㅠ", "오늘도 헝클머리..."];
+    else if (pts && pts.balance < 15) pool = ["공부하는 멋쟁이!", "다음 아이템이 기대돼!", "오늘도 인증 완료!"];
+    else pool = ["공부하는 멋쟁이!", "인증하고 포인트 모으자!", "오늘도 화이팅!", "뭐 살까 고민 중~"];
+    let h = 0;
+    const key = String(memberId || "") + ":" + ownedPaid;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 9973;
+    return pool[h % pool.length];
+  }
+
+  let shopToastTimer = null;
+  function showShopToast(msg) {
+    const el = document.getElementById("shopToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("is-visible");
+    if (shopToastTimer) clearTimeout(shopToastTimer);
+    shopToastTimer = setTimeout(() => {
+      el.classList.remove("is-visible");
+      shopToastTimer = null;
+    }, 2600);
+  }
+
+  let shopCategory = "all";
+  let shopSubTab = "items";
+  let shopReqSort = "popular";
+  let shopPreviewItemId = null;
+  let shopTargetId = sessionStorage.getItem("study:shopTargetId") || "";
+  let avatarModalMemberId = null;
+  let avatarModalCategory = "all";
+  let avatarModalPreviewItemId = null;
+
+  function getDisplayEquipped(memberId, previewItemId) {
+    const eq = memberId ? Object.assign({}, getAvatarState(memberId).equipped) : Object.assign({}, SHOP_FREE_DEFAULT);
+    if (previewItemId) {
+      const it = SHOP_ITEM_BY_ID[previewItemId];
+      if (it) eq[it.cat] = it.id;
+    }
+    return eq;
+  }
+
+  function getShopEditableMember() {
+    const members = getMembersList();
+    if (!members.length) return null;
+    if (isMasterUnlocked()) {
+      const id = shopTargetId || sessionStorage.getItem("study:shopTargetId") || sessionStorage.getItem("study:currentMemberId") || "";
+      let m = id ? members.find((x) => x.id === id) : null;
+      if (!m) {
+        const lm = getLoggedInMember();
+        m = lm ? members.find((x) => x.id === lm.id) : null;
+      }
+      if (!m) m = members[0];
+      return m;
+    }
+    return getLoggedInMember();
+  }
+
+  async function persistAvatar(memberId, avatar) {
+    const payload = {
+      spent: avatar.spent,
+      owned: avatar.owned,
+      equipped: avatar.equipped,
+      updatedAt: avatar.updatedAt
+    };
+    state.avatars[memberId] = payload;
+    try {
+      await fbRequest(`/avatars/${encodeURIComponent(memberId)}`, "PUT", payload);
+      return true;
+    } catch (e) {
+      console.error(e);
+      showShopToast("저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+      return false;
+    }
+  }
+
+  async function handleBuyItem(memberId, item) {
+    const member = getMembersList().find((m) => m.id === memberId);
+    if (!member || !item) return;
+    if (!canEditAvatar(memberId)) {
+      showShopToast("🔐 본인 4자리 비번으로 로그인해야 구매할 수 있어요!");
+      return;
+    }
+    const pts = computeMemberPoints(member);
+    const avatar = getAvatarState(memberId);
+    if (isItemOwned(avatar, item)) {
+      await handleEquipItem(memberId, item);
+      return;
+    }
+    if (pts.balance < item.price) {
+      showShopToast(`포인트가 부족해요! (${pts.balance}P / ${item.price}P)`);
+      return;
+    }
+    const prev = state.avatars[memberId];
+    const next = {
+      spent: avatar.spent + item.price,
+      owned: avatar.owned.concat([item.id]),
+      equipped: Object.assign({}, avatar.equipped, { [item.cat]: item.id }),
+      updatedAt: Date.now()
+    };
+    state.avatars[memberId] = next;
+    refreshShopUI();
+    showShopToast(`✨ 새 아이템 착용 완료! (${item.name})`);
+    const ok = await persistAvatar(memberId, next);
+    if (!ok) {
+      if (prev === undefined) delete state.avatars[memberId];
+      else state.avatars[memberId] = prev;
+      refreshShopUI();
+    }
+  }
+
+  async function handleEquipItem(memberId, item) {
+    if (!item) return;
+    const avatar = getAvatarState(memberId);
+    if (!isItemOwned(avatar, item)) return;
+    if (avatar.equipped[item.cat] === item.id) return;
+    if (!canEditAvatar(memberId)) {
+      showShopToast("🔐 본인 4자리 비번으로 로그인해야 착용할 수 있어요!");
+      return;
+    }
+    const prev = state.avatars[memberId];
+    const next = {
+      spent: avatar.spent,
+      owned: avatar.owned,
+      equipped: Object.assign({}, avatar.equipped, { [item.cat]: item.id }),
+      updatedAt: Date.now()
+    };
+    state.avatars[memberId] = next;
+    refreshShopUI();
+    showShopToast(`✨ ${item.name} 착용 완료!`);
+    const ok = await persistAvatar(memberId, next);
+    if (!ok) {
+      if (prev === undefined) delete state.avatars[memberId];
+      else state.avatars[memberId] = prev;
+      refreshShopUI();
+    }
+  }
+
+  function refreshShopUI() {
+    render();
+    if (avatarModalMemberId) renderAvatarModalContent();
+  }
+
+  /* ---------- 공용 UI 빌더 ---------- */
+  function buildMemberLoginButton(mem, onDone) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-ghost";
+    b.style.cssText = "padding:6px 10px; font-size:12.5px; white-space:nowrap; flex-shrink:0;";
+    b.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
+    b.addEventListener("click", () => {
+      requestUnlockMember(mem, () => {
+        sessionStorage.setItem("study:currentMemberId", mem.id);
+        onDone();
+      });
+    });
+    return b;
+  }
+
+  function buildPointsChips(pts) {
+    const wrap = document.createElement("div");
+    wrap.className = "shop-points-summary";
+    const mk = (txt, cls) => {
+      const s = document.createElement("span");
+      s.className = "shop-pt-chip" + (cls ? " " + cls : "");
+      s.textContent = txt;
+      return s;
+    };
+    wrap.appendChild(mk(`총 적립 ${pts.earned}P`));
+    wrap.appendChild(mk(`사용 ${pts.spent}P`));
+    wrap.appendChild(mk(`잔액 💰 ${pts.balance}P`, "balance"));
+    return wrap;
+  }
+
+  function buildPreviewNote(item, onCancel) {
+    const note = document.createElement("div");
+    note.className = "shop-preview-note";
+    const span = document.createElement("span");
+    span.textContent = `👀 미리 입어보는 중: ${item.name} (${item.price === 0 ? "무료" : item.price + "P"})`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "원래대로";
+    btn.addEventListener("click", onCancel);
+    note.appendChild(span);
+    note.appendChild(btn);
+    return note;
+  }
+
+  function buildShopCategoryTabs(scope) {
+    const wrap = document.createElement("div");
+    wrap.className = "shop-cat-tabs";
+    const cur = scope === "modal" ? avatarModalCategory : shopCategory;
+    SHOP_CATS.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shop-cat-tab" + (cur === cat.id ? " active" : "");
+      btn.textContent = cat.label;
+      btn.addEventListener("click", () => {
+        if (scope === "modal") {
+          avatarModalCategory = cat.id;
+          renderAvatarModalContent();
+        } else {
+          shopCategory = cat.id;
+          renderShop();
+        }
+      });
+      wrap.appendChild(btn);
+    });
+    return wrap;
+  }
+
+  function buildShopItemCard(item, memberId, opts) {
+    const avatar = opts.avatar || null;
+    const equippedMap = avatar ? avatar.equipped : SHOP_FREE_DEFAULT;
+    const owned = isItemOwned(avatar, item);
+    const equipped = equippedMap[item.cat] === item.id;
+    const isPreview = opts.previewItemId === item.id && !equipped;
+
+    const card = document.createElement("div");
+    card.className = "shop-item" + (equipped ? " is-equipped" : "") + (isPreview ? " is-preview" : "");
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "shop-item-thumb-wrap";
+    const canvas = document.createElement("canvas");
+    canvas.className = "shop-item-thumb";
+    renderMinimeToCanvas(canvas, getItemThumbEquipped(item), {
+      scale: 4,
+      transparentBg: item.cat !== "bg",
+      bgOnly: item.cat === "bg"
+    });
+    thumbWrap.appendChild(canvas);
+    card.appendChild(thumbWrap);
+
+    if (equipped) {
+      const b = document.createElement("span");
+      b.className = "shop-item-badge";
+      b.textContent = "착용중";
+      card.appendChild(b);
+    } else if (isPreview) {
+      const b = document.createElement("span");
+      b.className = "shop-item-badge preview";
+      b.textContent = "미리보기";
+      card.appendChild(b);
+    }
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "shop-item-name";
+    nameEl.textContent = item.name;
+    card.appendChild(nameEl);
+
+    const priceEl = document.createElement("div");
+    priceEl.className = "shop-item-price" + (item.price === 0 ? " free" : "");
+    priceEl.textContent = item.price === 0 ? "무료 기본" : `💰 ${item.price} P`;
+    card.appendChild(priceEl);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shop-item-btn";
+    if (equipped) {
+      btn.classList.add("equipped");
+      btn.textContent = "착용중 ✓";
+      btn.disabled = true;
+    } else if (!opts.editable || !memberId) {
+      btn.classList.add("login");
+      btn.textContent = "🔒 로그인 필요";
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showShopToast("🔐 로그인 후 착용·구매할 수 있어요!");
+      });
+    } else if (owned) {
+      btn.classList.add("equip");
+      btn.textContent = "착용하기";
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleEquipItem(memberId, item);
+      });
+    } else if (opts.balance < item.price) {
+      btn.classList.add("insufficient");
+      btn.textContent = `포인트 부족 (${item.price}P)`;
+      btn.disabled = true;
+    } else {
+      btn.classList.add("buy");
+      btn.textContent = `구매하기 · ${item.price}P`;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleBuyItem(memberId, item);
+      });
+    }
+    card.appendChild(btn);
+
+    const onPreview = () => {
+      if (typeof opts.onPreview === "function") opts.onPreview(item.id);
+    };
+    card.addEventListener("click", onPreview);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPreview(); }
+    });
+    return card;
+  }
+
+  /* ---------- 아바타 꾸미기 모달 ---------- */
+  function openAvatarModal(memberId) {
+    const member = getMembersList().find((m) => m.id === memberId);
+    if (!member) return;
+    avatarModalMemberId = memberId;
+    avatarModalCategory = "all";
+    avatarModalPreviewItemId = null;
+    renderAvatarModalContent();
+    const modal = document.getElementById("avatarModal");
+    if (modal) modal.classList.add("open");
+    const modalEl = modal ? modal.querySelector(".modal") : null;
+    if (modalEl) modalEl.scrollTop = 0;
+  }
+
+  function closeAvatarModal() {
+    avatarModalMemberId = null;
+    avatarModalPreviewItemId = null;
+    const modal = document.getElementById("avatarModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function renderAvatarModalContent() {
+    const body = document.getElementById("avatarModalBody");
+    if (!body || !avatarModalMemberId) return;
+    const member = getMembersList().find((m) => m.id === avatarModalMemberId);
+    if (!member) { closeAvatarModal(); return; }
+    const modalEl = body.closest(".modal");
+    const keepScroll = modalEl ? modalEl.scrollTop : 0;
+
+    const pts = computeMemberPoints(member);
+    const avatar = pts.avatar;
+    const editable = canEditAvatar(member.id);
+    const previewItem = avatarModalPreviewItemId ? SHOP_ITEM_BY_ID[avatarModalPreviewItemId] : null;
+
+    const titleEl = document.getElementById("avatarModalTitle");
+    if (titleEl) titleEl.textContent = `🧍 ${member.emoji || "🥒"} ${member.name}의 미니미`;
+
+    body.textContent = "";
+
+    // 큰 미리보기 + 말풍선 + 포인트 요약
+    const prevRow = document.createElement("div");
+    prevRow.className = "shop-preview-row";
+    const cw = document.createElement("div");
+    cw.className = "shop-preview-canvas-wrap";
+    const canvas = document.createElement("canvas");
+    canvas.className = "shop-minime-canvas";
+    renderMinimeToCanvas(canvas, getDisplayEquipped(member.id, avatarModalPreviewItemId), { scale: 6 });
+    cw.appendChild(canvas);
+    const info = document.createElement("div");
+    info.className = "shop-preview-info";
+    const bubble = document.createElement("div");
+    bubble.className = "shop-bubble";
+    bubble.textContent = getMinimeBubble(member.id, pts, avatar, previewItem);
+    info.appendChild(bubble);
+    info.appendChild(buildPointsChips(pts));
+    const breakdown = document.createElement("div");
+    breakdown.style.cssText = "font-size:10.5px; color:var(--ink-muted); font-weight:600; line-height:1.35;";
+    breakdown.textContent = `인증 ${pts.totalChecks}회 · 목표 달성 ${pts.goalWeeks}주 (기본 ${pts.basePts}P + 초과 ${pts.extraPts}P + 주간 보너스 ${pts.bonusPts}P)`;
+    info.appendChild(breakdown);
+    prevRow.appendChild(cw);
+    prevRow.appendChild(info);
+    body.appendChild(prevRow);
+
+    if (previewItem) {
+      body.appendChild(buildPreviewNote(previewItem, () => {
+        avatarModalPreviewItemId = null;
+        renderAvatarModalContent();
+      }));
+    }
+
+    if (!editable) {
+      const gate = document.createElement("div");
+      gate.className = "avatar-gate";
+      const gt = document.createElement("div");
+      gt.className = "avatar-gate-title";
+      gt.textContent = `🔐 ${member.name} 님의 미니미를 꾸미려면 본인 4자리 비번이 필요해요!`;
+      const gs = document.createElement("div");
+      gs.className = "avatar-gate-sub";
+      gs.textContent = "구경·미리보기는 누구나 가능하고, 구매·착용·변경은 본인 로그인 또는 관리자 모드에서 할 수 있어요.";
+      const gb = document.createElement("button");
+      gb.type = "button";
+      gb.className = "avatar-gate-btn";
+      gb.textContent = "🔑 비번 입력하고 꾸미기";
+      gb.addEventListener("click", () => {
+        requestUnlockMember(member, () => {
+          renderAvatarModalContent();
+        });
+      });
+      gate.appendChild(gt);
+      gate.appendChild(gs);
+      gate.appendChild(gb);
+      body.appendChild(gate);
+    }
+
+    body.appendChild(buildShopCategoryTabs("modal"));
+
+    const grid = document.createElement("div");
+    grid.className = "shop-grid";
+    const items = SHOP_ITEMS.filter((it) => avatarModalCategory === "all" || it.cat === avatarModalCategory);
+    items.forEach((item) => {
+      grid.appendChild(buildShopItemCard(item, member.id, {
+        previewItemId: avatarModalPreviewItemId,
+        editable: editable,
+        balance: pts.balance,
+        avatar: avatar,
+        onPreview: (id) => {
+          avatarModalPreviewItemId = avatarModalPreviewItemId === id ? null : id;
+          renderAvatarModalContent();
+        }
+      }));
+    });
+    body.appendChild(grid);
+
+    if (modalEl) modalEl.scrollTop = keepScroll;
+  }
+
+  /* ---------- 🛍️ 포인트 상점 탭 ---------- */
+  function renderShopSubtabsState() {
+    const bItems = document.getElementById("shopSubTabItems");
+    const bReq = document.getElementById("shopSubTabRequests");
+    if (bItems) {
+      bItems.classList.toggle("active", shopSubTab === "items");
+      bItems.setAttribute("aria-selected", shopSubTab === "items" ? "true" : "false");
+    }
+    if (bReq) {
+      bReq.classList.toggle("active", shopSubTab === "requests");
+      bReq.setAttribute("aria-selected", shopSubTab === "requests" ? "true" : "false");
+    }
+  }
+
+  function renderShopHero() {
+    const hero = document.getElementById("shopHero");
+    if (!hero) return;
+    hero.textContent = "";
+    const target = getShopEditableMember();
+    const previewItem = shopPreviewItemId ? SHOP_ITEM_BY_ID[shopPreviewItemId] : null;
+
+    if (!target) {
+      const gate = document.createElement("div");
+      gate.className = "shop-login-gate";
+      const t = document.createElement("div");
+      t.className = "shop-login-gate-title";
+      t.textContent = "🛍️ 로그인하고 내 미니미를 꾸며 보세요!";
+      const s = document.createElement("div");
+      s.className = "shop-login-gate-sub";
+      s.textContent = "인증으로 모은 포인트로 옷·머리·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
+      gate.appendChild(t);
+      gate.appendChild(s);
+      const row = document.createElement("div");
+      row.className = "shop-login-members";
+      getMembersList().forEach((mem) => {
+        row.appendChild(buildMemberLoginButton(mem, () => {
+          sessionStorage.setItem("study:currentMemberId", mem.id);
+          render();
+          updateQuizAuthUI();
+        }));
+      });
+      gate.appendChild(row);
+      hero.appendChild(gate);
+
+      // 비로그인 미리보기 (기본 누더기 + 선택한 아이템 미리 입혀보기)
+      const prevRow = document.createElement("div");
+      prevRow.className = "shop-preview-row";
+      prevRow.style.marginTop = "10px";
+      const cw = document.createElement("div");
+      cw.className = "shop-preview-canvas-wrap";
+      const canvas = document.createElement("canvas");
+      canvas.className = "shop-minime-canvas";
+      renderMinimeToCanvas(canvas, getDisplayEquipped(null, shopPreviewItemId), { scale: 6 });
+      cw.appendChild(canvas);
+      const info = document.createElement("div");
+      info.className = "shop-preview-info";
+      const bubble = document.createElement("div");
+      bubble.className = "shop-bubble";
+      bubble.textContent = "로그인하면 내 미니미가 시작돼요! 누구나 미리 입혀볼 수 있어요.";
+      info.appendChild(bubble);
+      prevRow.appendChild(cw);
+      prevRow.appendChild(info);
+      hero.appendChild(prevRow);
+      if (previewItem) {
+        hero.appendChild(buildPreviewNote(previewItem, () => {
+          shopPreviewItemId = null;
+          renderShop();
+        }));
+      }
+      return;
+    }
+
+    const pts = computeMemberPoints(target);
+    const avatar = pts.avatar;
+
+    const top = document.createElement("div");
+    top.className = "shop-hero-top";
+    const title = document.createElement("div");
+    title.className = "shop-hero-title";
+    title.textContent = `${target.emoji || "🥒"} ${target.name}의 미니미${isMasterUnlocked() ? " (관리자)" : ""}`;
+    top.appendChild(title);
+    if (isMasterUnlocked()) {
+      const sel = document.createElement("select");
+      sel.className = "shop-member-select";
+      sel.setAttribute("aria-label", "꾸밀 멤버 선택");
+      getMembersList().forEach((mem) => {
+        const o = document.createElement("option");
+        o.value = mem.id;
+        o.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
+        if (mem.id === target.id) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => {
+        shopTargetId = sel.value;
+        sessionStorage.setItem("study:shopTargetId", shopTargetId);
+        shopPreviewItemId = null;
+        renderShop();
+      });
+      top.appendChild(sel);
+    } else {
+      const sw = document.createElement("button");
+      sw.type = "button";
+      sw.className = "req-mini-btn";
+      sw.textContent = "🔄 계정 전환";
+      sw.addEventListener("click", () => {
+        sessionStorage.removeItem("study:currentMemberId");
+        getMembersList().forEach((m) => sessionStorage.removeItem(`study:unlocked:${m.id}`));
+        shopPreviewItemId = null;
+        shopTargetId = "";
+        sessionStorage.removeItem("study:shopTargetId");
+        render();
+        updateQuizAuthUI();
+      });
+      top.appendChild(sw);
+    }
+    hero.appendChild(top);
+
+    const prevRow = document.createElement("div");
+    prevRow.className = "shop-preview-row";
+    const cw = document.createElement("div");
+    cw.className = "shop-preview-canvas-wrap";
+    const canvas = document.createElement("canvas");
+    canvas.className = "shop-minime-canvas";
+    renderMinimeToCanvas(canvas, getDisplayEquipped(target.id, shopPreviewItemId), { scale: 6 });
+    cw.appendChild(canvas);
+    const info = document.createElement("div");
+    info.className = "shop-preview-info";
+    const bubble = document.createElement("div");
+    bubble.className = "shop-bubble";
+    bubble.textContent = getMinimeBubble(target.id, pts, avatar, previewItem);
+    info.appendChild(bubble);
+    info.appendChild(buildPointsChips(pts));
+    const sub = document.createElement("div");
+    sub.style.cssText = "font-size:10.5px; color:var(--ink-muted); font-weight:600; line-height:1.35;";
+    sub.textContent = `인증 ${pts.totalChecks}회 · 목표 달성 ${pts.goalWeeks}주 (기본 ${pts.basePts}P + 초과 ${pts.extraPts}P + 주간 보너스 ${pts.bonusPts}P)`;
+    info.appendChild(sub);
+    prevRow.appendChild(cw);
+    prevRow.appendChild(info);
+    hero.appendChild(prevRow);
+
+    if (previewItem) {
+      hero.appendChild(buildPreviewNote(previewItem, () => {
+        shopPreviewItemId = null;
+        renderShop();
+      }));
+    }
+  }
+
+  function renderShopItems() {
+    const tabsEl = document.getElementById("shopCatTabs");
+    const grid = document.getElementById("shopItemsGrid");
+    const countEl = document.getElementById("shopItemsCount");
+    if (!tabsEl || !grid) return;
+    const tabsBuilt = buildShopCategoryTabs("shop");
+    tabsEl.textContent = "";
+    while (tabsBuilt.firstChild) tabsEl.appendChild(tabsBuilt.firstChild);
+
+    const target = getShopEditableMember();
+    const pts = target ? computeMemberPoints(target) : null;
+    const avatar = target ? pts.avatar : null;
+    const items = SHOP_ITEMS.filter((it) => shopCategory === "all" || it.cat === shopCategory);
+    if (countEl) countEl.textContent = `${items.length}개 아이템 · 총 ${SHOP_ITEMS.length}개`;
+    grid.textContent = "";
+    items.forEach((item) => {
+      grid.appendChild(buildShopItemCard(item, target ? target.id : null, {
+        previewItemId: shopPreviewItemId,
+        editable: Boolean(target),
+        balance: pts ? pts.balance : 0,
+        avatar: avatar,
+        onPreview: (id) => {
+          shopPreviewItemId = shopPreviewItemId === id ? null : id;
+          renderShop();
+        }
+      }));
+    });
+  }
+
+  function renderShopFriends() {
+    const row = document.getElementById("shopFriendsRow");
+    if (!row) return;
+    row.textContent = "";
+    const list = getMembersList().map((m) => ({ m: m, pts: computeMemberPoints(m) }));
+    list.sort((a, b) => b.pts.balance - a.pts.balance || String(a.m.name).localeCompare(String(b.m.name)));
+    list.forEach(({ m, pts }) => {
+      const tile = document.createElement("div");
+      tile.className = "shop-friend";
+      tile.setAttribute("role", "button");
+      tile.tabIndex = 0;
+      tile.title = `${m.name} 미니미 구경·꾸미기`;
+      const wrap = document.createElement("div");
+      wrap.className = "shop-friend-canvas-wrap";
+      const cv = document.createElement("canvas");
+      cv.className = "shop-minime-canvas";
+      renderMinimeToCanvas(cv, pts.avatar.equipped, { scale: 3 });
+      wrap.appendChild(cv);
+      const nm = document.createElement("div");
+      nm.className = "shop-friend-name";
+      nm.textContent = `${m.emoji || "🥒"} ${m.name}`;
+      const pt = document.createElement("div");
+      pt.className = "shop-friend-pts";
+      pt.textContent = `💰 ${pts.balance}P`;
+      tile.appendChild(wrap);
+      tile.appendChild(nm);
+      tile.appendChild(pt);
+      tile.addEventListener("click", () => openAvatarModal(m.id));
+      tile.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAvatarModal(m.id); }
+      });
+      row.appendChild(tile);
+    });
+  }
+
+  /* ---------- 💡 희망물품 리퀘스트 ---------- */
+  const REQ_STATUS = {
+    pending: { label: "대기중", cls: "st-pending" },
+    review: { label: "검토중", cls: "st-review" },
+    released: { label: "출시 완료", cls: "st-released" },
+    hold: { label: "보류", cls: "st-hold" }
+  };
+  const REQ_CAT_LABEL = { outfit: "옷", hair: "머리", hat: "모자·안경", acc: "소품·펫", bg: "배경", etc: "기타" };
+
+  function getRequestActor() {
+    const m = getLoggedInMember();
+    if (m) return { memberId: m.id, name: m.name, emoji: m.emoji || "🥒", isAdmin: isMasterUnlocked() };
+    if (isMasterUnlocked()) return { memberId: "master", name: "관리자", emoji: "👑", isAdmin: true };
+    return null;
+  }
+
+  function getRequestList() {
+    const raw = state.itemRequests && typeof state.itemRequests === "object" ? state.itemRequests : {};
+    return Object.keys(raw).map((k) => {
+      const r = raw[k] || {};
+      const votes = r.votes && typeof r.votes === "object" ? r.votes : {};
+      const voteCount = Object.keys(votes).filter((k2) => votes[k2]).length;
+      return {
+        id: k,
+        memberId: r.memberId || "",
+        name: r.name || "스터디원",
+        emoji: r.emoji || "🥒",
+        category: REQ_CAT_LABEL[r.category] ? r.category : "etc",
+        itemName: r.itemName || "",
+        note: r.note || "",
+        status: REQ_STATUS[r.status] ? r.status : "pending",
+        votes: votes,
+        voteCount: voteCount,
+        createdAt: Number(r.createdAt) || 0,
+        updatedAt: Number(r.updatedAt) || 0
+      };
+    }).filter((r) => r.itemName);
+  }
+
+  function renderShopRequests() {
+    const actor = getRequestActor();
+    const gate = document.getElementById("reqLoginGate");
+    const form = document.getElementById("reqForm");
+    const authorEl = document.getElementById("reqFormAuthor");
+    if (gate && form) {
+      if (actor) {
+        gate.style.display = "none";
+        form.style.display = "flex";
+      } else {
+        gate.style.display = "flex";
+        form.style.display = "none";
+        const listEl = document.getElementById("reqLoginMemberList");
+        if (listEl) {
+          listEl.textContent = "";
+          getMembersList().forEach((mem) => {
+            listEl.appendChild(buildMemberLoginButton(mem, () => {
+              sessionStorage.setItem("study:currentMemberId", mem.id);
+              render();
+            }));
+          });
+        }
+      }
+    }
+    if (authorEl) authorEl.textContent = actor ? `작성자: ${actor.emoji} ${actor.name}` : "";
+
+    const pills = document.getElementById("reqSortPills");
+    if (pills) {
+      pills.querySelectorAll("[data-req-sort]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.reqSort === shopReqSort);
+      });
+    }
+
+    const listEl = document.getElementById("reqList");
+    const countSub = document.getElementById("reqCountSub");
+    if (!listEl) return;
+    const list = getRequestList();
+    if (countSub) countSub.textContent = `${list.length}건`;
+    list.sort((a, b) => shopReqSort === "popular"
+      ? (b.voteCount - a.voteCount || b.createdAt - a.createdAt)
+      : (b.createdAt - a.createdAt));
+    listEl.textContent = "";
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.className = "req-empty";
+      empty.textContent = "아직 희망물품 리퀘스트가 없어요. 갖고 싶은 아이디어를 첫 번째로 올려 보세요! 💡";
+      listEl.appendChild(empty);
+      return;
+    }
+    list.forEach((req) => listEl.appendChild(buildRequestCard(req, actor)));
+  }
+
+  function buildRequestCard(req, actor) {
+    const card = document.createElement("div");
+    card.className = "req-card" + (req.status === "released" ? " is-done" : "");
+
+    const top = document.createElement("div");
+    top.className = "req-card-top";
+    const catPill = document.createElement("span");
+    catPill.className = "req-cat-pill";
+    catPill.textContent = REQ_CAT_LABEL[req.category] || "기타";
+    const status = REQ_STATUS[req.status] || REQ_STATUS.pending;
+    const badge = document.createElement("span");
+    badge.className = "req-status-badge " + status.cls;
+    badge.textContent = status.label;
+    top.appendChild(catPill);
+    top.appendChild(badge);
+    card.appendChild(top);
+
+    const title = document.createElement("div");
+    title.className = "req-title";
+    title.textContent = req.itemName;
+    card.appendChild(title);
+
+    if (req.note) {
+      const note = document.createElement("div");
+      note.className = "req-note";
+      note.textContent = req.note;
+      card.appendChild(note);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "req-meta";
+    const author = document.createElement("span");
+    author.textContent = `${req.emoji} ${req.name}`;
+    meta.appendChild(author);
+    if (req.createdAt) {
+      const date = document.createElement("span");
+      date.textContent = formatShortDate(formatDate(new Date(req.createdAt)));
+      meta.appendChild(date);
+    }
+    card.appendChild(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "req-actions";
+    const voted = Boolean(actor && req.votes && req.votes[actor.memberId]);
+    const voteBtn = document.createElement("button");
+    voteBtn.type = "button";
+    voteBtn.className = "req-vote-btn" + (voted ? " voted" : "");
+    voteBtn.textContent = `👍 ${req.voteCount}`;
+    voteBtn.setAttribute("aria-label", `공감 ${req.voteCount}개${voted ? " (누름)" : ""}`);
+    voteBtn.addEventListener("click", () => toggleRequestVote(req.id));
+    actions.appendChild(voteBtn);
+
+    const isAdmin = isMasterUnlocked();
+    const isOwner = Boolean(actor && actor.memberId === req.memberId);
+    if (isOwner || isAdmin) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "req-mini-btn del";
+      del.textContent = "🗑️ 삭제";
+      del.addEventListener("click", () => deleteRequestItem(req));
+      actions.appendChild(del);
+    }
+    if (isAdmin) {
+      const sel = document.createElement("select");
+      sel.className = "req-status-select";
+      sel.setAttribute("aria-label", "리퀘스트 상태 변경");
+      Object.keys(REQ_STATUS).forEach((st) => {
+        const o = document.createElement("option");
+        o.value = st;
+        o.textContent = `상태: ${REQ_STATUS[st].label}`;
+        if (st === req.status) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => updateRequestStatus(req.id, sel.value));
+      actions.appendChild(sel);
+    }
+    card.appendChild(actions);
+    return card;
+  }
+
+  function toggleRequestVote(reqId) {
+    const actor = getRequestActor();
+    if (!actor) {
+      showShopToast("🔐 로그인 후 공감(👍)을 누를 수 있어요!");
+      return;
+    }
+    const raw = state.itemRequests && state.itemRequests[reqId];
+    if (!raw) return;
+    const votes = Object.assign({}, raw.votes && typeof raw.votes === "object" ? raw.votes : {});
+    const nowVoted = !votes[actor.memberId];
+    const now = Date.now();
+    if (nowVoted) votes[actor.memberId] = true;
+    else delete votes[actor.memberId];
+    state.itemRequests[reqId] = Object.assign({}, raw, { votes: votes, updatedAt: now });
+    renderShopRequests();
+    const path = `/itemRequests/${encodeURIComponent(reqId)}/votes/${encodeURIComponent(actor.memberId)}`;
+    (nowVoted ? fbRequest(path, "PUT", true) : fbRequest(path, "DELETE")).catch((e) => {
+      console.error(e);
+      showShopToast("공감 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  async function updateRequestStatus(reqId, status) {
+    if (!isMasterUnlocked()) return;
+    const raw = state.itemRequests && state.itemRequests[reqId];
+    if (!raw || !REQ_STATUS[status]) return;
+    const now = Date.now();
+    state.itemRequests[reqId] = Object.assign({}, raw, { status: status, updatedAt: now });
+    renderShopRequests();
+    showShopToast(`상태를 '${REQ_STATUS[status].label}'(으)로 바꿨어요!`);
+    try {
+      await fbRequest(`/itemRequests/${encodeURIComponent(reqId)}`, "PATCH", { status: status, updatedAt: now });
+    } catch (e) {
+      console.error(e);
+      showShopToast("상태 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  async function deleteRequestItem(req) {
+    const actor = getRequestActor();
+    const isAdmin = isMasterUnlocked();
+    const isOwner = Boolean(actor && actor.memberId === req.memberId);
+    if (!isOwner && !isAdmin) return;
+    if (typeof window.confirm === "function" && !window.confirm(`'${req.itemName}' 리퀘스트를 삭제할까요?`)) return;
+    delete state.itemRequests[req.id];
+    renderShopRequests();
+    showShopToast("🗑️ 리퀘스트를 삭제했어요.");
+    try {
+      await fbRequest(`/itemRequests/${encodeURIComponent(req.id)}`, "DELETE");
+    } catch (e) {
+      console.error(e);
+      showShopToast("삭제 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  async function submitRequestForm() {
+    const actor = getRequestActor();
+    const errEl = document.getElementById("reqFormErr");
+    const nameInput = document.getElementById("reqNameInput");
+    const noteInput = document.getElementById("reqNoteInput");
+    const catInput = document.getElementById("reqCatInput");
+    if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+    if (!actor) {
+      showShopToast("🔐 로그인 후 리퀘스트를 올릴 수 있어요!");
+      return;
+    }
+    const itemName = (nameInput.value || "").trim();
+    const note = (noteInput.value || "").trim();
+    const category = REQ_CAT_LABEL[catInput.value] ? catInput.value : "etc";
+    if (!itemName) {
+      if (errEl) { errEl.textContent = "원하는 아이템 이름을 입력해 주세요."; errEl.style.display = "block"; }
+      nameInput.focus();
+      return;
+    }
+    const now = Date.now();
+    const id = `req_${now}_${Math.random().toString(36).slice(2, 6)}`;
+    const req = {
+      id: id,
+      memberId: actor.memberId,
+      name: actor.name,
+      emoji: actor.emoji,
+      category: category,
+      itemName: itemName.slice(0, 40),
+      note: note.slice(0, 200),
+      status: "pending",
+      votes: {},
+      createdAt: now,
+      updatedAt: now
+    };
+    if (!state.itemRequests || typeof state.itemRequests !== "object") state.itemRequests = {};
+    state.itemRequests[id] = req;
+    nameInput.value = "";
+    noteInput.value = "";
+    shopReqSort = "recent";
+    renderShopRequests();
+    const pills = document.getElementById("reqSortPills");
+    if (pills) pills.querySelectorAll("[data-req-sort]").forEach((b) => b.classList.toggle("active", b.dataset.reqSort === shopReqSort));
+    showShopToast("💡 희망물품 리퀘스트를 올렸어요!");
+    try {
+      await fbRequest(`/itemRequests/${encodeURIComponent(id)}`, "PUT", req);
+    } catch (e) {
+      console.error(e);
+      delete state.itemRequests[id];
+      renderShopRequests();
+      showShopToast("리퀘스트 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  function renderShop() {
+    renderShopHero();
+    renderShopSubtabsState();
+    const itemsPanel = document.getElementById("shopItemsPanel");
+    const reqPanel = document.getElementById("shopRequestsPanel");
+    if (itemsPanel) itemsPanel.style.display = shopSubTab === "items" ? "block" : "none";
+    if (reqPanel) reqPanel.style.display = shopSubTab === "requests" ? "block" : "none";
+    if (shopSubTab === "items") renderShopItems();
+    else renderShopRequests();
+    renderShopFriends();
+  }
+
+  // 이벤트 바인딩 (상점/모달/리퀘스트)
+  document.getElementById("navShopBtn")?.addEventListener("click", () => setMainMode("shop"));
+  document.getElementById("closeAvatarModalBtn")?.addEventListener("click", closeAvatarModal);
+  document.getElementById("avatarModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "avatarModal") closeAvatarModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.getElementById("avatarModal")?.classList.contains("open")) {
+      closeAvatarModal();
+    }
+  });
+  document.getElementById("shopSubtabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-shop-subtab]");
+    if (!btn) return;
+    shopSubTab = btn.dataset.shopSubtab === "requests" ? "requests" : "items";
+    renderShop();
+  });
+  document.getElementById("reqSortPills")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-req-sort]");
+    if (!btn) return;
+    shopReqSort = btn.dataset.reqSort === "recent" ? "recent" : "popular";
+    renderShopRequests();
+  });
+  document.getElementById("reqSubmitBtn")?.addEventListener("click", submitRequestForm);
+  document.getElementById("reqNameInput")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submitRequestForm(); }
+  });
+
+  // 검증용(읽기 전용) 디버그 훅
+  window.__shopDebug = {
+    SHOP_ITEMS: SHOP_ITEMS,
+    SHOP_CATS: SHOP_CATS,
+    computeMemberPoints: computeMemberPoints,
+    getAvatarState: getAvatarState,
+    getShopEditableMember: getShopEditableMember,
+    getRequestList: getRequestList,
+    drawMinime: drawMinime,
+    renderMinimeToCanvas: renderMinimeToCanvas,
+    openAvatarModal: openAvatarModal,
+    closeAvatarModal: closeAvatarModal
+  };
+
   render();
   syncFromServer();
   setInterval(syncFromServer, 12000);
@@ -6430,6 +9083,7 @@
     if (!document.hidden) syncFromServer();
   });
   if (mainMode === "quiz") setMainMode("quiz");
+  else if (mainMode === "shop") setMainMode("shop");
 })();
 </script>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
