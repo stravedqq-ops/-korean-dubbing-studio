@@ -2651,7 +2651,7 @@
   .minime-box.is-poor { border-style: dashed; border-color: #cfb799; }
   .minime-box.is-met { border-color: #f4b0cc; }
 
-  /* 도트 미니미 이미지 레이어 스택 (80×80 도트 → pixelated 렌더링) */
+  /* 도트 미니미 이미지 레이어 스택 (160×160 도트 → pixelated 렌더링) */
   .minime-stack {
     position: relative;
     display: block;
@@ -3529,6 +3529,7 @@
           <select class="req-select" id="reqCatInput" aria-label="희망 카테고리">
             <option value="outfit">옷</option>
             <option value="hair">머리</option>
+            <option value="face">표정</option>
             <option value="hat">모자·안경</option>
             <option value="acc">소품·펫</option>
             <option value="bg">배경</option>
@@ -7175,12 +7176,13 @@
     { id: "all", label: "전체" },
     { id: "outfit", label: "옷" },
     { id: "hair", label: "머리" },
+    { id: "face", label: "표정" },
     { id: "hat", label: "모자·안경" },
     { id: "acc", label: "소품·펫" },
     { id: "bg", label: "배경" }
   ];
-  const SHOP_EQUIP_CATS = ["hair", "outfit", "hat", "acc", "bg"];
-  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", hat: "hat_none", acc: "acc_none", bg: "bg_alley" };
+  const SHOP_EQUIP_CATS = ["hair", "outfit", "face", "hat", "acc", "bg"];
+  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", face: "face_default", hat: "hat_none", acc: "acc_none", bg: "bg_alley" };
 
   const SHOP_ITEMS = [
     // 머리
@@ -7191,16 +7193,34 @@
     { id: "hair_twintail", cat: "hair", name: "양갈래", price: 30 },
     { id: "hair_pink", cat: "hair", name: "핑크 아이돌 헤어", price: 45 },
     { id: "hair_gold", cat: "hair", name: "금발 슈퍼스타", price: 60 },
+    // 표정 (얼굴 오버레이 · 2026-12-29 신설)
+    { id: "face_default", cat: "face", name: "기본 미소", price: 0 },
+    { id: "face_wink", cat: "face", name: "상큼 윙크", price: 20 },
+    { id: "face_sleepy", cat: "face", name: "졸린 반눈", price: 20 },
+    { id: "face_blank", cat: "face", name: "멍때림·현타", price: 20 },
+    { id: "face_cry", cat: "face", name: "서러운 울먹 눈물", price: 25 },
+    { id: "face_pout", cat: "face", name: "삐짐 볼빵빵", price: 25 },
+    { id: "face_laugh", cat: "face", name: "활짝 웃음", price: 30 },
+    { id: "face_sparkle", cat: "face", name: "열공 반짝눈", price: 35 },
     // 옷
     { id: "outfit_ragged", cat: "outfit", name: "누더기 옷", price: 0 },
+    { id: "outfit_beggar_cape", cat: "outfit", name: "넝마 망토 & 거적 옷", price: 15 },
     { id: "outfit_white", cat: "outfit", name: "기본 흰티", price: 20 },
+    { id: "outfit_beggar_sack", cat: "outfit", name: "마대자루 원피스", price: 20 },
     { id: "outfit_green", cat: "outfit", name: "오이 그린 맨투맨", price: 35 },
+    { id: "outfit_sporty_zip", cat: "outfit", name: "민트 후드 집업 체육복", price: 40 },
     { id: "outfit_hoodie", cat: "outfit", name: "포근한 후드티", price: 45 },
+    { id: "outfit_tracksuit", cat: "outfit", name: "레트로 트레이닝 져지", price: 45 },
     { id: "outfit_check", cat: "outfit", name: "체크 셔츠", price: 50 },
+    { id: "outfit_tennis", cat: "outfit", name: "테니스 운동복 세트", price: 55 },
+    { id: "outfit_varsity", cat: "outfit", name: "캠퍼스 야구 점퍼", price: 65 },
     { id: "outfit_uniform", cat: "outfit", name: "학생 교복", price: 70 },
+    { id: "outfit_hanbok_saekdong", cat: "outfit", name: "파스텔 색동 한복", price: 95 },
     { id: "outfit_suit", cat: "outfit", name: "깔끔한 정장", price: 100 },
+    { id: "outfit_hanbok_scholar", cat: "outfit", name: "조선 선비 도포", price: 110 },
     { id: "outfit_hanbok", cat: "outfit", name: "파스텔 한복", price: 130 },
     { id: "outfit_princess", cat: "outfit", name: "프린세스 드레스", price: 150 },
+    { id: "outfit_hanbok_royal", cat: "outfit", name: "앙증 곤룡포", price: 180 },
     { id: "outfit_royal", cat: "outfit", name: "황금 망토 로열 세트", price: 220 },
     // 모자·안경
     { id: "hat_none", cat: "hat", name: "없음", price: 0 },
@@ -7217,7 +7237,11 @@
     // 소품·펫
     { id: "acc_none", cat: "acc", name: "없음", price: 0 },
     { id: "acc_twig", cat: "acc", name: "마른 나뭇가지", price: 10 },
+    { id: "acc_tin_can", cat: "acc", name: "동전 3개 든 찌그러진 깡통", price: 15 },
+    { id: "acc_cardboard", cat: "acc", name: "쭈굴 골판지·신문지", price: 15 },
     { id: "acc_pencil", cat: "acc", name: "연필", price: 20 },
+    { id: "acc_bundle", cat: "acc", name: "낡은 천 보따리", price: 20 },
+    { id: "acc_wood_staff", cat: "acc", name: "거지 나무 지팡이", price: 20 },
     { id: "acc_coffee", cat: "acc", name: "아메리카노", price: 30 },
     { id: "acc_book", cat: "acc", name: "영어 단어책", price: 40 },
     { id: "acc_cucumber", cat: "acc", name: "반짝 오이봉", price: 60 },
@@ -7227,11 +7251,16 @@
     { id: "acc_goldcucumber", cat: "acc", name: "황금 오이", price: 200 },
     // 배경
     { id: "bg_alley", cat: "bg", name: "칙칙한 골목", price: 0 },
+    { id: "bg_street", cat: "bg", name: "길바닥", price: 15 },
     { id: "bg_mint", cat: "bg", name: "민트 바탕", price: 20 },
     { id: "bg_sky", cat: "bg", name: "맑은 하늘", price: 30 },
     { id: "bg_pink", cat: "bg", name: "파스텔 핑크", price: 30 },
+    { id: "bg_korean_living", cat: "bg", name: "전형적인 한국 거실", price: 45 },
     { id: "bg_room", cat: "bg", name: "아늑한 방", price: 55 },
+    { id: "bg_studycafe", cat: "bg", name: "스터디카페", price: 60 },
+    { id: "bg_starbucks", cat: "bg", name: "스타벅스 감성 카페", price: 70 },
     { id: "bg_cherry", cat: "bg", name: "벚꽃 정원", price: 80 },
+    { id: "bg_hanok", cat: "bg", name: "한옥마을", price: 85 },
     { id: "bg_stars", cat: "bg", name: "별빛 밤하늘", price: 100 },
     { id: "bg_xmas", cat: "bg", name: "크리스마스 트리방", price: 120 },
     { id: "bg_rainbow", cat: "bg", name: "무지개 스테이지", price: 180 }
@@ -7240,14 +7269,15 @@
   SHOP_ITEMS.forEach((it) => { SHOP_ITEM_BY_ID[it.id] = it; });
 
   /* ---------- 🎨 도트 미니미 이미지 레이어 렌더러 ---------- */
-  // 모든 레이어는 80×80 도트 그리드를 NEAREST로 240×240 WebP(무손실)에 담아 두었다.
+  // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_LAYER_STACK = ["outfit", "hair", "hat", "acc"]; // 배경 다음으로 아래→위 순서
+  const AVATAR_ASSET_VERSION = "v3-160";   // 2026-12-29 고선명 160×160 · 신규 아이템 캐시 버스팅
+  const AVATAR_LAYER_STACK = ["outfit", "hair", "face", "hat", "acc"]; // 배경 다음으로 아래→위 순서 (표정은 머리 위·모자 아래)
   const avatarImgCache = {};
 
   function avatarAssetUrl(id) {
-    return AVATAR_ASSET_DIR + encodeURIComponent(id) + ".webp";
+    return AVATAR_ASSET_DIR + encodeURIComponent(id) + ".webp?v=" + AVATAR_ASSET_VERSION;
   }
 
   function preloadAvatarAssets() {
@@ -7309,6 +7339,7 @@
     const eq = {
       hair: SHOP_FREE_DEFAULT.hair,
       outfit: SHOP_FREE_DEFAULT.outfit,
+      face: SHOP_FREE_DEFAULT.face,
       hat: SHOP_FREE_DEFAULT.hat,
       acc: SHOP_FREE_DEFAULT.acc,
       bg: SHOP_FREE_DEFAULT.bg
@@ -7853,7 +7884,7 @@
       t.textContent = "🛍️ 로그인하고 내 미니미를 꾸며 보세요!";
       const s = document.createElement("div");
       s.className = "shop-login-gate-sub";
-      s.textContent = "인증으로 모은 포인트로 옷·머리·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
+      s.textContent = "인증으로 모은 포인트로 옷·머리·표정·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
       gate.appendChild(t);
       gate.appendChild(s);
       const row = document.createElement("div");
@@ -8043,7 +8074,7 @@
     released: { label: "출시 완료", cls: "st-released" },
     hold: { label: "보류", cls: "st-hold" }
   };
-  const REQ_CAT_LABEL = { outfit: "옷", hair: "머리", hat: "모자·안경", acc: "소품·펫", bg: "배경", etc: "기타" };
+  const REQ_CAT_LABEL = { outfit: "옷", hair: "머리", face: "표정", hat: "모자·안경", acc: "소품·펫", bg: "배경", etc: "기타" };
 
   function getRequestActor() {
     const m = getLoggedInMember();
