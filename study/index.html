@@ -2609,12 +2609,12 @@
   }
 
   /* ============================================================
-     🧍 픽셀 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
+     🧍 도트 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
      ============================================================ */
-  /* 카드 2열 본문: 왼쪽 픽셀 미니미 + 💰 NP / 오른쪽 기존 내용 */
+  /* 카드 2열 본문: 왼쪽 도트 미니미 + 💰 NP / 오른쪽 기존 내용 */
   .goal-card-body {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 80px minmax(0, 1fr);
     gap: 9px;
     align-items: start;
     min-width: 0;
@@ -2634,30 +2634,48 @@
   }
   .minime-box {
     position: relative;
-    width: 72px;
-    height: 72px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line);
-    background: #f7fbf8;
+    width: 80px;
+    height: 80px;
+    border-radius: 18px;
+    border: 2px solid #f1d9bd;
+    background: linear-gradient(160deg, #fffaf3 0%, #fdeede 100%);
     overflow: hidden;
     cursor: pointer;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 2px 6px rgba(31, 74, 54, 0.08);
+    box-shadow: 0 3px 9px rgba(96, 64, 32, 0.14), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
     transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
   .minime-box:hover {
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 0 0 3px rgba(47, 111, 78, 0.16);
+    box-shadow: 0 4px 12px rgba(96, 64, 32, 0.2), 0 0 0 3px rgba(244, 176, 204, 0.35);
   }
   .minime-box:active { transform: scale(0.95); }
-  .minime-box.is-poor { border-style: dashed; border-color: #c9b99f; }
-  .minime-box.is-met { border-color: #f4b8d0; }
-  .minime-canvas,
-  .minime-box canvas,
+  .minime-box.is-poor { border-style: dashed; border-color: #cfb799; }
+  .minime-box.is-met { border-color: #f4b0cc; }
+
+  /* 도트 미니미 이미지 레이어 스택 (80×80 도트 → pixelated 렌더링) */
+  .minime-stack {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    line-height: 0;
+  }
+  .minime-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .minime-view,
   .shop-minime-canvas {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
   }
   .minime-np {
     font-size: 11px;
@@ -2762,14 +2780,14 @@
   .shop-login-members { display: flex; flex-wrap: wrap; gap: 6px; }
   .shop-preview-row { display: flex; gap: 12px; align-items: center; }
   .shop-preview-canvas-wrap {
-    width: 124px;
-    height: 124px;
+    width: 160px;
+    height: 160px;
     flex-shrink: 0;
-    border-radius: 14px;
-    border: 1.5px solid var(--line);
+    border-radius: 22px;
+    border: 2px solid #f1d9bd;
     overflow: hidden;
-    background: #f7fbf8;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 3px 10px rgba(31, 74, 54, 0.1);
+    background: linear-gradient(160deg, #fffaf3 0%, #fdeede 100%);
+    box-shadow: 0 4px 14px rgba(96, 64, 32, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
   }
   .shop-preview-info {
     flex: 1;
@@ -2907,17 +2925,15 @@
   .shop-item-thumb-wrap {
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 9px;
+    border-radius: 12px;
     overflow: hidden;
-    background: #f4f8f5;
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    background: linear-gradient(160deg, #fff8f0 0%, #fbead8 100%);
+    border: 1.5px solid #f1e0cc;
   }
   .shop-item-thumb {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
   }
   .shop-item-name {
     font-size: 11.5px;
@@ -2986,12 +3002,12 @@
   }
   .shop-friend:active { transform: scale(0.97); }
   .shop-friend-canvas-wrap {
-    width: 52px;
-    height: 52px;
-    border-radius: 9px;
+    width: 60px;
+    height: 60px;
+    border-radius: 13px;
     overflow: hidden;
-    background: #fff;
-    border: 1px solid var(--line);
+    background: linear-gradient(160deg, #fffaf3 0%, #fdeede 100%);
+    border: 1.5px solid #f1d9bd;
   }
   .shop-friend-name {
     font-size: 10px;
@@ -3788,7 +3804,7 @@
 <div class="modal-backdrop" id="avatarModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle" style="max-width:500px; max-height:90vh;">
     <div class="avatar-modal-head">
-      <h3 id="avatarModalTitle">🧍 픽셀 미니미 꾸미기 & 포인트 상점</h3>
+      <h3 id="avatarModalTitle">🧍 도트 미니미 꾸미기 & 포인트 상점</h3>
       <button class="btn-ghost" id="closeAvatarModalBtn" type="button" style="padding:5px 10px;">✕</button>
     </div>
     <div id="avatarModalBody" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -5095,7 +5111,7 @@
       foot.appendChild(wSpan);
       foot.appendChild(eBtn);
 
-      // 🧍 왼쪽: 픽셀 미니미 + 💰 NP / 오른쪽: 기존 vacRow·penaltyBox·gText·slotTrack
+      // 🧍 왼쪽: 도트 미니미 + 💰 NP / 오른쪽: 기존 vacRow·penaltyBox·gText·slotTrack
       const avatarState = memberPoints.avatar;
       const ownedPaidCount = avatarState.owned.filter((id) => SHOP_ITEM_BY_ID[id] && SHOP_ITEM_BY_ID[id].price > 0).length;
       const minimeCol = document.createElement("div");
@@ -5105,11 +5121,11 @@
       minimeBox.setAttribute("role", "button");
       minimeBox.tabIndex = 0;
       minimeBox.title = getMinimeBubble(m.id, memberPoints, avatarState, null) + " · 눌러서 미니미 꾸미기";
-      minimeBox.setAttribute("aria-label", `${m.name} 픽셀 미니미 꾸미기 & 포인트 상점 열기`);
-      const minimeCanvas = document.createElement("canvas");
-      minimeCanvas.className = "minime-canvas";
-      renderMinimeToCanvas(minimeCanvas, avatarState.equipped, { scale: 4 });
-      minimeBox.appendChild(minimeCanvas);
+      minimeBox.setAttribute("aria-label", `${m.name} 도트 미니미 꾸미기 & 포인트 상점 열기`);
+      const minimeView = document.createElement("div");
+      minimeView.className = "minime-view";
+      renderMinime(minimeView, avatarState.equipped);
+      minimeBox.appendChild(minimeView);
       minimeBox.addEventListener("click", (e) => { e.stopPropagation(); openAvatarModal(m.id); });
       minimeBox.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openAvatarModal(m.id); }
@@ -7149,12 +7165,11 @@
   document.getElementById("qListFilterUnit").addEventListener("change", renderQuizSentenceList);
 
   /* ============================================================
-     🧍 픽셀 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
+     🧍 도트 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
      ============================================================ */
   const SHOP_PTS_BASE = 10;      // 기본 인증 1회
   const SHOP_PTS_EXTRA = 15;     // 주간 목표 초과(추가·만회) 인증 1회
   const SHOP_PTS_WEEK_BONUS = 20; // 주간 목표 달성 보너스
-  const MINIME_GRID = 20;
 
   const SHOP_CATS = [
     { id: "all", label: "전체" },
@@ -7224,791 +7239,70 @@
   const SHOP_ITEM_BY_ID = {};
   SHOP_ITEMS.forEach((it) => { SHOP_ITEM_BY_ID[it.id] = it; });
 
-  /* ---------- 픽셀 아트 팔레트 & 스프라이트 ---------- */
-  const PX_PAL = {
-    k: "#3a2a24", s: "#ffe0bd", S: "#efb98f", e: "#2b1b16", p: "#ff9db4", M: "#c9564f",
-    w: "#ffffff", W: "#dfe3ea", a: "#b9b3a4", A: "#827c70", b: "#e8d8ba", B: "#8a6a48",
-    c: "#5c452e", h: "#43332a", H: "#6b4e39", g: "#58a84a", G: "#2f7a34", l: "#b7e37a",
-    r: "#e5484d", R: "#a52a31", o: "#f0932b", y: "#f6d24a", Y: "#d99b1e",
-    u: "#4a90d9", U: "#a9d8ff", n: "#2f4166", N: "#44475c", L: "#62667e",
-    v: "#8e5bd0", V: "#d9c2f2", P: "#ff7eb6", q: "#ffd1e3", Q: "#e79ab8",
-    t: "#2bb6a3", T: "#8fe3d3", d: "#7a6a52", x: "#4a3f33", f: "#ffd166", i: "#9ad0f5"
-  };
+  /* ---------- 🎨 도트 미니미 이미지 레이어 렌더러 ---------- */
+  // 모든 레이어는 80×80 도트 그리드를 NEAREST로 240×240 WebP(무손실)에 담아 두었다.
+  // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
+  const AVATAR_ASSET_DIR = "assets/avatar/";
+  const AVATAR_LAYER_STACK = ["outfit", "hair", "hat", "acc"]; // 배경 다음으로 아래→위 순서
+  const avatarImgCache = {};
 
-  function px(ctx, x, y, w, h, color) {
-    if (w <= 0 || h <= 0) return;
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
+  function avatarAssetUrl(id) {
+    return AVATAR_ASSET_DIR + encodeURIComponent(id) + ".webp";
   }
 
-  function drawSprite(ctx, rows, ox, oy, pal) {
-    const map = pal || PX_PAL;
-    for (let y = 0; y < rows.length; y++) {
-      const row = rows[y];
-      for (let x = 0; x < row.length; x++) {
-        const ch = row[x];
-        if (ch === "." || ch === " ") continue;
-        const color = map[ch];
-        if (!color) continue;
-        ctx.fillStyle = color;
-        ctx.fillRect(ox + x, oy + y, 1, 1);
-      }
-    }
+  function preloadAvatarAssets() {
+    SHOP_ITEMS.forEach((it) => {
+      if (!it || !it.id || it.id.endsWith("_none")) return;
+      if (avatarImgCache[it.id]) return;
+      const img = new Image();
+      img.decoding = "async";
+      img.src = avatarAssetUrl(it.id);
+      avatarImgCache[it.id] = img;
+    });
   }
 
-  const MINIME_HEAD = [
-    "..kkkkkk..",
-    ".kssssssk.",
-    "kssssssssk",
-    "kseesseesk",
-    "kseesseesk",
-    "kspsssspsk",
-    "ksssMMsssk",
-    "..kkkkkk.."
-  ];
-
-  /* ---------- 머리 ---------- */
-  function drawHairTwintailExt(ctx) {
-    const left = [".kh.", "khhk", "khhk", "khhk", "kHhk", "khhk", ".kh."];
-    const right = [".hk.", "khhk", "khhk", "khhk", "khHk", "khhk", ".hk."];
-    px(ctx, 2, 6, 2, 1, "#ff7eb6");
-    px(ctx, 16, 6, 2, 1, "#ff7eb6");
-    drawSprite(ctx, left, 1, 7);
-    drawSprite(ctx, right, 15, 7);
-  }
-  function drawHairPinkPin(ctx) {
-    px(ctx, 13, 1, 1, 3, "#f6d24a");
-    px(ctx, 12, 2, 3, 1, "#f6d24a");
-    px(ctx, 13, 2, 1, 1, "#fff3b0");
-  }
-  function drawHairGoldSparkle(ctx) {
-    px(ctx, 2, 3, 1, 1, "#ffffff");
-    px(ctx, 17, 5, 1, 1, "#fff3b0");
-    px(ctx, 3, 8, 1, 1, "#ffffff");
-    px(ctx, 18, 1, 1, 1, "#fff3b0");
+  function resolveAvatarLayerId(cat, id) {
+    if (!id || id.endsWith("_none")) return null;
+    const item = SHOP_ITEM_BY_ID[id];
+    if (item && item.cat === cat) return id;
+    const def = SHOP_FREE_DEFAULT[cat];
+    return def && !def.endsWith("_none") ? def : null;
   }
 
-  const HAIR_SPRITES = {
-    hair_messy: {
-      top: [
-        "..k.k..k.k..",
-        ".khkkhkkhkk.",
-        "khhhHhhHhhhk",
-        "khkhkhkkhkhk",
-        "k..........k",
-        "k..........k"
-      ]
-    },
-    hair_bob: {
-      top: [
-        "...kkkkkk...",
-        "..khhhhhhk..",
-        ".khhhhhhhhk.",
-        "khhhkkkkkhhk",
-        "khhk....khhk",
-        "khhk....khhk",
-        "khhk....khhk",
-        ".kk......kk."
-      ]
-    },
-    hair_wave: {
-      back: {
-        ox: 3, oy: 5,
-        rows: [
-          ".hh........hh.",
-          ".hhH......Hhh.",
-          ".hhH......Hhh.",
-          ".hhH......Hhh.",
-          ".hhH......Hhh.",
-          ".hhH......Hhh.",
-          ".hhH......Hhh.",
-          ".hhH......Hhh.",
-          ".hhhH....Hhhh.",
-          "..hH......Hh.."
-        ]
-      },
-      top: [
-        "...kkkkkk...",
-        "..khhhhhhk..",
-        ".khhhHhhhhk.",
-        "khhhkkkkkhhk",
-        "khhk....khhk",
-        "khhk....khhk"
-      ],
-      lower: {
-        ox: 4, oy: 6,
-        rows: [
-          "khhk....khhk",
-          "khHk....kHhk",
-          "khHk....kHhk",
-          ".kh......hk."
-        ]
-      }
-    },
-    hair_two: {
-      top: [
-        "...kkkkkk...",
-        "..khhhHhhk..",
-        ".khhhHHhhhk.",
-        "khhhHkkkkhhk",
-        "kHHk....kHHk",
-        "kHHk....kHHk"
-      ]
-    },
-    hair_twintail: {
-      top: [
-        "...kkkkkk...",
-        "..khhhhhhk..",
-        ".khhhhhhhhk.",
-        "khhhkkkkkhhk",
-        "khhk....khhk"
-      ],
-      backFn: drawHairTwintailExt
-    },
-    hair_pink: {
-      back: {
-        ox: 3, oy: 5,
-        rows: [
-          ".PP........PP.",
-          ".PPq......qPP.",
-          ".PPq......qPP.",
-          ".PPq......qPP.",
-          ".PPq......qPP.",
-          ".PPq......qPP.",
-          ".PPq......qPP.",
-          ".PPq......qPP.",
-          ".PPPq....qPPP.",
-          "..PP......PP.."
-        ]
-      },
-      top: [
-        "...kkkkkk...",
-        "..kPPPPPPk..",
-        ".kPPqPPPPQk.",
-        "kPPPkkkkkPPk",
-        "kPPk....kPPk",
-        "kPPk....kPPk"
-      ],
-      lower: {
-        ox: 4, oy: 6,
-        rows: [
-          "kPPk....kPPk",
-          "kPQk....kQPk",
-          "kPQk....kQPk",
-          ".kP......Pk."
-        ]
-      },
-      ext: drawHairPinkPin
-    },
-    hair_gold: {
-      top: [
-        ".k.k.k.k.k..",
-        "kykykykykyk.",
-        "kyyyyyyyyyyk",
-        "kyykkkkkkyyk",
-        "kyyk....kyyk",
-        "kyyk....kyyk"
-      ],
-      ext: drawHairGoldSparkle
-    }
-  };
-
-  /* ---------- 옷 ---------- */
-  function drawHanbokSkirt(ctx) {
-    px(ctx, 5, 15, 10, 1, "#8fc5ef");
-    px(ctx, 5, 16, 10, 1, "#a9d8ff");
-    px(ctx, 6, 17, 8, 1, "#8fc5ef");
-  }
-  function drawPrincessDress(ctx) {
-    px(ctx, 4, 10, 2, 2, "#ff7eb6");
-    px(ctx, 14, 10, 2, 2, "#ff7eb6");
-    px(ctx, 8, 14, 4, 1, "#fff3b0");
-    px(ctx, 5, 15, 10, 1, "#ff7eb6");
-    px(ctx, 4, 16, 12, 1, "#ff9cc5");
-    px(ctx, 4, 17, 12, 1, "#ffb8d4");
-    px(ctx, 5, 18, 10, 1, "#ffd1e3");
-    px(ctx, 5, 18, 1, 1, "#d99b1e");
-    px(ctx, 9, 18, 2, 1, "#f6d24a");
-    px(ctx, 14, 18, 1, 1, "#d99b1e");
-  }
-  function drawRoyalCape(ctx) {
-    px(ctx, 3, 10, 3, 4, "#d99b1e");
-    px(ctx, 14, 10, 3, 4, "#d99b1e");
-    px(ctx, 3, 10, 3, 1, "#f6d24a");
-    px(ctx, 14, 10, 3, 1, "#f6d24a");
-    px(ctx, 3, 14, 2, 2, "#d99b1e");
-    px(ctx, 15, 14, 2, 2, "#d99b1e");
-    px(ctx, 2, 5, 1, 1, "#fff3b0");
-    px(ctx, 17, 7, 1, 1, "#fff3b0");
-    px(ctx, 1, 12, 1, 1, "#ffffff");
-    px(ctx, 18, 13, 1, 1, "#fff3b0");
-  }
-
-  const OUTFIT_DEFS = {
-    outfit_ragged: {
-      body: [
-        ".kkkkkk.",
-        "kaaaaaak",
-        "kaddaaak",
-        "kaaxxaak",
-        "kaBBaadk",
-        ".kk.kkk."
-      ],
-      legs: [".ss..ss.", ".kk..kk."]
-    },
-    outfit_white: {
-      body: [
-        ".kkkkkk.",
-        "kwwwwwwk",
-        "kwwwwwwk",
-        "kswwwwsk",
-        "kswwwwsk",
-        ".kWWWWk."
-      ],
-      legs: [".ww..ww.", ".WW..WW."]
-    },
-    outfit_green: {
-      body: [
-        ".kkkkkk.",
-        "kggggggk",
-        "kgGlGlgk",
-        "kggGGggk",
-        "kGGGGGGk",
-        ".GGGGGG."
-      ],
-      legs: [".ww..ww.", ".uu..uu."]
-    },
-    outfit_hoodie: {
-      body: [
-        ".kkkkkk.",
-        "kqqqqqqk",
-        "kwqqqqwk",
-        "kqqqqqqk",
-        "kqQQQQqk",
-        ".kkqqkk."
-      ],
-      legs: [".qq..qq.", ".QQ..QQ."]
-    },
-    outfit_check: {
-      body: [
-        ".kkkkkk.",
-        "kuwuwuwk",
-        "kwuwuwuk",
-        "kuwuwuwk",
-        "kwuwuwuk",
-        ".kkwwkk."
-      ],
-      legs: [".ss..ss.", ".BB..BB."]
-    },
-    outfit_uniform: {
-      body: [
-        ".kkkkkk.",
-        "knnwwnnk",
-        "knnrrnnk",
-        "knnwwnnk",
-        "knnYnnnk",
-        ".kNNNNk."
-      ],
-      legs: [".ww..ww.", ".NN..NN."]
-    },
-    outfit_suit: {
-      body: [
-        ".kkkkkk.",
-        "kNNwwNNk",
-        "kNNrrNNk",
-        "kNNwwNNk",
-        "kNyNNNNk",
-        ".kNNNNk."
-      ],
-      legs: [".NN..NN.", ".kk..kk."]
-    },
-    outfit_hanbok: {
-      body: [
-        ".kkkkkk.",
-        "kqqqqqqk",
-        "kqrrqqqk",
-        "kqQQQQqk",
-        "kuUUUUuk",
-        ".uUUUUu."
-      ],
-      legs: [".ww..ww.", ".ww..ww."],
-      ext: drawHanbokSkirt
-    },
-    outfit_princess: {
-      body: [
-        ".kkkkkk.",
-        "kPqqqqPk",
-        "kPqYYqPk",
-        "kPqqqqPk",
-        "kPPPPPPk",
-        ".kPPPPk."
-      ],
-      legs: [".ww..ww.", ".YY..YY."],
-      ext: drawPrincessDress
-    },
-    outfit_royal: {
-      body: [
-        ".kkkkkk.",
-        "kYwwwwYk",
-        "kRRRYRRk",
-        "kRRRRRRk",
-        "kYRRRRYk",
-        ".kYYYYk."
-      ],
-      legs: [".YY..YY.", ".YY..YY."],
-      ext: drawRoyalCape
-    }
-  };
-
-  /* ---------- 모자·안경 ---------- */
-  const HAT_DRAW = {
-    hat_none: function () {},
-    hat_bandaid: function (ctx) {
-      px(ctx, 10, 6, 4, 2, "#f2d6ae");
-      px(ctx, 11, 6, 2, 2, "#ffffff");
-      px(ctx, 10, 6, 1, 2, "#d9b98c");
-      px(ctx, 13, 6, 1, 2, "#d9b98c");
-    },
-    hat_glasses: function (ctx) {
-      px(ctx, 6, 4, 4, 1, "#3a2a24");
-      px(ctx, 6, 7, 4, 1, "#3a2a24");
-      px(ctx, 6, 5, 1, 2, "#3a2a24");
-      px(ctx, 9, 5, 1, 2, "#3a2a24");
-      px(ctx, 10, 4, 4, 1, "#3a2a24");
-      px(ctx, 10, 7, 4, 1, "#3a2a24");
-      px(ctx, 10, 5, 1, 2, "#3a2a24");
-      px(ctx, 13, 5, 1, 2, "#3a2a24");
-      ctx.fillStyle = "rgba(169,216,255,0.30)";
-      ctx.fillRect(7, 5, 2, 2);
-      ctx.fillRect(11, 5, 2, 2);
-      px(ctx, 4, 5, 2, 1, "#3a2a24");
-      px(ctx, 14, 5, 2, 1, "#3a2a24");
-    },
-    hat_ribbon: function (ctx) {
-      px(ctx, 11, 1, 2, 2, "#ff7eb6");
-      px(ctx, 11, 3, 2, 1, "#e79ab8");
-      px(ctx, 14, 1, 2, 2, "#ff7eb6");
-      px(ctx, 14, 3, 2, 1, "#e79ab8");
-      px(ctx, 13, 2, 1, 2, "#e5484d");
-      px(ctx, 11, 1, 1, 1, "#ffd1e3");
-    },
-    hat_cap: function (ctx) {
-      px(ctx, 7, 0, 6, 1, "#8a6a48");
-      px(ctx, 6, 0, 1, 1, "#3a2a24");
-      px(ctx, 13, 0, 1, 1, "#3a2a24");
-      px(ctx, 5, 1, 10, 1, "#8a6a48");
-      px(ctx, 4, 1, 1, 1, "#3a2a24");
-      px(ctx, 15, 1, 1, 1, "#3a2a24");
-      px(ctx, 4, 2, 12, 1, "#7a6a52");
-      px(ctx, 12, 2, 3, 1, "#9a8a70");
-      px(ctx, 3, 2, 1, 1, "#3a2a24");
-      px(ctx, 16, 2, 1, 1, "#3a2a24");
-      px(ctx, 4, 3, 13, 1, "#5c452e");
-      px(ctx, 4, 3, 1, 1, "#3a2a24");
-      px(ctx, 17, 3, 1, 1, "#3a2a24");
-    },
-    hat_sunglasses: function (ctx) {
-      px(ctx, 6, 4, 4, 3, "#2b1b16");
-      px(ctx, 10, 4, 4, 3, "#2b1b16");
-      px(ctx, 9, 5, 1, 1, "#2b1b16");
-      px(ctx, 4, 4, 2, 1, "#2b1b16");
-      px(ctx, 14, 4, 2, 1, "#2b1b16");
-      px(ctx, 7, 5, 1, 1, "#ffffff");
-      px(ctx, 11, 5, 1, 1, "#ffffff");
-    },
-    hat_beret: function (ctx) {
-      px(ctx, 7, 0, 7, 1, "#e5484d");
-      px(ctx, 5, 1, 10, 1, "#e5484d");
-      px(ctx, 4, 2, 12, 1, "#e5484d");
-      px(ctx, 4, 3, 12, 1, "#a52a31");
-      px(ctx, 15, 0, 1, 1, "#a52a31");
-      px(ctx, 8, 0, 3, 1, "#ff7b7e");
-    },
-    hat_santa: function (ctx) {
-      px(ctx, 7, 0, 7, 1, "#e5484d");
-      px(ctx, 5, 1, 9, 2, "#e5484d");
-      px(ctx, 14, 0, 2, 2, "#ffffff");
-      px(ctx, 4, 3, 12, 1, "#ffffff");
-      px(ctx, 4, 4, 12, 1, "#e8e8ee");
-      px(ctx, 5, 2, 2, 1, "#ff7b7e");
-    },
-    hat_cucumber: function (ctx) {
-      px(ctx, 4, 3, 12, 1, "#58a84a");
-      px(ctx, 4, 4, 12, 1, "#2f7a34");
-      px(ctx, 9, 0, 3, 3, "#58a84a");
-      px(ctx, 9, 0, 3, 1, "#2f7a34");
-      px(ctx, 9, 2, 3, 1, "#2f7a34");
-      px(ctx, 8, 1, 1, 1, "#2f7a34");
-      px(ctx, 12, 1, 1, 1, "#2f7a34");
-      px(ctx, 10, 1, 1, 1, "#b7e37a");
-      px(ctx, 13, 0, 1, 1, "#2f7a34");
-    },
-    hat_halo: function (ctx) {
-      px(ctx, 6, 0, 8, 1, "#f6d24a");
-      px(ctx, 5, 1, 2, 1, "#f6d24a");
-      px(ctx, 13, 1, 2, 1, "#f6d24a");
-      px(ctx, 7, 1, 6, 1, "#fff3b0");
-    },
-    hat_crown: function (ctx) {
-      px(ctx, 5, 1, 2, 2, "#f6d24a");
-      px(ctx, 9, 0, 2, 3, "#f6d24a");
-      px(ctx, 13, 1, 2, 2, "#f6d24a");
-      px(ctx, 5, 3, 10, 1, "#d99b1e");
-      px(ctx, 6, 3, 1, 1, "#e5484d");
-      px(ctx, 9, 3, 1, 1, "#4a90d9");
-      px(ctx, 12, 3, 1, 1, "#58a84a");
-      px(ctx, 5, 0, 1, 1, "#fff3b0");
-      px(ctx, 9, 0, 1, 1, "#fff3b0");
-      px(ctx, 13, 0, 1, 1, "#fff3b0");
-    }
-  };
-
-  /* ---------- 소품·펫 ---------- */
-  const ACC_DRAW = {
-    acc_none: function () {},
-    acc_twig: function (ctx) {
-      px(ctx, 16, 9, 1, 2, "#6b4e39");
-      px(ctx, 15, 11, 1, 2, "#6b4e39");
-      px(ctx, 14, 13, 1, 2, "#6b4e39");
-      px(ctx, 17, 11, 1, 1, "#6b4e39");
-      px(ctx, 13, 12, 1, 1, "#6b4e39");
-      px(ctx, 15, 11, 1, 1, "#9a7a58");
-    },
-    acc_pencil: function (ctx) {
-      px(ctx, 15, 8, 2, 1, "#3a2a24");
-      px(ctx, 15, 9, 2, 5, "#f6d24a");
-      px(ctx, 15, 9, 1, 5, "#ffd166");
-      px(ctx, 15, 14, 2, 1, "#ff9db4");
-    },
-    acc_coffee: function (ctx) {
-      px(ctx, 16, 9, 1, 4, "#e8d8ba");
-      px(ctx, 14, 12, 4, 1, "#5c452e");
-      px(ctx, 14, 13, 4, 1, "#e8d8ba");
-      px(ctx, 14, 14, 4, 3, "#8a6a48");
-      px(ctx, 14, 17, 4, 1, "#c98f5a");
-      px(ctx, 15, 14, 1, 1, "#ffffff");
-      px(ctx, 16, 15, 1, 1, "#e8d8ba");
-      px(ctx, 13, 13, 1, 4, "#5c452e");
-      px(ctx, 18, 13, 1, 4, "#5c452e");
-    },
-    acc_book: function (ctx) {
-      px(ctx, 13, 10, 5, 5, "#4a90d9");
-      px(ctx, 13, 10, 1, 5, "#2f4166");
-      px(ctx, 17, 11, 1, 3, "#ffffff");
-      px(ctx, 15, 11, 1, 3, "#ffffff");
-      px(ctx, 14, 12, 1, 1, "#ffffff");
-      px(ctx, 16, 12, 1, 1, "#ffffff");
-    },
-    acc_cucumber: function (ctx) {
-      px(ctx, 17, 8, 1, 2, "#58a84a");
-      px(ctx, 16, 10, 1, 2, "#58a84a");
-      px(ctx, 15, 12, 1, 2, "#58a84a");
-      px(ctx, 14, 14, 1, 1, "#2f7a34");
-      px(ctx, 16, 9, 1, 1, "#b7e37a");
-      px(ctx, 15, 11, 1, 1, "#b7e37a");
-      px(ctx, 15, 6, 1, 1, "#ffffff");
-      px(ctx, 12, 9, 1, 1, "#fff3b0");
-      px(ctx, 18, 11, 1, 1, "#ffffff");
-      px(ctx, 13, 15, 1, 1, "#fff3b0");
-      px(ctx, 16, 17, 1, 1, "#ffffff");
-    },
-    acc_trophy: function (ctx) {
-      px(ctx, 14, 9, 4, 1, "#d99b1e");
-      px(ctx, 13, 10, 6, 1, "#f6d24a");
-      px(ctx, 14, 11, 4, 2, "#f6d24a");
-      px(ctx, 13, 10, 1, 2, "#d99b1e");
-      px(ctx, 18, 10, 1, 2, "#d99b1e");
-      px(ctx, 15, 13, 2, 1, "#d99b1e");
-      px(ctx, 14, 14, 4, 1, "#8a6a48");
-      px(ctx, 14, 15, 4, 1, "#5c452e");
-      px(ctx, 15, 11, 2, 1, "#fff3b0");
-    },
-    acc_cat: function (ctx) {
-      px(ctx, 14, 13, 1, 1, "#f0932b");
-      px(ctx, 17, 13, 1, 1, "#f0932b");
-      px(ctx, 14, 14, 4, 2, "#ffffff");
-      px(ctx, 14, 14, 1, 1, "#f0932b");
-      px(ctx, 15, 14, 1, 1, "#2b1b16");
-      px(ctx, 17, 14, 1, 1, "#2b1b16");
-      px(ctx, 16, 15, 1, 1, "#ff9db4");
-      px(ctx, 14, 16, 4, 3, "#ffffff");
-      px(ctx, 18, 16, 1, 3, "#f0932b");
-    },
-    acc_wand: function (ctx) {
-      px(ctx, 17, 6, 1, 1, "#f6d24a");
-      px(ctx, 16, 7, 3, 1, "#f6d24a");
-      px(ctx, 17, 8, 1, 1, "#f6d24a");
-      px(ctx, 17, 7, 1, 1, "#ffffff");
-      px(ctx, 17, 9, 1, 1, "#8a6a48");
-      px(ctx, 16, 10, 1, 2, "#8a6a48");
-      px(ctx, 15, 12, 1, 2, "#8a6a48");
-      px(ctx, 14, 6, 1, 1, "#ffffff");
-      px(ctx, 18, 10, 1, 1, "#ffffff");
-      px(ctx, 13, 11, 1, 1, "#fff3b0");
-      px(ctx, 12, 8, 1, 1, "#ffffff");
-      px(ctx, 18, 4, 1, 1, "#fff3b0");
-    },
-    acc_goldcucumber: function (ctx) {
-      px(ctx, 16, 7, 2, 2, "#f6d24a");
-      px(ctx, 15, 9, 2, 2, "#f6d24a");
-      px(ctx, 14, 11, 2, 2, "#f6d24a");
-      px(ctx, 14, 13, 1, 1, "#d99b1e");
-      px(ctx, 16, 7, 2, 1, "#d99b1e");
-      px(ctx, 17, 8, 1, 1, "#fff3b0");
-      px(ctx, 16, 10, 1, 1, "#fff3b0");
-      px(ctx, 15, 12, 1, 1, "#fff3b0");
-      px(ctx, 12, 6, 1, 1, "#ffffff");
-      px(ctx, 18, 5, 1, 1, "#fff3b0");
-      px(ctx, 11, 10, 1, 1, "#fff3b0");
-      px(ctx, 18, 12, 1, 1, "#ffffff");
-      px(ctx, 13, 15, 1, 1, "#fff3b0");
-      px(ctx, 10, 14, 1, 1, "#ffffff");
-      px(ctx, 16, 4, 1, 1, "#ffffff");
-      px(ctx, 19, 8, 1, 1, "#fff3b0");
-    }
-  };
-
-  /* ---------- 배경 (20x20 전체) ---------- */
-  const BG_DRAW = {
-    bg_alley: function (ctx) {
-      px(ctx, 0, 0, 20, 14, "#b8ae9a");
-      px(ctx, 0, 0, 20, 2, "#9f9584");
-      px(ctx, 2, 4, 4, 2, "#a89f8c");
-      px(ctx, 11, 3, 5, 3, "#a89f8c");
-      px(ctx, 15, 8, 3, 2, "#c4bba8");
-      px(ctx, 6, 9, 3, 2, "#a89f8c");
-      px(ctx, 0, 13, 20, 1, "#8a8070");
-      px(ctx, 0, 14, 20, 6, "#8f8879");
-      px(ctx, 0, 14, 20, 1, "#7c7567");
-      px(ctx, 4, 2, 1, 3, "#7c7567");
-      px(ctx, 17, 9, 1, 3, "#7c7567");
-      px(ctx, 1, 4, 3, 4, "#d8cfb8");
-      px(ctx, 2, 5, 1, 1, "#a89f8c");
-      px(ctx, 2, 7, 1, 1, "#a89f8c");
-      px(ctx, 2, 16, 2, 1, "#6f685c");
-      px(ctx, 3, 17, 1, 1, "#6f685c");
-      px(ctx, 15, 17, 2, 1, "#6f685c");
-      px(ctx, 9, 15, 1, 1, "#6f685c");
-      px(ctx, 18, 15, 1, 2, "#6b8f4e");
-      px(ctx, 0, 11, 2, 1, "#857b68");
-    },
-    bg_mint: function (ctx) {
-      px(ctx, 0, 0, 20, 20, "#d9f0e4");
-      px(ctx, 0, 15, 20, 5, "#c3e8d4");
-      for (let y = 2; y <= 13; y += 4) {
-        for (let x = 1; x <= 18; x += 4) px(ctx, x, y, 1, 1, "#ffffff");
-      }
-      px(ctx, 2, 3, 2, 1, "#8fd0b0");
-      px(ctx, 16, 6, 2, 1, "#8fd0b0");
-      px(ctx, 3, 11, 1, 2, "#8fd0b0");
-      px(ctx, 15, 12, 2, 1, "#8fd0b0");
-    },
-    bg_sky: function (ctx) {
-      px(ctx, 0, 0, 20, 15, "#a9dcff");
-      px(ctx, 0, 0, 20, 4, "#8fd0ff");
-      px(ctx, 2, 1, 3, 3, "#ffe066");
-      px(ctx, 3, 0, 1, 5, "#ffe066");
-      px(ctx, 1, 2, 5, 1, "#ffe066");
-      px(ctx, 0, 6, 4, 1, "#ffffff");
-      px(ctx, 1, 5, 3, 1, "#ffffff");
-      px(ctx, 15, 3, 4, 1, "#ffffff");
-      px(ctx, 16, 2, 3, 1, "#ffffff");
-      px(ctx, 0, 10, 4, 1, "#ffffff");
-      px(ctx, 1, 9, 2, 1, "#ffffff");
-      px(ctx, 0, 15, 20, 5, "#9fe09f");
-      px(ctx, 0, 15, 20, 1, "#7fd07f");
-      px(ctx, 2, 17, 1, 2, "#6cbf6c");
-      px(ctx, 17, 16, 1, 2, "#6cbf6c");
-    },
-    bg_pink: function (ctx) {
-      px(ctx, 0, 0, 20, 20, "#ffe6f1");
-      px(ctx, 0, 15, 20, 5, "#ffd1e3");
-      px(ctx, 2, 4, 2, 1, "#ff9cc5");
-      px(ctx, 1, 5, 1, 1, "#ff9cc5");
-      px(ctx, 3, 5, 1, 1, "#ff9cc5");
-      px(ctx, 2, 6, 1, 1, "#ff9cc5");
-      px(ctx, 16, 3, 1, 1, "#ff9cc5");
-      px(ctx, 17, 4, 2, 1, "#ff9cc5");
-      px(ctx, 16, 5, 1, 1, "#ff9cc5");
-      px(ctx, 17, 11, 2, 1, "#ffb8d4");
-      px(ctx, 17, 12, 1, 1, "#ffb8d4");
-      px(ctx, 2, 9, 2, 1, "#ffb8d4");
-      px(ctx, 2, 10, 1, 1, "#ffb8d4");
-      px(ctx, 9, 2, 1, 1, "#ffffff");
-      px(ctx, 12, 6, 1, 1, "#ffffff");
-      px(ctx, 5, 12, 1, 1, "#ffffff");
-      px(ctx, 14, 13, 1, 1, "#ffffff");
-    },
-    bg_room: function (ctx) {
-      px(ctx, 0, 0, 20, 15, "#f3e2c7");
-      px(ctx, 0, 15, 20, 5, "#c9a06c");
-      px(ctx, 0, 15, 20, 1, "#a87f52");
-      px(ctx, 1, 1, 7, 1, "#8a6a48");
-      px(ctx, 1, 2, 1, 5, "#8a6a48");
-      px(ctx, 7, 2, 1, 5, "#8a6a48");
-      px(ctx, 1, 7, 7, 1, "#8a6a48");
-      px(ctx, 2, 2, 5, 5, "#8fd0ff");
-      px(ctx, 4, 2, 1, 5, "#ffffff");
-      px(ctx, 2, 4, 5, 1, "#ffffff");
-      px(ctx, 15, 4, 4, 10, "#8a6a48");
-      px(ctx, 16, 5, 1, 3, "#e5484d");
-      px(ctx, 17, 5, 1, 3, "#4a90d9");
-      px(ctx, 16, 9, 1, 3, "#f6d24a");
-      px(ctx, 17, 9, 1, 3, "#58a84a");
-      px(ctx, 18, 5, 1, 7, "#8e5bd0");
-      px(ctx, 15, 8, 4, 1, "#5c452e");
-      px(ctx, 15, 12, 4, 1, "#5c452e");
-      px(ctx, 4, 17, 12, 2, "#e8b4b8");
-      px(ctx, 6, 18, 8, 1, "#f5d0d3");
-      px(ctx, 17, 0, 2, 1, "#f6d24a");
-      px(ctx, 16, 1, 4, 1, "#d99b1e");
-    },
-    bg_cherry: function (ctx) {
-      px(ctx, 0, 0, 20, 14, "#d9f2ff");
-      px(ctx, 0, 14, 20, 6, "#a8e08a");
-      px(ctx, 0, 14, 20, 1, "#8ad070");
-      px(ctx, 0, 2, 5, 1, "#8a6a48");
-      px(ctx, 1, 1, 1, 1, "#8a6a48");
-      px(ctx, 17, 1, 3, 1, "#8a6a48");
-      px(ctx, 18, 2, 2, 1, "#8a6a48");
-      px(ctx, 0, 0, 3, 1, "#ff9cc5");
-      px(ctx, 4, 1, 2, 1, "#ffb8d4");
-      px(ctx, 1, 3, 2, 1, "#ff9cc5");
-      px(ctx, 3, 4, 2, 1, "#ffb8d4");
-      px(ctx, 16, 0, 3, 1, "#ff9cc5");
-      px(ctx, 15, 2, 2, 1, "#ffb8d4");
-      px(ctx, 18, 3, 2, 1, "#ff9cc5");
-      px(ctx, 16, 4, 2, 1, "#ffb8d4");
-      px(ctx, 2, 8, 1, 1, "#ffb8d4");
-      px(ctx, 17, 7, 1, 1, "#ffb8d4");
-      px(ctx, 1, 12, 1, 1, "#ff9cc5");
-      px(ctx, 18, 11, 1, 1, "#ff9cc5");
-      px(ctx, 4, 16, 1, 1, "#ffb8d4");
-      px(ctx, 15, 16, 1, 1, "#ff9cc5");
-      px(ctx, 3, 15, 1, 2, "#7cc766");
-      px(ctx, 17, 15, 1, 2, "#7cc766");
-    },
-    bg_stars: function (ctx) {
-      px(ctx, 0, 0, 20, 20, "#1c2748");
-      px(ctx, 0, 14, 20, 6, "#2a3560");
-      px(ctx, 0, 14, 20, 1, "#3a4678");
-      px(ctx, 15, 1, 3, 3, "#fff3b0");
-      px(ctx, 14, 2, 1, 2, "#fff3b0");
-      const stars = [[1, 2], [4, 4], [8, 1], [3, 7], [9, 6], [13, 5], [17, 8], [2, 11], [6, 9], [12, 11], [18, 12], [5, 13], [10, 3]];
-      stars.forEach(function (p, i) {
-        const col = i % 3 === 0 ? "#f6d24a" : "#ffffff";
-        px(ctx, p[0], p[1], 1, 1, col);
-        if (i % 4 === 0) {
-          px(ctx, p[0] - 1, p[1], 1, 1, col);
-          px(ctx, p[0] + 1, p[1], 1, 1, col);
-          px(ctx, p[0], p[1] - 1, 1, 1, col);
-          px(ctx, p[0], p[1] + 1, 1, 1, col);
-        }
-      });
-    },
-    bg_xmas: function (ctx) {
-      px(ctx, 0, 0, 20, 16, "#2f5d4a");
-      px(ctx, 0, 16, 20, 4, "#c9a06c");
-      px(ctx, 0, 16, 20, 1, "#a87f52");
-      px(ctx, 16, 5, 1, 1, "#f6d24a");
-      px(ctx, 15, 6, 4, 1, "#2f7a34");
-      px(ctx, 14, 8, 5, 2, "#2f7a34");
-      px(ctx, 13, 10, 7, 2, "#2f7a34");
-      px(ctx, 12, 12, 9, 2, "#2f7a34");
-      px(ctx, 13, 14, 7, 2, "#2f7a34");
-      px(ctx, 16, 16, 1, 2, "#8a6a48");
-      px(ctx, 15, 9, 1, 1, "#e5484d");
-      px(ctx, 17, 11, 1, 1, "#f6d24a");
-      px(ctx, 14, 13, 1, 1, "#4a90d9");
-      px(ctx, 18, 13, 1, 1, "#e5484d");
-      px(ctx, 1, 14, 3, 2, "#e5484d");
-      px(ctx, 2, 14, 1, 2, "#f6d24a");
-      px(ctx, 3, 15, 2, 1, "#4a90d9");
-      px(ctx, 1, 13, 1, 1, "#f6d24a");
-      px(ctx, 1, 2, 1, 1, "#f6d24a");
-      px(ctx, 4, 1, 1, 1, "#e5484d");
-      px(ctx, 7, 2, 1, 1, "#4a90d9");
-      px(ctx, 10, 1, 1, 1, "#f6d24a");
-      px(ctx, 13, 2, 1, 1, "#58a84a");
-      px(ctx, 0, 0, 20, 1, "#23483a");
-    },
-    bg_rainbow: function (ctx) {
-      px(ctx, 0, 0, 20, 20, "#fff6d9");
-      const cols = ["#e5484d", "#f0932b", "#f6d24a", "#58a84a", "#4a90d9", "#8e5bd0"];
-      for (let i = 0; i < 6; i++) {
-        const r = 14 - i;
-        for (let y = 0; y <= 15; y++) {
-          const dy = 15 - y;
-          if (dy >= r) continue;
-          const half = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
-          if (half > 0) px(ctx, 10 - half, y, half * 2, 1, cols[i]);
-        }
-      }
-      for (let y = 0; y <= 15; y++) {
-        const dy = 15 - y, r = 8;
-        if (dy >= r) continue;
-        const half = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
-        if (half > 0) px(ctx, 10 - half, y, half * 2, 1, "#fff6d9");
-      }
-      px(ctx, 0, 15, 20, 5, "#f3d9a4");
-      px(ctx, 0, 15, 20, 1, "#d9b877");
-      px(ctx, 1, 17, 18, 1, "#f9e7bd");
-      px(ctx, 2, 2, 1, 1, "#ffffff");
-      px(ctx, 17, 3, 1, 1, "#ffffff");
-      px(ctx, 3, 12, 1, 1, "#ffffff");
-      px(ctx, 16, 13, 1, 1, "#ffffff");
-      px(ctx, 1, 8, 1, 1, "#f6d24a");
-      px(ctx, 18, 9, 1, 1, "#f6d24a");
-    }
-  };
-
-  function drawMinime(ctx, equipped, opts) {
+  // el(컨테이너) 안에 배경 → 옷 → 머리(얼굴 포함) → 모자 → 소품 순서로 도트 레이어를 겹쳐 그린다.
+  function renderMinime(el, equipped, opts) {
+    if (!el) return;
     const eq = equipped || {};
-    const bgId = eq.bg && BG_DRAW[eq.bg] ? eq.bg : SHOP_FREE_DEFAULT.bg;
-    const hairId = HAIR_SPRITES[eq.hair] ? eq.hair : SHOP_FREE_DEFAULT.hair;
-    const outfitId = OUTFIT_DEFS[eq.outfit] ? eq.outfit : SHOP_FREE_DEFAULT.outfit;
-    const hatId = HAT_DRAW[eq.hat] ? eq.hat : SHOP_FREE_DEFAULT.hat;
-    const accId = ACC_DRAW[eq.acc] ? eq.acc : SHOP_FREE_DEFAULT.acc;
-    const transparentBg = Boolean(opts && opts.transparentBg);
-    const bgOnly = Boolean(opts && opts.bgOnly);
+    const o = opts || {};
+    const transparentBg = Boolean(o.transparentBg);
+    const bgOnly = Boolean(o.bgOnly);
 
-    if (!transparentBg) {
-      BG_DRAW[bgId](ctx);
-      if (bgOnly) return;
-      px(ctx, 6, 18, 8, 1, "rgba(0,0,0,0.18)");
-    } else if (bgOnly) {
-      return;
+    el.textContent = "";
+    el.classList.add("minime-stack");
+    const frag = document.createDocumentFragment();
+    const addLayer = (cat, id) => {
+      const layerId = resolveAvatarLayerId(cat, id);
+      if (!layerId) return;
+      const img = document.createElement("img");
+      img.className = "minime-layer layer-" + cat;
+      img.src = avatarAssetUrl(layerId);
+      img.alt = "";
+      img.draggable = false;
+      img.decoding = "async";
+      img.dataset.layer = layerId;
+      frag.appendChild(img);
+    };
+
+    if (!transparentBg || bgOnly) addLayer("bg", eq.bg);
+    if (!bgOnly) {
+      AVATAR_LAYER_STACK.forEach((cat) => addLayer(cat, eq[cat]));
     }
-
-    const hair = HAIR_SPRITES[hairId];
-    const outfit = OUTFIT_DEFS[outfitId];
-    if (hair.back) drawSprite(ctx, hair.back.rows, hair.back.ox, hair.back.oy);
-    if (hair.backFn) hair.backFn(ctx);
-    drawSprite(ctx, outfit.legs, 6, 16);
-    drawSprite(ctx, outfit.body, 6, 10);
-    if (outfit.ext) outfit.ext(ctx);
-    drawSprite(ctx, MINIME_HEAD, 5, 2);
-    drawSprite(ctx, hair.top, 4, 0);
-    if (hair.lower) drawSprite(ctx, hair.lower.rows, hair.lower.ox, hair.lower.oy);
-    if (hair.ext) hair.ext(ctx);
-    HAT_DRAW[hatId](ctx);
-    ACC_DRAW[accId](ctx);
+    el.appendChild(frag);
   }
 
-  function renderMinimeToCanvas(canvas, equipped, opts) {
-    if (!canvas) return;
-    const scale = (opts && opts.scale) || 4;
-    const size = MINIME_GRID * scale;
-    if (canvas.width !== size) canvas.width = size;
-    if (canvas.height !== size) canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, size, size);
-    ctx.save();
-    ctx.scale(scale, scale);
-    drawMinime(ctx, equipped, opts);
-    ctx.restore();
+  // 예전 캔버스 호출부와의 호환용 별칭
+  function renderMinimeToCanvas(el, equipped, opts) {
+    renderMinime(el, equipped, opts);
   }
 
   function getItemThumbEquipped(item) {
@@ -8338,14 +7632,13 @@
 
     const thumbWrap = document.createElement("div");
     thumbWrap.className = "shop-item-thumb-wrap";
-    const canvas = document.createElement("canvas");
-    canvas.className = "shop-item-thumb";
-    renderMinimeToCanvas(canvas, getItemThumbEquipped(item), {
-      scale: 4,
+    const thumbView = document.createElement("div");
+    thumbView.className = "shop-item-thumb";
+    renderMinime(thumbView, getItemThumbEquipped(item), {
       transparentBg: item.cat !== "bg",
       bgOnly: item.cat === "bg"
     });
-    thumbWrap.appendChild(canvas);
+    thumbWrap.appendChild(thumbView);
     card.appendChild(thumbWrap);
 
     if (equipped) {
@@ -8459,10 +7752,10 @@
     prevRow.className = "shop-preview-row";
     const cw = document.createElement("div");
     cw.className = "shop-preview-canvas-wrap";
-    const canvas = document.createElement("canvas");
-    canvas.className = "shop-minime-canvas";
-    renderMinimeToCanvas(canvas, getDisplayEquipped(member.id, avatarModalPreviewItemId), { scale: 6 });
-    cw.appendChild(canvas);
+    const minimeView = document.createElement("div");
+    minimeView.className = "shop-minime-canvas";
+    renderMinime(minimeView, getDisplayEquipped(member.id, avatarModalPreviewItemId));
+    cw.appendChild(minimeView);
     const info = document.createElement("div");
     info.className = "shop-preview-info";
     const bubble = document.createElement("div");
@@ -8581,10 +7874,10 @@
       prevRow.style.marginTop = "10px";
       const cw = document.createElement("div");
       cw.className = "shop-preview-canvas-wrap";
-      const canvas = document.createElement("canvas");
-      canvas.className = "shop-minime-canvas";
-      renderMinimeToCanvas(canvas, getDisplayEquipped(null, shopPreviewItemId), { scale: 6 });
-      cw.appendChild(canvas);
+      const minimeView = document.createElement("div");
+      minimeView.className = "shop-minime-canvas";
+      renderMinime(minimeView, getDisplayEquipped(null, shopPreviewItemId));
+      cw.appendChild(minimeView);
       const info = document.createElement("div");
       info.className = "shop-preview-info";
       const bubble = document.createElement("div");
@@ -8652,10 +7945,10 @@
     prevRow.className = "shop-preview-row";
     const cw = document.createElement("div");
     cw.className = "shop-preview-canvas-wrap";
-    const canvas = document.createElement("canvas");
-    canvas.className = "shop-minime-canvas";
-    renderMinimeToCanvas(canvas, getDisplayEquipped(target.id, shopPreviewItemId), { scale: 6 });
-    cw.appendChild(canvas);
+    const minimeView = document.createElement("div");
+    minimeView.className = "shop-minime-canvas";
+    renderMinime(minimeView, getDisplayEquipped(target.id, shopPreviewItemId));
+    cw.appendChild(minimeView);
     const info = document.createElement("div");
     info.className = "shop-preview-info";
     const bubble = document.createElement("div");
@@ -8722,9 +8015,9 @@
       tile.title = `${m.name} 미니미 구경·꾸미기`;
       const wrap = document.createElement("div");
       wrap.className = "shop-friend-canvas-wrap";
-      const cv = document.createElement("canvas");
+      const cv = document.createElement("div");
       cv.className = "shop-minime-canvas";
-      renderMinimeToCanvas(cv, pts.avatar.equipped, { scale: 3 });
+      renderMinime(cv, pts.avatar.equipped);
       wrap.appendChild(cv);
       const nm = document.createElement("div");
       nm.className = "shop-friend-name";
@@ -9070,12 +8363,14 @@
     getAvatarState: getAvatarState,
     getShopEditableMember: getShopEditableMember,
     getRequestList: getRequestList,
-    drawMinime: drawMinime,
+    renderMinime: renderMinime,
     renderMinimeToCanvas: renderMinimeToCanvas,
+    preloadAvatarAssets: preloadAvatarAssets,
     openAvatarModal: openAvatarModal,
     closeAvatarModal: closeAvatarModal
   };
 
+  preloadAvatarAssets();
   render();
   syncFromServer();
   setInterval(syncFromServer, 12000);
