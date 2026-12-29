@@ -2980,6 +2980,85 @@
   }
   .shop-item-badge.preview { background: #d97706; }
 
+  /* 🧍 코디 미리보기 (fitting room) 고정 바 — 여러 아이템 겹쳐 미리 입어보기 */
+  .fit-bar {
+    position: sticky;
+    top: 6px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 15px;
+    background: rgba(255, 251, 244, 0.97);
+    border: 1.5px solid #f0d3a8;
+    box-shadow: 0 5px 16px rgba(96, 64, 32, 0.16), inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    min-width: 0;
+  }
+  .fit-bar-canvas {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    border: 2px solid #f1d9bd;
+    overflow: hidden;
+    background: linear-gradient(160deg, #fffaf3 0%, #fdeede 100%);
+    box-shadow: 0 3px 9px rgba(96, 64, 32, 0.14);
+  }
+  .fit-bar-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .fit-bar-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fit-bar-title { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+  .fit-empty { font-size: 11px; font-weight: 600; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+  .fit-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .fit-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 3px 7px 3px 8px;
+    border-radius: 999px;
+    border: 1.5px solid #f0b463;
+    background: #fff3df;
+    color: #7c4a00;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.25;
+    font-family: inherit;
+  }
+  .fit-chip:active { transform: scale(0.96); }
+  .fit-chip span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fit-chip-x { font-size: 12px; font-weight: 900; color: #b45309; line-height: 1; flex-shrink: 0; }
+  .fit-line { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.35; word-break: keep-all; }
+  .fit-line.ok { color: #1d7a46; }
+  .fit-line.short { color: #b45309; }
+  .fit-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .fit-btn {
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .fit-btn:active { transform: scale(0.97); }
+  .fit-btn.primary { background: #2f6f4e; border-color: #2f6f4e; color: #fff; }
+  .fit-btn:disabled { background: #f1ece1; border-color: #ddd3c0; color: #8d8272; cursor: default; }
+  .shop-combo-box {
+    padding: 8px 9px;
+    border-radius: 11px;
+    background: #fff8ea;
+    border: 1.5px dashed #e5bf6c;
+  }
+  .shop-item-btn.login.is-preview { background: #d97706; border-color: #d97706; color: #fff; }
+
   .shop-friends-row {
     display: flex;
     gap: 8px;
@@ -3504,6 +3583,8 @@
       <button type="button" class="shop-subtab active" id="shopSubTabItems" data-shop-subtab="items" role="tab" aria-selected="true">🛍️ 상점 아이템</button>
       <button type="button" class="shop-subtab" id="shopSubTabRequests" data-shop-subtab="requests" role="tab" aria-selected="false">💡 희망물품 리퀘스트</button>
     </div>
+
+    <div class="fit-bar" id="shopFitBar" aria-label="코디 미리보기"></div>
 
     <section class="board-card" id="shopItemsPanel" aria-label="포인트 상점 아이템">
       <div class="rank-head" style="margin-bottom:8px;">
@@ -7272,7 +7353,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v5-fullbg";   // 2026-12-29 거실·스터디카페 배경 풀화면 교체(화면 꽉 차게) 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v6-fix";   // 2026-12-29 미니미 목선/깃선 오류 수정(공통 헤드 마스크) 캐시 버스팅
   const AVATAR_LAYER_STACK = ["outfit", "hair", "face", "hat", "acc"]; // 배경 다음으로 아래→위 순서 (표정은 머리 위·모자 아래)
   const avatarImgCache = {};
 
@@ -7436,8 +7517,10 @@
     return Boolean(lm && lm.id === memberId);
   }
 
-  function getMinimeBubble(memberId, pts, avatar, previewItem) {
-    if (previewItem) return `이거 어때? ${previewItem.name}!`;
+  function getMinimeBubble(memberId, pts, avatar, previewItem, previewCount) {
+    if (previewItem) {
+      return previewCount > 1 ? `와! ${previewCount}개 겹쳐 입어봤어! 어때?` : `이거 어때? ${previewItem.name}!`;
+    }
     const ownedPaid = avatar ? avatar.owned.length : 0;
     let pool;
     if (ownedPaid === 0) pool = ["옷 좀 사줘...", "나도 꾸미고 싶다...", "누더기 그만 입고 싶어 ㅠㅠ", "오늘도 헝클머리..."];
@@ -7465,18 +7548,64 @@
   let shopCategory = "all";
   let shopSubTab = "items";
   let shopReqSort = "popular";
-  let shopPreviewItemId = null;
+  let shopPreviewCombo = {};          // cat -> itemId (여러 아이템을 겹쳐 미리 입어보는 조합)
   let shopTargetId = sessionStorage.getItem("study:shopTargetId") || "";
   let avatarModalMemberId = null;
   let avatarModalCategory = "all";
-  let avatarModalPreviewItemId = null;
+  let avatarModalPreviewCombo = {};
 
-  function getDisplayEquipped(memberId, previewItemId) {
-    const eq = memberId ? Object.assign({}, getAvatarState(memberId).equipped) : Object.assign({}, SHOP_FREE_DEFAULT);
-    if (previewItemId) {
-      const it = SHOP_ITEM_BY_ID[previewItemId];
-      if (it) eq[it.cat] = it.id;
-    }
+  function getBaseEquipped(memberId) {
+    return memberId ? Object.assign({}, getAvatarState(memberId).equipped) : Object.assign({}, SHOP_FREE_DEFAULT);
+  }
+
+  // 실제 착용 상태와 같아진 미리보기 항목은 조합에서 정리한다.
+  function prunePreviewCombo(combo, memberId) {
+    if (!combo) return;
+    const baseEq = getBaseEquipped(memberId);
+    Object.keys(combo).forEach((cat) => {
+      const it = SHOP_ITEM_BY_ID[combo[cat]];
+      if (!it || it.cat !== cat || baseEq[cat] === it.id) delete combo[cat];
+    });
+  }
+
+  // 같은 칸(카테고리)의 아이템은 서로 교체되고, 다른 칸에 담은 아이템은 그대로 유지된다.
+  // 이미 미리착용 중인 아이템을 다시 누르거나, 실제로 착용 중인 아이템을 누르면 그 칸의 미리보기를 뺀다.
+  function togglePreviewCombo(combo, itemId, memberId) {
+    const it = SHOP_ITEM_BY_ID[itemId];
+    if (!it || !combo) return;
+    const baseEq = getBaseEquipped(memberId);
+    if (combo[it.cat] === it.id || baseEq[it.cat] === it.id) delete combo[it.cat];
+    else combo[it.cat] = it.id;
+  }
+
+  function getActivePreviewItems(combo, memberId) {
+    const baseEq = getBaseEquipped(memberId);
+    const list = [];
+    SHOP_EQUIP_CATS.forEach((cat) => {
+      const id = combo && combo[cat];
+      if (!id) return;
+      const it = SHOP_ITEM_BY_ID[id];
+      if (!it || it.cat !== cat) return;
+      if (baseEq[cat] === it.id) return;
+      list.push(it);
+    });
+    return list;
+  }
+
+  function getPreviewComboSummary(combo, memberId) {
+    const active = getActivePreviewItems(combo, memberId);
+    const avatar = memberId ? getAvatarState(memberId) : null;
+    const unowned = active.filter((it) => !isItemOwned(avatar, it));
+    const total = unowned.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+    return { active: active, unowned: unowned, total: total };
+  }
+
+  function getDisplayEquipped(memberId, previewCombo) {
+    const eq = getBaseEquipped(memberId);
+    Object.keys(previewCombo || {}).forEach((cat) => {
+      const it = SHOP_ITEM_BY_ID[previewCombo[cat]];
+      if (it && it.cat === cat) eq[cat] = it.id;
+    });
     return eq;
   }
 
@@ -7576,6 +7705,46 @@
     }
   }
 
+  // 미리 입어본 코디를 한 번에 구매(미보유분)·착용 — 실제 저장은 4자리 비번 로그인(또는 관리자)일 때만 가능
+  async function handleBuyPreviewCombo(memberId, combo) {
+    const member = getMembersList().find((m) => m.id === memberId);
+    if (!member || !combo) return;
+    if (!canEditAvatar(memberId)) {
+      showShopToast("🔐 본인 4자리 비번으로 로그인해야 구매·착용할 수 있어요!");
+      return;
+    }
+    const avatar = getAvatarState(memberId);
+    const summary = getPreviewComboSummary(combo, memberId);
+    const items = summary.active;
+    if (!items.length) return;
+    const pts = computeMemberPoints(member);
+    if (pts.balance < summary.total) {
+      showShopToast(`포인트가 부족해요! (${pts.balance}P / ${summary.total}P)`);
+      return;
+    }
+    const prev = state.avatars[memberId];
+    const nextEquipped = Object.assign({}, avatar.equipped);
+    items.forEach((it) => { nextEquipped[it.cat] = it.id; });
+    const next = {
+      spent: avatar.spent + summary.total,
+      owned: avatar.owned.concat(summary.unowned.map((it) => it.id)),
+      equipped: nextEquipped,
+      updatedAt: Date.now()
+    };
+    state.avatars[memberId] = next;
+    Object.keys(combo).forEach((k) => delete combo[k]);
+    refreshShopUI();
+    showShopToast(summary.total > 0
+      ? `✨ ${items.length}개 아이템 구매·착용 완료! (-${summary.total}P)`
+      : `✨ ${items.length}개 아이템 착용 완료!`);
+    const ok = await persistAvatar(memberId, next);
+    if (!ok) {
+      if (prev === undefined) delete state.avatars[memberId];
+      else state.avatars[memberId] = prev;
+      refreshShopUI();
+    }
+  }
+
   function refreshShopUI() {
     render();
     if (avatarModalMemberId) renderAvatarModalContent();
@@ -7612,18 +7781,104 @@
     return wrap;
   }
 
-  function buildPreviewNote(item, onCancel) {
-    const note = document.createElement("div");
-    note.className = "shop-preview-note";
-    const span = document.createElement("span");
-    span.textContent = `👀 미리 입어보는 중: ${item.name} (${item.price === 0 ? "무료" : item.price + "P"})`;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "원래대로";
-    btn.addEventListener("click", onCancel);
-    note.appendChild(span);
-    note.appendChild(btn);
-    return note;
+  function buildFitChips(active, onRemove) {
+    const wrap = document.createElement("div");
+    wrap.className = "fit-chips";
+    active.forEach((it) => {
+      const catLabel = (SHOP_CATS.find((c) => c.id === it.cat) || {}).label || it.cat;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "fit-chip";
+      chip.title = `${it.name} 미리보기에서 빼기`;
+      chip.setAttribute("aria-label", `${it.name} 미리보기에서 빼기`);
+      const name = document.createElement("span");
+      name.textContent = `${catLabel} · ${it.name}`;
+      const x = document.createElement("span");
+      x.className = "fit-chip-x";
+      x.textContent = "×";
+      chip.appendChild(name);
+      chip.appendChild(x);
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onRemove(it.cat);
+      });
+      wrap.appendChild(chip);
+    });
+    return wrap;
+  }
+
+  // 코디 미리보기 정보(칩 × · 필요 포인트 · 구매/착용 · 초기화) — 상점 고정 바와 아바타 모달에서 함께 쓴다.
+  function buildComboInfo(opts) {
+    const combo = opts.combo;
+    const memberId = opts.memberId || null;
+    const member = memberId ? getMembersList().find((m) => m.id === memberId) : null;
+    const summary = getPreviewComboSummary(combo, memberId);
+    const active = summary.active;
+    const pts = member ? computeMemberPoints(member) : null;
+    const editable = Boolean(member && canEditAvatar(member.id));
+    const box = document.createElement("div");
+    box.className = "fit-info";
+    box.appendChild(buildFitChips(active, (cat) => {
+      delete combo[cat];
+      if (typeof opts.onChange === "function") opts.onChange();
+    }));
+    const line = document.createElement("div");
+    line.className = "fit-line";
+    const nUnowned = summary.unowned.length;
+    if (!member) {
+      line.classList.add(summary.total > 0 ? "short" : "ok");
+      line.textContent = `필요 포인트 💰 ${summary.total}P (미보유 ${nUnowned}개) · 로그인하면 내 미니미로 구매·착용할 수 있어요`;
+    } else if (summary.total === 0) {
+      line.classList.add("ok");
+      line.textContent = `필요 포인트 💰 0P · 모두 가진 아이템이라 바로 입을 수 있어요 ✅ (잔액 ${pts.balance}P)`;
+    } else if (pts.balance >= summary.total) {
+      line.classList.add("ok");
+      line.textContent = `필요 포인트 💰 ${summary.total}P (미보유 ${nUnowned}개) · 잔액 ${pts.balance}P → 구매 가능 ✅`;
+    } else {
+      line.classList.add("short");
+      line.textContent = `필요 포인트 💰 ${summary.total}P (미보유 ${nUnowned}개) · 잔액 ${pts.balance}P → ${summary.total - pts.balance}P 부족`;
+    }
+    box.appendChild(line);
+
+    const actions = document.createElement("div");
+    actions.className = "fit-actions";
+    if (member) {
+      const buyBtn = document.createElement("button");
+      buyBtn.type = "button";
+      buyBtn.className = "fit-btn primary";
+      if (!editable) {
+        buyBtn.disabled = true;
+        buyBtn.textContent = "🔐 로그인 후 구매·착용";
+      } else if (summary.total > pts.balance) {
+        buyBtn.disabled = true;
+        buyBtn.textContent = `포인트 ${summary.total - pts.balance}P 부족`;
+      } else if (summary.total > 0) {
+        buyBtn.textContent = `🛍️ ${summary.total}P에 구매·착용`;
+        buyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleBuyPreviewCombo(member.id, combo);
+        });
+      } else {
+        buyBtn.textContent = "✨ 이 코디 입기";
+        buyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleBuyPreviewCombo(member.id, combo);
+        });
+      }
+      actions.appendChild(buyBtn);
+    }
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "fit-btn";
+    resetBtn.textContent = "🔄 초기화";
+    resetBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      Object.keys(combo).forEach((k) => delete combo[k]);
+      if (typeof opts.onChange === "function") opts.onChange();
+    });
+    actions.appendChild(resetBtn);
+    box.appendChild(actions);
+    return box;
   }
 
   function buildShopCategoryTabs(scope) {
@@ -7654,12 +7909,17 @@
     const equippedMap = avatar ? avatar.equipped : SHOP_FREE_DEFAULT;
     const owned = isItemOwned(avatar, item);
     const equipped = equippedMap[item.cat] === item.id;
-    const isPreview = opts.previewItemId === item.id && !equipped;
+    const isPreview = Boolean(opts.previewCombo && opts.previewCombo[item.cat] === item.id) && !equipped;
 
     const card = document.createElement("div");
     card.className = "shop-item" + (equipped ? " is-equipped" : "") + (isPreview ? " is-preview" : "");
     card.setAttribute("role", "button");
     card.tabIndex = 0;
+    card.title = equipped
+      ? `${item.name} (착용중)`
+      : isPreview
+        ? `${item.name} 미리착용 중 · 다시 누르면 미리보기에서 빼요`
+        : `${item.name} · 눌러서 미리 입혀보기 (여러 개 겹치기 가능)`;
 
     const thumbWrap = document.createElement("div");
     thumbWrap.className = "shop-item-thumb-wrap";
@@ -7680,7 +7940,7 @@
     } else if (isPreview) {
       const b = document.createElement("span");
       b.className = "shop-item-badge preview";
-      b.textContent = "미리보기";
+      b.textContent = "미리착용";
       card.appendChild(b);
     }
 
@@ -7703,10 +7963,16 @@
       btn.disabled = true;
     } else if (!opts.editable || !memberId) {
       btn.classList.add("login");
-      btn.textContent = "🔒 로그인 필요";
+      if (isPreview) {
+        btn.classList.add("is-preview");
+        btn.textContent = "미리착용 ✓";
+      } else {
+        btn.textContent = "👀 미리입기";
+      }
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        showShopToast("🔐 로그인 후 착용·구매할 수 있어요!");
+        if (typeof opts.onPreview === "function") opts.onPreview(item.id);
+        if (!isPreview) showShopToast("👀 미리 입혀봤어요! 여러 개 겹쳐 볼 수 있고, 실제 구매·착용은 4자리 비번 로그인 후에 할 수 있어요.");
       });
     } else if (owned) {
       btn.classList.add("equip");
@@ -7745,7 +8011,7 @@
     if (!member) return;
     avatarModalMemberId = memberId;
     avatarModalCategory = "all";
-    avatarModalPreviewItemId = null;
+    avatarModalPreviewCombo = {};
     renderAvatarModalContent();
     const modal = document.getElementById("avatarModal");
     if (modal) modal.classList.add("open");
@@ -7755,7 +8021,7 @@
 
   function closeAvatarModal() {
     avatarModalMemberId = null;
-    avatarModalPreviewItemId = null;
+    avatarModalPreviewCombo = {};
     const modal = document.getElementById("avatarModal");
     if (modal) modal.classList.remove("open");
   }
@@ -7771,7 +8037,9 @@
     const pts = computeMemberPoints(member);
     const avatar = pts.avatar;
     const editable = canEditAvatar(member.id);
-    const previewItem = avatarModalPreviewItemId ? SHOP_ITEM_BY_ID[avatarModalPreviewItemId] : null;
+    prunePreviewCombo(avatarModalPreviewCombo, member.id);
+    const activePreview = getActivePreviewItems(avatarModalPreviewCombo, member.id);
+    const previewItem = activePreview[0] || null;
 
     const titleEl = document.getElementById("avatarModalTitle");
     if (titleEl) titleEl.textContent = `🧍 ${member.emoji || "🥒"} ${member.name}의 미니미`;
@@ -7785,13 +8053,13 @@
     cw.className = "shop-preview-canvas-wrap";
     const minimeView = document.createElement("div");
     minimeView.className = "shop-minime-canvas";
-    renderMinime(minimeView, getDisplayEquipped(member.id, avatarModalPreviewItemId));
+    renderMinime(minimeView, getDisplayEquipped(member.id, avatarModalPreviewCombo));
     cw.appendChild(minimeView);
     const info = document.createElement("div");
     info.className = "shop-preview-info";
     const bubble = document.createElement("div");
     bubble.className = "shop-bubble";
-    bubble.textContent = getMinimeBubble(member.id, pts, avatar, previewItem);
+    bubble.textContent = getMinimeBubble(member.id, pts, avatar, previewItem, activePreview.length);
     info.appendChild(bubble);
     info.appendChild(buildPointsChips(pts));
     const breakdown = document.createElement("div");
@@ -7802,11 +8070,15 @@
     prevRow.appendChild(info);
     body.appendChild(prevRow);
 
-    if (previewItem) {
-      body.appendChild(buildPreviewNote(previewItem, () => {
-        avatarModalPreviewItemId = null;
-        renderAvatarModalContent();
+    if (activePreview.length) {
+      const comboBox = document.createElement("div");
+      comboBox.className = "shop-combo-box";
+      comboBox.appendChild(buildComboInfo({
+        combo: avatarModalPreviewCombo,
+        memberId: member.id,
+        onChange: () => renderAvatarModalContent()
       }));
+      body.appendChild(comboBox);
     }
 
     if (!editable) {
@@ -7840,12 +8112,12 @@
     const items = SHOP_ITEMS.filter((it) => avatarModalCategory === "all" || it.cat === avatarModalCategory);
     items.forEach((item) => {
       grid.appendChild(buildShopItemCard(item, member.id, {
-        previewItemId: avatarModalPreviewItemId,
+        previewCombo: avatarModalPreviewCombo,
         editable: editable,
         balance: pts.balance,
         avatar: avatar,
         onPreview: (id) => {
-          avatarModalPreviewItemId = avatarModalPreviewItemId === id ? null : id;
+          togglePreviewCombo(avatarModalPreviewCombo, id, member.id);
           renderAvatarModalContent();
         }
       }));
@@ -7874,7 +8146,9 @@
     if (!hero) return;
     hero.textContent = "";
     const target = getShopEditableMember();
-    const previewItem = shopPreviewItemId ? SHOP_ITEM_BY_ID[shopPreviewItemId] : null;
+    prunePreviewCombo(shopPreviewCombo, target ? target.id : null);
+    const activePreview = getActivePreviewItems(shopPreviewCombo, target ? target.id : null);
+    const previewItem = activePreview[0] || null;
 
     if (!target) {
       const gate = document.createElement("div");
@@ -7907,23 +8181,19 @@
       cw.className = "shop-preview-canvas-wrap";
       const minimeView = document.createElement("div");
       minimeView.className = "shop-minime-canvas";
-      renderMinime(minimeView, getDisplayEquipped(null, shopPreviewItemId));
+      renderMinime(minimeView, getDisplayEquipped(null, shopPreviewCombo));
       cw.appendChild(minimeView);
       const info = document.createElement("div");
       info.className = "shop-preview-info";
       const bubble = document.createElement("div");
       bubble.className = "shop-bubble";
-      bubble.textContent = "로그인하면 내 미니미가 시작돼요! 누구나 미리 입혀볼 수 있어요.";
+      bubble.textContent = activePreview.length
+        ? `와! ${activePreview.length}개나 겹쳐 입어봤네! 로그인하면 내 미니미에 입을 수 있어요.`
+        : "로그인하면 내 미니미가 시작돼요! 누구나 여러 개 겹쳐 미리 입혀볼 수 있어요.";
       info.appendChild(bubble);
       prevRow.appendChild(cw);
       prevRow.appendChild(info);
       hero.appendChild(prevRow);
-      if (previewItem) {
-        hero.appendChild(buildPreviewNote(previewItem, () => {
-          shopPreviewItemId = null;
-          renderShop();
-        }));
-      }
       return;
     }
 
@@ -7950,7 +8220,7 @@
       sel.addEventListener("change", () => {
         shopTargetId = sel.value;
         sessionStorage.setItem("study:shopTargetId", shopTargetId);
-        shopPreviewItemId = null;
+        shopPreviewCombo = {};
         renderShop();
       });
       top.appendChild(sel);
@@ -7962,7 +8232,7 @@
       sw.addEventListener("click", () => {
         sessionStorage.removeItem("study:currentMemberId");
         getMembersList().forEach((m) => sessionStorage.removeItem(`study:unlocked:${m.id}`));
-        shopPreviewItemId = null;
+        shopPreviewCombo = {};
         shopTargetId = "";
         sessionStorage.removeItem("study:shopTargetId");
         render();
@@ -7978,13 +8248,13 @@
     cw.className = "shop-preview-canvas-wrap";
     const minimeView = document.createElement("div");
     minimeView.className = "shop-minime-canvas";
-    renderMinime(minimeView, getDisplayEquipped(target.id, shopPreviewItemId));
+    renderMinime(minimeView, getDisplayEquipped(target.id, shopPreviewCombo));
     cw.appendChild(minimeView);
     const info = document.createElement("div");
     info.className = "shop-preview-info";
     const bubble = document.createElement("div");
     bubble.className = "shop-bubble";
-    bubble.textContent = getMinimeBubble(target.id, pts, avatar, previewItem);
+    bubble.textContent = getMinimeBubble(target.id, pts, avatar, previewItem, activePreview.length);
     info.appendChild(bubble);
     info.appendChild(buildPointsChips(pts));
     const sub = document.createElement("div");
@@ -7994,13 +8264,54 @@
     prevRow.appendChild(cw);
     prevRow.appendChild(info);
     hero.appendChild(prevRow);
+  }
 
-    if (previewItem) {
-      hero.appendChild(buildPreviewNote(previewItem, () => {
-        shopPreviewItemId = null;
-        renderShop();
-      }));
+  // 🧍 코디 미리보기 (fitting room) 고정 바 — 여러 아이템을 겹쳐 입은 모습과 칩·필요 포인트를 보여준다.
+  function renderShopFitBar() {
+    const bar = document.getElementById("shopFitBar");
+    if (!bar) return;
+    bar.textContent = "";
+    if (shopSubTab !== "items") {
+      bar.style.display = "none";
+      return;
     }
+    bar.style.display = "";
+    const target = getShopEditableMember();
+    const memberId = target ? target.id : null;
+    prunePreviewCombo(shopPreviewCombo, memberId);
+    const active = getActivePreviewItems(shopPreviewCombo, memberId);
+
+    const cw = document.createElement("div");
+    cw.className = "fit-bar-canvas";
+    const minimeView = document.createElement("div");
+    minimeView.className = "shop-minime-canvas";
+    renderMinime(minimeView, getDisplayEquipped(memberId, shopPreviewCombo));
+    cw.appendChild(minimeView);
+    bar.appendChild(cw);
+
+    const body = document.createElement("div");
+    body.className = "fit-bar-body";
+    const head = document.createElement("div");
+    head.className = "fit-bar-head";
+    const title = document.createElement("span");
+    title.className = "fit-bar-title";
+    title.textContent = active.length ? `🧍 코디 미리보기 · ${active.length}개 겹쳐입기` : "🧍 코디 미리보기";
+    head.appendChild(title);
+    body.appendChild(head);
+
+    if (active.length) {
+      body.appendChild(buildComboInfo({
+        combo: shopPreviewCombo,
+        memberId: memberId,
+        onChange: () => renderShop()
+      }));
+    } else {
+      const hint = document.createElement("div");
+      hint.className = "fit-empty";
+      hint.textContent = "아이템 카드를 누르면 여러 개를 겹쳐 미리 입혀볼 수 있어요! 같은 칸(옷·머리·모자…)은 하나씩 교체돼요.";
+      body.appendChild(hint);
+    }
+    bar.appendChild(body);
   }
 
   function renderShopItems() {
@@ -8020,12 +8331,12 @@
     grid.textContent = "";
     items.forEach((item) => {
       grid.appendChild(buildShopItemCard(item, target ? target.id : null, {
-        previewItemId: shopPreviewItemId,
+        previewCombo: shopPreviewCombo,
         editable: Boolean(target),
         balance: pts ? pts.balance : 0,
         avatar: avatar,
         onPreview: (id) => {
-          shopPreviewItemId = shopPreviewItemId === id ? null : id;
+          togglePreviewCombo(shopPreviewCombo, id, target ? target.id : null);
           renderShop();
         }
       }));
@@ -8348,6 +8659,7 @@
 
   function renderShop() {
     renderShopHero();
+    renderShopFitBar();
     renderShopSubtabsState();
     const itemsPanel = document.getElementById("shopItemsPanel");
     const reqPanel = document.getElementById("shopRequestsPanel");
@@ -8398,7 +8710,10 @@
     renderMinimeToCanvas: renderMinimeToCanvas,
     preloadAvatarAssets: preloadAvatarAssets,
     openAvatarModal: openAvatarModal,
-    closeAvatarModal: closeAvatarModal
+    closeAvatarModal: closeAvatarModal,
+    getPreviewCombo: () => Object.assign({}, shopPreviewCombo),
+    getModalPreviewCombo: () => Object.assign({}, avatarModalPreviewCombo),
+    getActivePreviewItems: getActivePreviewItems
   };
 
   preloadAvatarAssets();
