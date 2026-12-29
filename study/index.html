@@ -2944,6 +2944,14 @@
     letter-spacing: -0.02em;
   }
   .shop-cat-tab.active { background: #2f6f4e; border-color: #2f6f4e; color: #fff; }
+  /* 🆕 신상 필터 탭 (신상 아이템이 있을 때만 나타남) */
+  .shop-cat-tab.is-new-tab { background: #fff0f4; border-color: #ff9ab4; color: #c2185b; }
+  .shop-cat-tab.is-new-tab.active { background: linear-gradient(135deg, #ff4f7d 0%, #ff7a4d 100%); border-color: transparent; color: #fff; }
+  .shop-cat-count {
+    display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 999px;
+    background: #ff4f7d; color: #fff; font-size: 9.5px; font-weight: 900; line-height: 1.45;
+  }
+  .shop-cat-tab.is-new-tab.active .shop-cat-count { background: rgba(255, 255, 255, 0.3); color: #fff; }
   .shop-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
@@ -3024,6 +3032,19 @@
     z-index: 1;
   }
   .shop-item-badge.preview { background: #d97706; }
+  /* 🆕 신상 배지 (2026-12-29): 추가된 날부터 7일간 자동 표시 — 카드 썸네일 왼쪽 위 코랄핑크 pill */
+  .shop-item-badge.is-new {
+    left: 5px; right: auto; top: 5px;
+    padding: 2px 6px 2px 5px;
+    font-size: 9px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15;
+    color: #fff;
+    background: linear-gradient(135deg, #ff4f7d 0%, #ff7a4d 100%);
+    border: 1.5px solid #fff;
+    box-shadow: 0 1px 4px rgba(214, 46, 92, 0.45);
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .shop-item-badge.is-new::before { content: "✦"; margin-right: 1.5px; font-size: 7.5px; }
 
   /* 🎨 v8: 머리색 스와치 · 표정/믹스매치 모드 안내 */
   .hc-box { display: flex; flex-direction: column; gap: 5px; }
@@ -3033,12 +3054,18 @@
   .hc-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(56, 34, 24, 0.35); display: inline-block; flex-shrink: 0; }
   .hc-swatches { display: flex; flex-wrap: wrap; gap: 5px; }
   .hc-swatch {
+    position: relative;
     width: 24px; height: 24px; border-radius: 50%; padding: 0; cursor: pointer; flex-shrink: 0;
     background: var(--sw, #7a4a2c); border: 2px solid #fff;
     box-shadow: 0 0 0 1.5px rgba(56, 34, 24, 0.25), 0 2px 4px rgba(96, 64, 32, 0.18);
     transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
   .hc-swatch:active { transform: scale(0.92); }
+  .hc-swatch.is-new::after {
+    content: ""; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, #ff4f7d 0%, #ff7a4d 100%);
+    border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(214, 46, 92, 0.45); pointer-events: none;
+  }
   .hc-swatch.active { box-shadow: 0 0 0 2.5px #2f6f4e, 0 2px 6px rgba(47, 111, 78, 0.35); transform: scale(1.08); }
   .face-mode-hint {
     font-size: 11px; font-weight: 700; line-height: 1.4; color: #7a5a1e;
@@ -7960,16 +7987,16 @@
     { id: "hair_pink", cat: "hair", name: "핑크 아이돌 헤어", price: 45 },
     { id: "hair_gold", cat: "hair", name: "금발 슈퍼스타", price: 60 },
     // 머리 (2026-12-29 v8 신규 10종 — v6 COMMON-head 파이프라인)
-    { id: "hair_wolf", cat: "hair", name: "울프컷 숏컷", price: 40 },
-    { id: "hair_straight", cat: "hair", name: "긴 생머리", price: 45 },
-    { id: "hair_bigwave", cat: "hair", name: "풍성 웨이브 롱", price: 55 },
-    { id: "hair_hime", cat: "hair", name: "히메컷", price: 50 },
-    { id: "hair_pony", cat: "hair", name: "하이 포니테일", price: 50 },
-    { id: "hair_bun", cat: "hair", name: "당고머리", price: 50 },
-    { id: "hair_braid", cat: "hair", name: "양갈래 땋은머리", price: 55 },
-    { id: "hair_curl", cat: "hair", name: "내추럴 단발 펌", price: 45 },
-    { id: "hair_dandy", cat: "hair", name: "댄디 가르마", price: 45 },
-    { id: "hair_buzz", cat: "hair", name: "스포티 베리숏", price: 35 },
+    { id: "hair_wolf", cat: "hair", name: "울프컷 숏컷", price: 40, addedAt: "2026-12-29" },
+    { id: "hair_straight", cat: "hair", name: "긴 생머리", price: 45, addedAt: "2026-12-29" },
+    { id: "hair_bigwave", cat: "hair", name: "풍성 웨이브 롱", price: 55, addedAt: "2026-12-29" },
+    { id: "hair_hime", cat: "hair", name: "히메컷", price: 50, addedAt: "2026-12-29" },
+    { id: "hair_pony", cat: "hair", name: "하이 포니테일", price: 50, addedAt: "2026-12-29" },
+    { id: "hair_bun", cat: "hair", name: "당고머리", price: 50, addedAt: "2026-12-29" },
+    { id: "hair_braid", cat: "hair", name: "양갈래 땋은머리", price: 55, addedAt: "2026-12-29" },
+    { id: "hair_curl", cat: "hair", name: "내추럴 단발 펌", price: 45, addedAt: "2026-12-29" },
+    { id: "hair_dandy", cat: "hair", name: "댄디 가르마", price: 45, addedAt: "2026-12-29" },
+    { id: "hair_buzz", cat: "hair", name: "스포티 베리숏", price: 35, addedAt: "2026-12-29" },
     // 표정 (얼굴 오버레이 · 2026-12-29 신설)
     { id: "face_default", cat: "face", name: "기본 미소", price: 0 },
     { id: "face_wink", cat: "face", name: "상큼 윙크", price: 20 },
@@ -7981,38 +8008,38 @@
     { id: "face_sparkle", cat: "face", name: "열공 반짝눈", price: 35 },
     // 눈 (모듈형 얼굴 파츠 · 2026-12-29 v8)
     { id: "eyes_default", cat: "eyes", name: "기본 눈", price: 0 },
-    { id: "eyes_star", cat: "eyes", name: "반짝별눈", price: 25 },
-    { id: "eyes_wink", cat: "eyes", name: "윙크눈", price: 20 },
-    { id: "eyes_cat", cat: "eyes", name: "고양이날렵눈", price: 25 },
-    { id: "eyes_round", cat: "eyes", name: "동글초롱눈", price: 20 },
-    { id: "eyes_sleepy", cat: "eyes", name: "졸린반눈", price: 20 },
-    { id: "eyes_heart", cat: "eyes", name: "하트눈", price: 35 },
-    { id: "eyes_chic", cat: "eyes", name: "시크반눈", price: 25 },
-    { id: "eyes_shock", cat: "eyes", name: "깜짝동그란눈", price: 20 },
-    { id: "eyes_smile", cat: "eyes", name: "눈웃음 초승달", price: 20 },
+    { id: "eyes_star", cat: "eyes", name: "반짝별눈", price: 25, addedAt: "2026-12-29" },
+    { id: "eyes_wink", cat: "eyes", name: "윙크눈", price: 20, addedAt: "2026-12-29" },
+    { id: "eyes_cat", cat: "eyes", name: "고양이날렵눈", price: 25, addedAt: "2026-12-29" },
+    { id: "eyes_round", cat: "eyes", name: "동글초롱눈", price: 20, addedAt: "2026-12-29" },
+    { id: "eyes_sleepy", cat: "eyes", name: "졸린반눈", price: 20, addedAt: "2026-12-29" },
+    { id: "eyes_heart", cat: "eyes", name: "하트눈", price: 35, addedAt: "2026-12-29" },
+    { id: "eyes_chic", cat: "eyes", name: "시크반눈", price: 25, addedAt: "2026-12-29" },
+    { id: "eyes_shock", cat: "eyes", name: "깜짝동그란눈", price: 20, addedAt: "2026-12-29" },
+    { id: "eyes_smile", cat: "eyes", name: "눈웃음 초승달", price: 20, addedAt: "2026-12-29" },
     // 입 (모듈형 얼굴 파츠 · v8)
     { id: "mouth_default", cat: "mouth", name: "기본 미소", price: 0 },
-    { id: "mouth_smile", cat: "mouth", name: "활짝웃음", price: 20 },
-    { id: "mouth_smirk", cat: "mouth", name: "앙다문미소", price: 15 },
-    { id: "mouth_chew", cat: "mouth", name: "오물오물입", price: 15 },
-    { id: "mouth_pout", cat: "mouth", name: "뾰루퉁입", price: 15 },
-    { id: "mouth_cat", cat: "mouth", name: "고양이 ω입", price: 20 },
-    { id: "mouth_o", cat: "mouth", name: "깜짝 O입", price: 15 },
-    { id: "mouth_grin", cat: "mouth", name: "씩웃음", price: 20 },
-    { id: "mouth_tongue", cat: "mouth", name: "혀메롱입", price: 20 },
+    { id: "mouth_smile", cat: "mouth", name: "활짝웃음", price: 20, addedAt: "2026-12-29" },
+    { id: "mouth_smirk", cat: "mouth", name: "앙다문미소", price: 15, addedAt: "2026-12-29" },
+    { id: "mouth_chew", cat: "mouth", name: "오물오물입", price: 15, addedAt: "2026-12-29" },
+    { id: "mouth_pout", cat: "mouth", name: "뾰루퉁입", price: 15, addedAt: "2026-12-29" },
+    { id: "mouth_cat", cat: "mouth", name: "고양이 ω입", price: 20, addedAt: "2026-12-29" },
+    { id: "mouth_o", cat: "mouth", name: "깜짝 O입", price: 15, addedAt: "2026-12-29" },
+    { id: "mouth_grin", cat: "mouth", name: "씩웃음", price: 20, addedAt: "2026-12-29" },
+    { id: "mouth_tongue", cat: "mouth", name: "혀메롱입", price: 20, addedAt: "2026-12-29" },
     // 코 (모듈형 얼굴 파츠 · v8)
     { id: "nose_none", cat: "nose", name: "없음", price: 0 },
-    { id: "nose_dot", cat: "nose", name: "미니 점코", price: 10 },
-    { id: "nose_button", cat: "nose", name: "동글 단추코", price: 15 },
-    { id: "nose_triangle", cat: "nose", name: "작은 세모코", price: 15 },
-    { id: "nose_rudolph", cat: "nose", name: "빨간 루돌프코", price: 20 },
+    { id: "nose_dot", cat: "nose", name: "미니 점코", price: 10, addedAt: "2026-12-29" },
+    { id: "nose_button", cat: "nose", name: "동글 단추코", price: 15, addedAt: "2026-12-29" },
+    { id: "nose_triangle", cat: "nose", name: "작은 세모코", price: 15, addedAt: "2026-12-29" },
+    { id: "nose_rudolph", cat: "nose", name: "빨간 루돌프코", price: 20, addedAt: "2026-12-29" },
     // 볼터치 (모듈형 얼굴 파츠 · v8)
     { id: "blush_default", cat: "blush", name: "기본 볼터치", price: 0 },
-    { id: "blush_peach", cat: "blush", name: "복숭아 볼터치", price: 15 },
-    { id: "blush_heart", cat: "blush", name: "진분홍 하트볼", price: 20 },
-    { id: "blush_freckles", cat: "blush", name: "주근깨 볼", price: 20 },
-    { id: "blush_lines", cat: "blush", name: "부끄럼 홍조줄", price: 15 },
-    { id: "blush_star", cat: "blush", name: "반짝 별스티커볼", price: 25 },
+    { id: "blush_peach", cat: "blush", name: "복숭아 볼터치", price: 15, addedAt: "2026-12-29" },
+    { id: "blush_heart", cat: "blush", name: "진분홍 하트볼", price: 20, addedAt: "2026-12-29" },
+    { id: "blush_freckles", cat: "blush", name: "주근깨 볼", price: 20, addedAt: "2026-12-29" },
+    { id: "blush_lines", cat: "blush", name: "부끄럼 홍조줄", price: 15, addedAt: "2026-12-29" },
+    { id: "blush_star", cat: "blush", name: "반짝 별스티커볼", price: 25, addedAt: "2026-12-29" },
     // 옷
     { id: "outfit_ragged", cat: "outfit", name: "누더기 옷", price: 0 },
     { id: "outfit_beggar_cape", cat: "outfit", name: "넝마 망토 & 거적 옷", price: 15 },
@@ -8061,10 +8088,10 @@
     { id: "acc_wand", cat: "acc", name: "마법 지팡이", price: 140 },
     { id: "acc_goldcucumber", cat: "acc", name: "황금 오이", price: 200 },
     // 소품·펫 (2026-12-29 v7 신규: 명품풍 가방 4종 · 레벨업 선물 오이인형)
-    { id: "acc_bag_lv", cat: "acc", name: "루이비통풍 보스턴백", price: 170 },
-    { id: "acc_bag_chanel", cat: "acc", name: "샤넬풍 퀼팅 체인백", price: 180 },
-    { id: "acc_bag_dior", cat: "acc", name: "디올풍 레이디 미니백", price: 190 },
-    { id: "acc_bag_hermes", cat: "acc", name: "에르메스풍 오렌지 토트백", price: 240 },
+    { id: "acc_bag_lv", cat: "acc", name: "루이비통풍 보스턴백", price: 170, addedAt: "2026-12-29" },
+    { id: "acc_bag_chanel", cat: "acc", name: "샤넬풍 퀼팅 체인백", price: 180, addedAt: "2026-12-29" },
+    { id: "acc_bag_dior", cat: "acc", name: "디올풍 레이디 미니백", price: 190, addedAt: "2026-12-29" },
+    { id: "acc_bag_hermes", cat: "acc", name: "에르메스풍 오렌지 토트백", price: 240, addedAt: "2026-12-29" },
     { id: "acc_cucumber_plush", cat: "acc", name: "오이인형", price: 0, rewardOnly: true, unlockLevel: 2 },
     // 배경
     { id: "bg_alley", cat: "bg", name: "칙칙한 골목", price: 0 },
@@ -8085,26 +8112,45 @@
   /* ---------- 🎨 머리색 팔레트 (v8 · 클라이언트 캔버스 리컬러, 12색) ---------- */
   // ramp = [그림자, 중간, 하이라이트]. hc_brown 은 리컬러 없음(= 각 헤어 에셋 원래 색).
   const HAIR_COLORS = [
-    { id: "hc_brown", name: "내추럴 브라운", price: 0, swatch: "#7a4a2c", ramp: null },
-    { id: "hc_black", name: "초코 블랙", price: 20, swatch: "#2a1c1e", ramp: [[34, 24, 26], [64, 46, 48], [108, 90, 94]] },
-    { id: "hc_ash", name: "애쉬 그레이", price: 25, swatch: "#8d8c96", ramp: [[74, 72, 82], [132, 130, 142], [188, 188, 200]] },
-    { id: "hc_milktea", name: "밀크티 베이지", price: 25, swatch: "#b8926e", ramp: [[128, 92, 66], [190, 150, 112], [236, 210, 176]] },
-    { id: "hc_blonde", name: "허니 블론드", price: 30, swatch: "#e6b055", ramp: [[162, 104, 44], [230, 176, 82], [255, 232, 150]] },
-    { id: "hc_red", name: "체리 레드", price: 30, swatch: "#b82c3e", ramp: [[112, 22, 38], [190, 44, 62], [242, 124, 124]] },
-    { id: "hc_peach", name: "피치 코랄", price: 30, swatch: "#f6967c", ramp: [[196, 94, 82], [250, 150, 124], [255, 212, 182]] },
-    { id: "hc_pink", name: "딸기 핑크", price: 35, swatch: "#f084ac", ramp: [[178, 72, 122], [240, 132, 172], [255, 204, 224]] },
-    { id: "hc_mint", name: "민트 그린", price: 35, swatch: "#70c4aa", ramp: [[52, 116, 102], [112, 196, 170], [190, 240, 216]] },
-    { id: "hc_lavender", name: "라벤더 퍼플", price: 35, swatch: "#a288dc", ramp: [[102, 80, 160], [162, 136, 220], [222, 206, 250]] },
-    { id: "hc_navy", name: "네이비 블루", price: 35, swatch: "#42609f", ramp: [[28, 44, 92], [66, 96, 160], [130, 166, 222]] },
-    { id: "hc_silver", name: "실버 화이트", price: 40, swatch: "#c4c8d4", ramp: [[128, 132, 146], [196, 200, 212], [246, 248, 252]] }
+    { id: "hc_brown", name: "내추럴 브라운", price: 0, swatch: "#7a4a2c", ramp: null },   // 무료 기본색 — addedAt 없음(신상 배지 없음)
+    { id: "hc_black", name: "초코 블랙", price: 20, swatch: "#2a1c1e", addedAt: "2026-12-29", ramp: [[34, 24, 26], [64, 46, 48], [108, 90, 94]] },
+    { id: "hc_ash", name: "애쉬 그레이", price: 25, swatch: "#8d8c96", addedAt: "2026-12-29", ramp: [[74, 72, 82], [132, 130, 142], [188, 188, 200]] },
+    { id: "hc_milktea", name: "밀크티 베이지", price: 25, swatch: "#b8926e", addedAt: "2026-12-29", ramp: [[128, 92, 66], [190, 150, 112], [236, 210, 176]] },
+    { id: "hc_blonde", name: "허니 블론드", price: 30, swatch: "#e6b055", addedAt: "2026-12-29", ramp: [[162, 104, 44], [230, 176, 82], [255, 232, 150]] },
+    { id: "hc_red", name: "체리 레드", price: 30, swatch: "#b82c3e", addedAt: "2026-12-29", ramp: [[112, 22, 38], [190, 44, 62], [242, 124, 124]] },
+    { id: "hc_peach", name: "피치 코랄", price: 30, swatch: "#f6967c", addedAt: "2026-12-29", ramp: [[196, 94, 82], [250, 150, 124], [255, 212, 182]] },
+    { id: "hc_pink", name: "딸기 핑크", price: 35, swatch: "#f084ac", addedAt: "2026-12-29", ramp: [[178, 72, 122], [240, 132, 172], [255, 204, 224]] },
+    { id: "hc_mint", name: "민트 그린", price: 35, swatch: "#70c4aa", addedAt: "2026-12-29", ramp: [[52, 116, 102], [112, 196, 170], [190, 240, 216]] },
+    { id: "hc_lavender", name: "라벤더 퍼플", price: 35, swatch: "#a288dc", addedAt: "2026-12-29", ramp: [[102, 80, 160], [162, 136, 220], [222, 206, 250]] },
+    { id: "hc_navy", name: "네이비 블루", price: 35, swatch: "#42609f", addedAt: "2026-12-29", ramp: [[28, 44, 92], [66, 96, 160], [130, 166, 222]] },
+    { id: "hc_silver", name: "실버 화이트", price: 40, swatch: "#c4c8d4", addedAt: "2026-12-29", ramp: [[128, 132, 146], [196, 200, 212], [246, 248, 252]] }
   ];
   const HAIR_COLOR_BY_ID = {};
   HAIR_COLORS.forEach((hc) => {
     HAIR_COLOR_BY_ID[hc.id] = hc;
-    SHOP_ITEMS.push({ id: hc.id, cat: "hairColor", name: hc.name, price: hc.price, swatch: hc.swatch });
+    SHOP_ITEMS.push({ id: hc.id, cat: "hairColor", name: hc.name, price: hc.price, swatch: hc.swatch, addedAt: hc.addedAt });
   });
   const SHOP_ITEM_BY_ID = {};
   SHOP_ITEMS.forEach((it) => { SHOP_ITEM_BY_ID[it.id] = it; });
+
+  /* ---------- 🆕 신상 배지 (2026-12-29 추가) ----------
+     새 아이템을 추가할 때는 그 아이템에 addedAt: "YYYY-MM-DD" (한국 시간 KST 기준 날짜)만 적어 두면 돼요.
+     예) { id: "hair_example", cat: "hair", name: "새 머리", price: 40, addedAt: "2027-01-10" },
+     → 추가한 날 0시(KST)부터 꼭 7일 동안 상점 카드·머리색 스와치·아바타 모달에 "신상" 배지와 상점의 "🆕 신상" 탭이 자동으로 붙고,
+       그 7일이 지나면 코드를 고치지 않아도 저절로 사라져요. 무료 기본 아이템·예전 아이템에는 addedAt을 넣지 않습니다. */
+  const NEW_ITEM_BADGE_DAYS = 7;
+  const NEW_ITEM_BADGE_MS = NEW_ITEM_BADGE_DAYS * 24 * 60 * 60 * 1000;
+  const NEW_ITEM_ADDED_TZ = "T00:00:00+09:00";   // addedAt 날짜는 KST 자정 기준
+  function isNewItem(item, nowMs = Date.now()) {
+    if (!item || !item.addedAt) return false;
+    const addedMs = Date.parse(String(item.addedAt) + NEW_ITEM_ADDED_TZ);
+    if (!isFinite(addedMs)) return false;
+    const elapsed = nowMs - addedMs;
+    return elapsed >= 0 && elapsed < NEW_ITEM_BADGE_MS;
+  }
+  function countNewItems(nowMs = Date.now()) {
+    return SHOP_ITEMS.filter((it) => isNewItem(it, nowMs)).length;
+  }
 
   /* ---------- 🎨 도트 미니미 이미지 레이어 렌더러 ---------- */
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
@@ -9363,12 +9409,13 @@
     row.className = "hc-swatches";
     HAIR_COLORS.forEach((hc) => {
       const item = SHOP_ITEM_BY_ID[hc.id];
+      const swNew = isNewItem(item);
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "hc-swatch" + (curId === hc.id ? " active" : "");
+      b.className = "hc-swatch" + (curId === hc.id ? " active" : "") + (swNew ? " is-new" : "");
       b.dataset.hc = hc.id;
-      b.title = `${hc.name}${item && item.price ? ` · ${item.price}P` : " · 무료 기본"}`;
-      b.setAttribute("aria-label", `머리색 ${hc.name}`);
+      b.title = `${hc.name}${swNew ? " · 🆕 신상" : ""}${item && item.price ? ` · ${item.price}P` : " · 무료 기본"}`;
+      b.setAttribute("aria-label", `머리색 ${hc.name}${swNew ? " (신상)" : ""}`);
       b.style.setProperty("--sw", hc.swatch);
       b.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -9401,12 +9448,24 @@
   function buildShopCategoryTabs(scope) {
     const wrap = document.createElement("div");
     wrap.className = "shop-cat-tabs";
+    const newCount = countNewItems();
+    // 🆕 신상 탭은 신상 아이템이 하나라도 있을 때만 보이고, 7일이 지나 사라지면 '전체'로 돌아온다.
+    if (scope !== "modal" && newCount === 0 && shopCategory === "new") shopCategory = "all";
     const cur = scope === "modal" ? avatarModalCategory : shopCategory;
-    SHOP_CATS.forEach((cat) => {
+    const cats = SHOP_CATS.slice();
+    if (scope !== "modal" && newCount > 0) cats.splice(1, 0, { id: "new", label: "🆕 신상", count: newCount });
+    cats.forEach((cat) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "shop-cat-tab" + (cur === cat.id ? " active" : "");
+      btn.className = "shop-cat-tab" + (cat.id === "new" ? " is-new-tab" : "") + (cur === cat.id ? " active" : "");
+      btn.dataset.shopCat = cat.id;
       btn.textContent = cat.label;
+      if (cat.count) {
+        const cnt = document.createElement("span");
+        cnt.className = "shop-cat-count";
+        cnt.textContent = String(cat.count);
+        btn.appendChild(cnt);
+      }
       btn.addEventListener("click", () => {
         if (scope === "modal") {
           avatarModalCategory = cat.id;
@@ -9450,6 +9509,15 @@
     });
     thumbWrap.appendChild(thumbView);
     card.appendChild(thumbWrap);
+
+    // 🆕 신상 배지 — addedAt이 있고 7일 안이면 썸네일 왼쪽 위에 자동으로 붙는다
+    if (isNewItem(item)) {
+      const nb = document.createElement("span");
+      nb.className = "shop-item-badge is-new";
+      nb.textContent = "신상";
+      nb.setAttribute("aria-label", "신상 아이템");
+      card.appendChild(nb);
+    }
 
     if (item.rewardOnly) {
       const rb = document.createElement("span");
@@ -9954,7 +10022,11 @@
     const target = getShopEditableMember();
     const pts = target ? computeMemberPoints(target) : null;
     const avatar = target ? pts.avatar : null;
-    const items = SHOP_ITEMS.filter((it) => shopCategory === "all" || it.cat === shopCategory);
+    if (shopCategory === "new" && countNewItems() === 0) shopCategory = "all";   // 7일 경과 후 신상 탭 자동 숨김
+    const items = SHOP_ITEMS.filter((it) =>
+      shopCategory === "all" ? true :
+      shopCategory === "new" ? isNewItem(it) :
+      it.cat === shopCategory);
     if (countEl) countEl.textContent = `${items.length}개 아이템 · 총 ${SHOP_ITEMS.length}개`;
     const oldHint = document.getElementById("shopFaceModeHint");
     if (oldHint) oldHint.remove();
@@ -10399,6 +10471,11 @@
     getDisplayEquipped: getDisplayEquipped,
     togglePreviewCombo: togglePreviewCombo,
     getHairLayerSrc: getHairLayerSrc,
+    // 🆕 신상 배지 (읽기/검증용)
+    isNewItem: isNewItem,
+    countNewItems: countNewItems,
+    NEW_ITEM_BADGE_DAYS: NEW_ITEM_BADGE_DAYS,
+    NEW_ITEM_BADGE_MS: NEW_ITEM_BADGE_MS,
     getHairTintState: () => ({
       masksLoaded: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k]).length,
       masksFailed: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k] === null).length,
