@@ -320,6 +320,51 @@
     color: var(--ink-muted);
   }
 
+  /* 🚨 v8: 주간 벌점·퇴출 판 접기/펼치기 (기본 접힘 · localStorage 유지) */
+  .penalty-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+  .penalty-toggle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .penalty-toggle-title { font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .penalty-toggle-summary {
+    display: block;
+    min-width: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .penalty-toggle-summary .ok { color: #1d7a46; }
+  .penalty-toggle-summary .expel { color: var(--danger); }
+  .penalty-toggle-caret {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 800;
+    color: #2f6f4e;
+    background: #e9f8ef;
+    border: 1px solid #a9d9bd;
+    border-radius: 999px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .penalty-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.22s ease; }
+  .penalty-card.is-open .penalty-body { grid-template-rows: 1fr; }
+  .penalty-body-inner { overflow: hidden; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .penalty-body-inner > :first-child { margin-top: 10px; }
+  .penalty-rule { font-size: 11px; font-weight: 600; color: var(--ink-muted); line-height: 1.35; }
+
   .rank-pill.warn {
     background: var(--warm-soft);
     color: var(--warm);
@@ -2980,6 +3025,27 @@
   }
   .shop-item-badge.preview { background: #d97706; }
 
+  /* 🎨 v8: 머리색 스와치 · 표정/믹스매치 모드 안내 */
+  .hc-box { display: flex; flex-direction: column; gap: 5px; }
+  .hc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .hc-label { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); }
+  .hc-cur { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--ink); }
+  .hc-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(56, 34, 24, 0.35); display: inline-block; flex-shrink: 0; }
+  .hc-swatches { display: flex; flex-wrap: wrap; gap: 5px; }
+  .hc-swatch {
+    width: 24px; height: 24px; border-radius: 50%; padding: 0; cursor: pointer; flex-shrink: 0;
+    background: var(--sw, #7a4a2c); border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px rgba(56, 34, 24, 0.25), 0 2px 4px rgba(96, 64, 32, 0.18);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .hc-swatch:active { transform: scale(0.92); }
+  .hc-swatch.active { box-shadow: 0 0 0 2.5px #2f6f4e, 0 2px 6px rgba(47, 111, 78, 0.35); transform: scale(1.08); }
+  .face-mode-hint {
+    font-size: 11px; font-weight: 700; line-height: 1.4; color: #7a5a1e;
+    background: #fff8e6; border: 1.5px dashed #e5bf6c; border-radius: 10px;
+    padding: 6px 9px; margin-top: 8px; word-break: keep-all;
+  }
+
   /* 🧍 코디 미리보기 (fitting room) 고정 바 — 여러 아이템 겹쳐 미리 입어보기 */
   .fit-bar {
     position: sticky;
@@ -3849,22 +3915,30 @@
   </section>
 
   <!-- Weekly Penalty & Monthly Expulsion Board -->
-  <section class="penalty-card" aria-label="주간 벌점 및 퇴출 현황">
-    <div class="rank-head">
-      <span>🚨 주간 벌점 · 퇴출 현황</span>
-      <span class="rank-sub" id="penaltyRuleSub">주간 미달 경고 1점 · 월 3점 퇴출 · 추가 인증으로 차감</span>
-    </div>
-    <div class="penalty-block">
-      <div class="penalty-label" id="lastWeekPenaltyLabel">지난주 벌점 정산 (매주 월 00:00)</div>
-      <div class="rank-list" id="lastWeekPenaltyList"></div>
-    </div>
-    <div class="penalty-block">
-      <div class="penalty-label" id="monthPenaltyLabel">이번 달 누적 경고</div>
-      <div class="rank-list" id="monthPenaltyList"></div>
-    </div>
-    <div class="penalty-block" id="vacationBoardBlock" style="display:none;">
-      <div class="penalty-label" id="vacationBoardLabel">🏖️ 휴가 중 (기간 내 벌점 면제)</div>
-      <div class="rank-list" id="vacationBoardList"></div>
+  <section class="penalty-card" id="penaltyCard" aria-label="주간 벌점 및 퇴출 현황">
+    <button type="button" class="penalty-toggle" id="penaltyToggleBtn" aria-expanded="false" aria-controls="penaltyBoardBody">
+      <span class="penalty-toggle-top">
+        <span class="penalty-toggle-title">🚨 주간 벌점 · 퇴출 현황</span>
+        <span class="penalty-toggle-caret" id="penaltyToggleCaret" aria-hidden="true">펼치기 ▾</span>
+      </span>
+      <span class="penalty-toggle-summary" id="penaltyBoardSummary">불러오는 중…</span>
+    </button>
+    <div class="penalty-body" id="penaltyBoardBody">
+      <div class="penalty-body-inner">
+        <div class="rank-sub penalty-rule" id="penaltyRuleSub">주간 미달 경고 1점 · 월 3점 퇴출 · 추가 인증으로 차감</div>
+        <div class="penalty-block">
+          <div class="penalty-label" id="lastWeekPenaltyLabel">지난주 벌점 정산 (매주 월 00:00)</div>
+          <div class="rank-list" id="lastWeekPenaltyList"></div>
+        </div>
+        <div class="penalty-block">
+          <div class="penalty-label" id="monthPenaltyLabel">이번 달 누적 경고</div>
+          <div class="rank-list" id="monthPenaltyList"></div>
+        </div>
+        <div class="penalty-block" id="vacationBoardBlock" style="display:none;">
+          <div class="penalty-label" id="vacationBoardLabel">🏖️ 휴가 중 (기간 내 벌점 면제)</div>
+          <div class="rank-list" id="vacationBoardList"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -5139,6 +5213,7 @@
       mEmpty.className = "rank-empty";
       mEmpty.textContent = "아직 이번 달 누적 경고자가 없어요.";
       monthListEl.appendChild(mEmpty);
+      updatePenaltyBoardSummary({ pending: true, vacation: penaltyVacationCount });
       return;
     }
 
@@ -5245,6 +5320,62 @@
         monthListEl.appendChild(pill);
       });
     }
+    const expelCount = monthWarnList.filter((x) => x.status && x.status.isExpel).length;
+    updatePenaltyBoardSummary({
+      monthWarn: monthWarnList.length,
+      expel: expelCount,
+      cleared: monthClearedList.length,
+      lastWeek: lastSettled.penalties.length,
+      vacation: penaltyVacationCount
+    });
+  }
+
+  /* ---------- 🚨 v8: 주간 벌점·퇴출 판 접기/펼치기 (기본 접힘 · localStorage 유지) ---------- */
+  const PENALTY_OPEN_KEY = "study:penaltyBoardOpen";
+  let penaltyVacationCount = 0;
+
+  function isPenaltyBoardOpen() {
+    try { return localStorage.getItem(PENALTY_OPEN_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function applyPenaltyBoardState(open) {
+    const card = document.getElementById("penaltyCard");
+    const btn = document.getElementById("penaltyToggleBtn");
+    const caret = document.getElementById("penaltyToggleCaret");
+    if (card) card.classList.toggle("is-open", Boolean(open));
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (caret) caret.textContent = open ? "접기 ▴" : "펼치기 ▾";
+  }
+
+  function setPenaltyBoardOpen(open) {
+    try { localStorage.setItem(PENALTY_OPEN_KEY, open ? "1" : "0"); } catch (e) {}
+    applyPenaltyBoardState(open);
+  }
+
+  function updatePenaltyBoardSummary(info) {
+    const el = document.getElementById("penaltyBoardSummary");
+    if (!el) return;
+    el.textContent = "";
+    const add = (txt, cls) => {
+      const s = document.createElement("span");
+      if (cls) s.className = cls;
+      s.textContent = txt;
+      el.appendChild(s);
+    };
+    if (info.pending) {
+      add("아직 정산 전 · 이번 달 경고 없음");
+      if (info.vacation) add(` · 🏖️ 휴가 ${info.vacation}명`);
+      return;
+    }
+    if (!info.monthWarn && !info.cleared && !info.lastWeek) {
+      add("🎉 벌점자 없음", "ok");
+    } else {
+      if (info.monthWarn) add(`경고 ${info.monthWarn}명`);
+      if (info.expel) add(` · 🚨퇴출 ${info.expel}명`, "expel");
+      if (info.lastWeek) add(` · 지난주 ${info.lastWeek}명`);
+      if (!info.monthWarn && info.cleared) add(`경고 0명 (정리 ${info.cleared}명)`);
+    }
+    if (info.vacation) add(` · 🏖️ 휴가 ${info.vacation}명`);
   }
 
   function renderVacationBoard(members) {
@@ -5259,6 +5390,7 @@
       .filter((x) => Boolean(x.range))
       .sort((a, b) => (a.range.start < b.range.start ? -1 : a.range.start > b.range.start ? 1 : 0));
 
+    penaltyVacationCount = scheduled.length;
     if (scheduled.length === 0) {
       blockEl.style.display = "none";
       listEl.textContent = "";
@@ -7803,13 +7935,20 @@
     { id: "all", label: "전체" },
     { id: "outfit", label: "옷" },
     { id: "hair", label: "머리" },
+    { id: "hairColor", label: "머리색" },
+    { id: "eyes", label: "눈" },
+    { id: "mouth", label: "입" },
+    { id: "nose", label: "코" },
+    { id: "blush", label: "볼터치" },
     { id: "face", label: "표정" },
     { id: "hat", label: "모자·안경" },
     { id: "acc", label: "소품·펫" },
     { id: "bg", label: "배경" }
   ];
-  const SHOP_EQUIP_CATS = ["hair", "outfit", "face", "hat", "acc", "bg"];
-  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", face: "face_default", hat: "hat_none", acc: "acc_none", bg: "bg_alley" };
+  const SHOP_EQUIP_CATS = ["hair", "outfit", "face", "hat", "acc", "bg", "eyes", "mouth", "nose", "blush", "hairColor"];
+  // v8: 모듈형 얼굴 파츠(눈·입·코·볼터치) · 머리색. 기존 Firebase 레코드에는 이 키들이 없으므로 기본값으로 폴백(100% 호환)
+  const MODULAR_FACE_CATS = ["eyes", "mouth", "nose", "blush"];
+  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", face: "face_default", hat: "hat_none", acc: "acc_none", bg: "bg_alley", eyes: "eyes_default", mouth: "mouth_default", nose: "nose_none", blush: "blush_default", hairColor: "hc_brown" };
 
   const SHOP_ITEMS = [
     // 머리
@@ -7820,6 +7959,17 @@
     { id: "hair_twintail", cat: "hair", name: "양갈래", price: 30 },
     { id: "hair_pink", cat: "hair", name: "핑크 아이돌 헤어", price: 45 },
     { id: "hair_gold", cat: "hair", name: "금발 슈퍼스타", price: 60 },
+    // 머리 (2026-12-29 v8 신규 10종 — v6 COMMON-head 파이프라인)
+    { id: "hair_wolf", cat: "hair", name: "울프컷 숏컷", price: 40 },
+    { id: "hair_straight", cat: "hair", name: "긴 생머리", price: 45 },
+    { id: "hair_bigwave", cat: "hair", name: "풍성 웨이브 롱", price: 55 },
+    { id: "hair_hime", cat: "hair", name: "히메컷", price: 50 },
+    { id: "hair_pony", cat: "hair", name: "하이 포니테일", price: 50 },
+    { id: "hair_bun", cat: "hair", name: "당고머리", price: 50 },
+    { id: "hair_braid", cat: "hair", name: "양갈래 땋은머리", price: 55 },
+    { id: "hair_curl", cat: "hair", name: "내추럴 단발 펌", price: 45 },
+    { id: "hair_dandy", cat: "hair", name: "댄디 가르마", price: 45 },
+    { id: "hair_buzz", cat: "hair", name: "스포티 베리숏", price: 35 },
     // 표정 (얼굴 오버레이 · 2026-12-29 신설)
     { id: "face_default", cat: "face", name: "기본 미소", price: 0 },
     { id: "face_wink", cat: "face", name: "상큼 윙크", price: 20 },
@@ -7829,6 +7979,40 @@
     { id: "face_pout", cat: "face", name: "삐짐 볼빵빵", price: 25 },
     { id: "face_laugh", cat: "face", name: "활짝 웃음", price: 30 },
     { id: "face_sparkle", cat: "face", name: "열공 반짝눈", price: 35 },
+    // 눈 (모듈형 얼굴 파츠 · 2026-12-29 v8)
+    { id: "eyes_default", cat: "eyes", name: "기본 눈", price: 0 },
+    { id: "eyes_star", cat: "eyes", name: "반짝별눈", price: 25 },
+    { id: "eyes_wink", cat: "eyes", name: "윙크눈", price: 20 },
+    { id: "eyes_cat", cat: "eyes", name: "고양이날렵눈", price: 25 },
+    { id: "eyes_round", cat: "eyes", name: "동글초롱눈", price: 20 },
+    { id: "eyes_sleepy", cat: "eyes", name: "졸린반눈", price: 20 },
+    { id: "eyes_heart", cat: "eyes", name: "하트눈", price: 35 },
+    { id: "eyes_chic", cat: "eyes", name: "시크반눈", price: 25 },
+    { id: "eyes_shock", cat: "eyes", name: "깜짝동그란눈", price: 20 },
+    { id: "eyes_smile", cat: "eyes", name: "눈웃음 초승달", price: 20 },
+    // 입 (모듈형 얼굴 파츠 · v8)
+    { id: "mouth_default", cat: "mouth", name: "기본 미소", price: 0 },
+    { id: "mouth_smile", cat: "mouth", name: "활짝웃음", price: 20 },
+    { id: "mouth_smirk", cat: "mouth", name: "앙다문미소", price: 15 },
+    { id: "mouth_chew", cat: "mouth", name: "오물오물입", price: 15 },
+    { id: "mouth_pout", cat: "mouth", name: "뾰루퉁입", price: 15 },
+    { id: "mouth_cat", cat: "mouth", name: "고양이 ω입", price: 20 },
+    { id: "mouth_o", cat: "mouth", name: "깜짝 O입", price: 15 },
+    { id: "mouth_grin", cat: "mouth", name: "씩웃음", price: 20 },
+    { id: "mouth_tongue", cat: "mouth", name: "혀메롱입", price: 20 },
+    // 코 (모듈형 얼굴 파츠 · v8)
+    { id: "nose_none", cat: "nose", name: "없음", price: 0 },
+    { id: "nose_dot", cat: "nose", name: "미니 점코", price: 10 },
+    { id: "nose_button", cat: "nose", name: "동글 단추코", price: 15 },
+    { id: "nose_triangle", cat: "nose", name: "작은 세모코", price: 15 },
+    { id: "nose_rudolph", cat: "nose", name: "빨간 루돌프코", price: 20 },
+    // 볼터치 (모듈형 얼굴 파츠 · v8)
+    { id: "blush_default", cat: "blush", name: "기본 볼터치", price: 0 },
+    { id: "blush_peach", cat: "blush", name: "복숭아 볼터치", price: 15 },
+    { id: "blush_heart", cat: "blush", name: "진분홍 하트볼", price: 20 },
+    { id: "blush_freckles", cat: "blush", name: "주근깨 볼", price: 20 },
+    { id: "blush_lines", cat: "blush", name: "부끄럼 홍조줄", price: 15 },
+    { id: "blush_star", cat: "blush", name: "반짝 별스티커볼", price: 25 },
     // 옷
     { id: "outfit_ragged", cat: "outfit", name: "누더기 옷", price: 0 },
     { id: "outfit_beggar_cape", cat: "outfit", name: "넝마 망토 & 거적 옷", price: 15 },
@@ -7898,6 +8082,27 @@
     { id: "bg_xmas", cat: "bg", name: "크리스마스 트리방", price: 120 },
     { id: "bg_rainbow", cat: "bg", name: "무지개 스테이지", price: 180 }
   ];
+  /* ---------- 🎨 머리색 팔레트 (v8 · 클라이언트 캔버스 리컬러, 12색) ---------- */
+  // ramp = [그림자, 중간, 하이라이트]. hc_brown 은 리컬러 없음(= 각 헤어 에셋 원래 색).
+  const HAIR_COLORS = [
+    { id: "hc_brown", name: "내추럴 브라운", price: 0, swatch: "#7a4a2c", ramp: null },
+    { id: "hc_black", name: "초코 블랙", price: 20, swatch: "#2a1c1e", ramp: [[34, 24, 26], [64, 46, 48], [108, 90, 94]] },
+    { id: "hc_ash", name: "애쉬 그레이", price: 25, swatch: "#8d8c96", ramp: [[74, 72, 82], [132, 130, 142], [188, 188, 200]] },
+    { id: "hc_milktea", name: "밀크티 베이지", price: 25, swatch: "#b8926e", ramp: [[128, 92, 66], [190, 150, 112], [236, 210, 176]] },
+    { id: "hc_blonde", name: "허니 블론드", price: 30, swatch: "#e6b055", ramp: [[162, 104, 44], [230, 176, 82], [255, 232, 150]] },
+    { id: "hc_red", name: "체리 레드", price: 30, swatch: "#b82c3e", ramp: [[112, 22, 38], [190, 44, 62], [242, 124, 124]] },
+    { id: "hc_peach", name: "피치 코랄", price: 30, swatch: "#f6967c", ramp: [[196, 94, 82], [250, 150, 124], [255, 212, 182]] },
+    { id: "hc_pink", name: "딸기 핑크", price: 35, swatch: "#f084ac", ramp: [[178, 72, 122], [240, 132, 172], [255, 204, 224]] },
+    { id: "hc_mint", name: "민트 그린", price: 35, swatch: "#70c4aa", ramp: [[52, 116, 102], [112, 196, 170], [190, 240, 216]] },
+    { id: "hc_lavender", name: "라벤더 퍼플", price: 35, swatch: "#a288dc", ramp: [[102, 80, 160], [162, 136, 220], [222, 206, 250]] },
+    { id: "hc_navy", name: "네이비 블루", price: 35, swatch: "#42609f", ramp: [[28, 44, 92], [66, 96, 160], [130, 166, 222]] },
+    { id: "hc_silver", name: "실버 화이트", price: 40, swatch: "#c4c8d4", ramp: [[128, 132, 146], [196, 200, 212], [246, 248, 252]] }
+  ];
+  const HAIR_COLOR_BY_ID = {};
+  HAIR_COLORS.forEach((hc) => {
+    HAIR_COLOR_BY_ID[hc.id] = hc;
+    SHOP_ITEMS.push({ id: hc.id, cat: "hairColor", name: hc.name, price: hc.price, swatch: hc.swatch });
+  });
   const SHOP_ITEM_BY_ID = {};
   SHOP_ITEMS.forEach((it) => { SHOP_ITEM_BY_ID[it.id] = it; });
 
@@ -7905,7 +8110,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v7-lv-lux";   // 2026-12-29 v7: 레벨 시스템 · 명품백 4종 · 레벨업 선물 오이인형 에셋 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v8-custom-face-hair";   // 2026-12-29 v8: 모듈형 얼굴 파츠(눈·입·코·볼터치) · 새 헤어 10종 · 머리색 12종 에셋 캐시 버스팅
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -7929,12 +8134,143 @@
   function preloadAvatarAssets() {
     SHOP_ITEMS.forEach((it) => {
       if (!it || !it.id || it.id.endsWith("_none")) return;
+      if (it.cat === "hairColor") return;   // 머리색은 이미지 에셋 없이 클라이언트 리컬러
       if (avatarImgCache[it.id]) return;
       const img = new Image();
       img.decoding = "async";
       img.src = avatarAssetUrl(it.id);
       avatarImgCache[it.id] = img;
     });
+    if (!avatarImgCache["face_clean"]) {
+      const fc = new Image();
+      fc.decoding = "async";
+      fc.src = avatarAssetUrl("face_clean");
+      avatarImgCache["face_clean"] = fc;
+    }
+  }
+
+  /* ---------- 🎨 머리색 리컬러 엔진 (v8) — 160×160 오프스크린 캔버스, hairId+colorId 캐시 ---------- */
+  const HAIR_PX = 160;
+  const hairMaskCache = {};      // hairId -> Uint8Array(160*160) | null(로드 실패)
+  const hairMaskLoading = {};
+  const hairTintCache = {};      // "hairId|colorId" -> dataURL
+  const pendingTintEls = [];     // 머리색 적용 대기 중인 미니미 요소들
+
+  function hairMaskUrl(hairId) {
+    return AVATAR_ASSET_DIR + "hcmask_" + encodeURIComponent(hairId) + ".webp?v=" + AVATAR_ASSET_VERSION;
+  }
+
+  function preloadHairMasks() {
+    SHOP_ITEMS.forEach((it) => { if (it && it.cat === "hair") ensureHairMask(it.id); });
+  }
+
+  function ensureHairMask(hairId) {
+    if (hairMaskCache[hairId] !== undefined) return hairMaskCache[hairId];
+    if (hairMaskLoading[hairId]) return null;
+    hairMaskLoading[hairId] = true;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = HAIR_PX; cv.height = HAIR_PX;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(img, 0, 0, HAIR_PX, HAIR_PX);
+        const d = cx.getImageData(0, 0, HAIR_PX, HAIR_PX).data;
+        const m = new Uint8Array(HAIR_PX * HAIR_PX);
+        for (let i = 0; i < HAIR_PX * HAIR_PX; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+        hairMaskCache[hairId] = m;
+      } catch (e) {
+        hairMaskCache[hairId] = null;
+      }
+      hairMaskLoading[hairId] = false;
+      flushPendingTints();
+    };
+    img.onerror = () => { hairMaskCache[hairId] = null; hairMaskLoading[hairId] = false; flushPendingTints(); };
+    img.src = hairMaskUrl(hairId);
+    return null;
+  }
+
+  // 머리 마스크 픽셀에만 색 램프(그림자→중간→하이라이트)를 입힌다. 외곽선·헤일로·피부·얼굴은 마스크 밖이라 그대로.
+  function computeHairTint(hairId, colorId) {
+    const hc = HAIR_COLOR_BY_ID[colorId];
+    if (!hc || !hc.ramp) return null;
+    const mask = hairMaskCache[hairId];
+    const himg = avatarImgCache[hairId];
+    if (!mask || !himg || !himg.complete || !himg.naturalWidth) return null;
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = HAIR_PX; cv.height = HAIR_PX;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.clearRect(0, 0, HAIR_PX, HAIR_PX);
+      cx.drawImage(himg, 0, 0, HAIR_PX, HAIR_PX);
+      const id = cx.getImageData(0, 0, HAIR_PX, HAIR_PX);
+      const d = id.data;
+      const lums = [];
+      for (let i = 0; i < HAIR_PX * HAIR_PX; i++) {
+        if (!mask[i] || d[i * 4 + 3] === 0) continue;
+        lums.push(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
+      }
+      if (!lums.length) return null;
+      lums.sort((a, b) => a - b);
+      const lo = lums[Math.floor(lums.length * 0.05)];
+      const hi = lums[Math.floor(lums.length * 0.95)];
+      const span = Math.max(1, hi - lo);
+      const sh = hc.ramp[0], md = hc.ramp[1], hl = hc.ramp[2];
+      for (let i = 0; i < HAIR_PX * HAIR_PX; i++) {
+        if (!mask[i]) continue;
+        const l = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+        let t = (l - lo) / span;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        let c0, c1, k;
+        if (t < 0.5) { c0 = sh; c1 = md; k = t * 2; } else { c0 = md; c1 = hl; k = (t - 0.5) * 2; }
+        d[i * 4] = Math.round(c0[0] + (c1[0] - c0[0]) * k);
+        d[i * 4 + 1] = Math.round(c0[1] + (c1[1] - c0[1]) * k);
+        d[i * 4 + 2] = Math.round(c0[2] + (c1[2] - c0[2]) * k);
+      }
+      cx.putImageData(id, 0, 0);
+      return cv.toDataURL("image/png");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 머리 레이어 img src: 기본(hc_brown)이면 원본 에셋, 아니면 캐시된 리컬러 dataURL.
+  // 마스크·이미지가 아직 준비 전이면 원본을 잠시 쓰고, 준비되는 대로 flushPendingTints()가 다시 그린다.
+  function getHairLayerSrc(hairId, colorId) {
+    if (!colorId || colorId === "hc_brown") return avatarAssetUrl(hairId);
+    const hc = HAIR_COLOR_BY_ID[colorId];
+    if (!hc || !hc.ramp) return avatarAssetUrl(hairId);
+    const key = hairId + "|" + colorId;
+    if (hairTintCache[key]) return hairTintCache[key];
+    ensureHairMask(hairId);
+    const url = computeHairTint(hairId, colorId);
+    if (url) { hairTintCache[key] = url; return url; }
+    return avatarAssetUrl(hairId);
+  }
+
+  function flushPendingTints() {
+    for (let i = pendingTintEls.length - 1; i >= 0; i--) {
+      const el = pendingTintEls[i];
+      const p = el && el.__minimePendingTint;
+      if (!el || !el.isConnected || !p) { pendingTintEls.splice(i, 1); continue; }
+      const hairId = resolveAvatarLayerId("hair", p.eq.hair);
+      const col = p.eq.hairColor || "hc_brown";
+      if (!hairId) { pendingTintEls.splice(i, 1); continue; }
+      const key = hairId + "|" + col;
+      if (hairTintCache[key]) { pendingTintEls.splice(i, 1); renderMinime(el, p.eq, p.opts); continue; }
+      if (hairMaskCache[hairId] === null) { pendingTintEls.splice(i, 1); continue; }
+      ensureHairMask(hairId);
+      const himg = avatarImgCache[hairId];
+      if (himg && himg.complete && himg.naturalWidth) {
+        const url = computeHairTint(hairId, col);
+        if (url) { hairTintCache[key] = url; }
+        pendingTintEls.splice(i, 1);
+        if (url) renderMinime(el, p.eq, p.opts);
+      } else if (himg && !himg.__tintHook) {
+        himg.__tintHook = true;
+        himg.addEventListener("load", () => flushPendingTints(), { once: true });
+      }
+    }
   }
 
   function resolveAvatarLayerId(cat, id) {
@@ -7945,10 +8281,19 @@
     return def && !def.endsWith("_none") ? def : null;
   }
 
-  // el(컨테이너) 안에 배경 → 옷 → 머리(얼굴 포함) → 모자 → 소품 순서로 도트 레이어를 겹쳐 그린다.
+  // v8: 믹스매치 얼굴 모드 — 눈·입·코·볼터치 중 하나라도 기본과 다르면 표정 프리셋 대신 모듈형 파츠를 겹친다
+  function isModularFace(eq) {
+    if (!eq) return false;
+    return (eq.eyes && eq.eyes !== SHOP_FREE_DEFAULT.eyes) ||
+           (eq.mouth && eq.mouth !== SHOP_FREE_DEFAULT.mouth) ||
+           (eq.nose && eq.nose !== SHOP_FREE_DEFAULT.nose) ||
+           (eq.blush && eq.blush !== SHOP_FREE_DEFAULT.blush);
+  }
+
+  // el(컨테이너) 안에 배경 → 옷 → 머리(얼굴 포함) → 표정/모듈 얼굴 → 모자 → 소품 순서로 도트 레이어를 겹쳐 그린다.
   function renderMinime(el, equipped, opts) {
     if (!el) return;
-    const eq = equipped || {};
+    const eq = Object.assign({}, SHOP_FREE_DEFAULT, equipped || {});
     const o = opts || {};
     const transparentBg = Boolean(o.transparentBg);
     const bgOnly = Boolean(o.bgOnly);
@@ -7956,24 +8301,52 @@
     el.textContent = "";
     el.classList.add("minime-stack");
     const frag = document.createDocumentFragment();
-    const addLayer = (cat, id) => {
-      const layerId = resolveAvatarLayerId(cat, id);
-      if (!layerId) return;
+    let tintPending = false;
+    const addUrlLayer = (layerId, src, cat) => {
       const img = document.createElement("img");
       img.className = "minime-layer layer-" + cat;
-      img.src = avatarAssetUrl(layerId);
+      img.src = src;
       img.alt = "";
       img.draggable = false;
       img.decoding = "async";
       img.dataset.layer = layerId;
       frag.appendChild(img);
     };
+    const addLayer = (cat, id) => {
+      const layerId = resolveAvatarLayerId(cat, id);
+      if (!layerId) return;
+      if (cat === "hair") {
+        const col = eq.hairColor || "hc_brown";
+        const src = getHairLayerSrc(layerId, col);
+        if (col !== "hc_brown" && HAIR_COLOR_BY_ID[col] && HAIR_COLOR_BY_ID[col].ramp && src === avatarAssetUrl(layerId)) tintPending = true;
+        addUrlLayer(layerId, src, cat);
+        return;
+      }
+      addUrlLayer(layerId, avatarAssetUrl(layerId), cat);
+    };
 
     if (!transparentBg || bgOnly) addLayer("bg", eq.bg);
     if (!bgOnly) {
-      AVATAR_LAYER_STACK.forEach((cat) => addLayer(cat, eq[cat]));
+      addLayer("outfit", eq.outfit);
+      addLayer("hair", eq.hair);
+      if (isModularFace(eq)) {
+        // 기본 이목구비를 지운 클린 얼굴 위에 눈·입·코·볼터치를 겹친다
+        addUrlLayer("face_clean", avatarAssetUrl("face_clean"), "face");
+        MODULAR_FACE_CATS.forEach((cat) => addLayer(cat, eq[cat]));
+      } else {
+        addLayer("face", eq.face);
+      }
+      addLayer("hat", eq.hat);
+      addLayer("acc", eq.acc);
     }
     el.appendChild(frag);
+    if (tintPending) {
+      el.__minimePendingTint = { eq: eq, opts: o };
+      pendingTintEls.push(el);
+      flushPendingTints();
+    } else {
+      el.__minimePendingTint = null;
+    }
   }
 
   // 예전 캔버스 호출부와의 호환용 별칭
@@ -7982,15 +8355,9 @@
   }
 
   function getItemThumbEquipped(item) {
-    const eq = {
-      hair: SHOP_FREE_DEFAULT.hair,
-      outfit: SHOP_FREE_DEFAULT.outfit,
-      face: SHOP_FREE_DEFAULT.face,
-      hat: SHOP_FREE_DEFAULT.hat,
-      acc: SHOP_FREE_DEFAULT.acc,
-      bg: SHOP_FREE_DEFAULT.bg
-    };
+    const eq = Object.assign({}, SHOP_FREE_DEFAULT);
     if (item.cat === "bg") eq.bg = item.id;
+    else if (item.cat === "hairColor") eq.hairColor = item.id;
     else eq[item.cat] = item.id;
     return eq;
   }
@@ -8150,14 +8517,35 @@
     });
   }
 
+  // 표정 모드 우선순위(v8): 믹스매치 파츠(눈·입·코·볼터치)를 기본과 다르게 쓰면 표정 프리셋은 '기본 미소'로 돌아가고,
+  // 표정 프리셋(기본 미소 제외)을 쓰면 눈·입·코·볼터치는 기본값으로 돌아간다. — 한 번에 한 모드만 적용된다.
+  function applyFacePrecedence(eq, cat, id) {
+    if (!eq) return eq;
+    if (MODULAR_FACE_CATS.indexOf(cat) !== -1) {
+      if (id !== SHOP_FREE_DEFAULT[cat] && eq.face && eq.face !== "face_default") eq.face = "face_default";
+    } else if (cat === "face" && id !== "face_default") {
+      eq.eyes = SHOP_FREE_DEFAULT.eyes;
+      eq.mouth = SHOP_FREE_DEFAULT.mouth;
+      eq.nose = SHOP_FREE_DEFAULT.nose;
+      eq.blush = SHOP_FREE_DEFAULT.blush;
+    }
+    return eq;
+  }
+
   // 같은 칸(카테고리)의 아이템은 서로 교체되고, 다른 칸에 담은 아이템은 그대로 유지된다.
   // 이미 미리착용 중인 아이템을 다시 누르거나, 실제로 착용 중인 아이템을 누르면 그 칸의 미리보기를 뺀다.
+  // v8: 표정 프리셋 ↔ 믹스매치 파츠는 서로 배타적이라 한쪽을 고르면 다른 쪽 미리보기는 정리된다.
   function togglePreviewCombo(combo, itemId, memberId) {
     const it = SHOP_ITEM_BY_ID[itemId];
     if (!it || !combo) return;
     const baseEq = getBaseEquipped(memberId);
     if (combo[it.cat] === it.id || baseEq[it.cat] === it.id) delete combo[it.cat];
     else combo[it.cat] = it.id;
+    if (it.cat === "face") {
+      MODULAR_FACE_CATS.forEach((c) => { delete combo[c]; });
+    } else if (MODULAR_FACE_CATS.indexOf(it.cat) !== -1) {
+      delete combo.face;
+    }
   }
 
   function getActivePreviewItems(combo, memberId) {
@@ -8186,10 +8574,20 @@
 
   function getDisplayEquipped(memberId, previewCombo) {
     const eq = getBaseEquipped(memberId);
-    Object.keys(previewCombo || {}).forEach((cat) => {
-      const it = SHOP_ITEM_BY_ID[previewCombo[cat]];
+    const pc = previewCombo || {};
+    Object.keys(pc).forEach((cat) => {
+      const it = SHOP_ITEM_BY_ID[pc[cat]];
       if (it && it.cat === cat) eq[cat] = it.id;
     });
+    // 표정 모드 우선순위(v8) — 미리보기에서도 한 모드만 보이게
+    if (pc.face && pc.face !== "face_default") {
+      eq.eyes = SHOP_FREE_DEFAULT.eyes;
+      eq.mouth = SHOP_FREE_DEFAULT.mouth;
+      eq.nose = SHOP_FREE_DEFAULT.nose;
+      eq.blush = SHOP_FREE_DEFAULT.blush;
+    } else if (MODULAR_FACE_CATS.some((c) => pc[c])) {
+      if (eq.face && eq.face !== "face_default") eq.face = "face_default";
+    }
     return eq;
   }
 
@@ -8254,16 +8652,20 @@
       return;
     }
     const prev = state.avatars[memberId];
+    let faceNote = "";
+    if (MODULAR_FACE_CATS.indexOf(item.cat) !== -1 && item.id !== SHOP_FREE_DEFAULT[item.cat] && avatar.equipped.face !== "face_default") faceNote = " · 믹스매치 얼굴로 전환!";
+    else if (item.cat === "face" && item.id !== "face_default" && isModularFace(avatar.equipped)) faceNote = " · 표정 프리셋으로 전환!";
+    const nextEquipped = applyFacePrecedence(Object.assign({}, avatar.equipped, { [item.cat]: item.id }), item.cat, item.id);
     const next = {
       spent: avatar.spent + item.price,
       owned: avatar.owned.concat([item.id]),
-      equipped: Object.assign({}, avatar.equipped, { [item.cat]: item.id }),
+      equipped: nextEquipped,
       levelBonusClaimed: avatar.levelBonusClaimed,
       updatedAt: Date.now()
     };
     state.avatars[memberId] = next;
     refreshShopUI();
-    showShopToast(`✨ 새 아이템 착용 완료! (${item.name})`);
+    showShopToast(`✨ 새 아이템 착용 완료! (${item.name})${faceNote}`);
     const ok = await persistAvatar(memberId, next);
     if (!ok) {
       if (prev === undefined) delete state.avatars[memberId];
@@ -8282,16 +8684,20 @@
       return;
     }
     const prev = state.avatars[memberId];
+    let faceNote = "";
+    if (MODULAR_FACE_CATS.indexOf(item.cat) !== -1 && item.id !== SHOP_FREE_DEFAULT[item.cat] && avatar.equipped.face !== "face_default") faceNote = " · 믹스매치 얼굴로 전환!";
+    else if (item.cat === "face" && item.id !== "face_default" && isModularFace(avatar.equipped)) faceNote = " · 표정 프리셋으로 전환!";
+    const nextEquipped = applyFacePrecedence(Object.assign({}, avatar.equipped, { [item.cat]: item.id }), item.cat, item.id);
     const next = {
       spent: avatar.spent,
       owned: avatar.owned,
-      equipped: Object.assign({}, avatar.equipped, { [item.cat]: item.id }),
+      equipped: nextEquipped,
       levelBonusClaimed: avatar.levelBonusClaimed,
       updatedAt: Date.now()
     };
     state.avatars[memberId] = next;
     refreshShopUI();
-    showShopToast(`✨ ${item.name} 착용 완료!`);
+    showShopToast(`✨ ${item.name} 착용 완료!${faceNote}`);
     const ok = await persistAvatar(memberId, next);
     if (!ok) {
       if (prev === undefined) delete state.avatars[memberId];
@@ -8323,7 +8729,7 @@
     }
     const prev = state.avatars[memberId];
     const nextEquipped = Object.assign({}, avatar.equipped);
-    items.forEach((it) => { nextEquipped[it.cat] = it.id; });
+    items.forEach((it) => { nextEquipped[it.cat] = it.id; applyFacePrecedence(nextEquipped, it.cat, it.id); });
     const next = {
       spent: avatar.spent + summary.total,
       owned: avatar.owned.concat(summary.unowned.map((it) => it.id)),
@@ -8929,6 +9335,69 @@
     return openLevelUpOverlay(member, pts);
   }
 
+  /* ---------- v8 UI: 머리색 스와치 선택 · 표정/믹스매치 모드 안내 ---------- */
+  function buildHairColorSwatches(combo, memberId, onChange) {
+    const baseEq = getBaseEquipped(memberId);
+    const curId = (combo && combo.hairColor) || baseEq.hairColor || "hc_brown";
+    const cur = HAIR_COLOR_BY_ID[curId] || HAIR_COLORS[0];
+    const wrap = document.createElement("div");
+    wrap.className = "hc-box";
+    const head = document.createElement("div");
+    head.className = "hc-head";
+    const lab = document.createElement("span");
+    lab.className = "hc-label";
+    lab.textContent = "🎨 머리색";
+    head.appendChild(lab);
+    const curEl = document.createElement("span");
+    curEl.className = "hc-cur";
+    const dot = document.createElement("span");
+    dot.className = "hc-dot";
+    dot.style.background = cur.swatch;
+    curEl.appendChild(dot);
+    const nm = document.createElement("b");
+    nm.textContent = cur.name;
+    curEl.appendChild(nm);
+    head.appendChild(curEl);
+    wrap.appendChild(head);
+    const row = document.createElement("div");
+    row.className = "hc-swatches";
+    HAIR_COLORS.forEach((hc) => {
+      const item = SHOP_ITEM_BY_ID[hc.id];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hc-swatch" + (curId === hc.id ? " active" : "");
+      b.dataset.hc = hc.id;
+      b.title = `${hc.name}${item && item.price ? ` · ${item.price}P` : " · 무료 기본"}`;
+      b.setAttribute("aria-label", `머리색 ${hc.name}`);
+      b.style.setProperty("--sw", hc.swatch);
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePreviewCombo(combo, hc.id, memberId);
+        if (typeof onChange === "function") onChange();
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+    return wrap;
+  }
+
+  function buildFaceModeHintEl(category) {
+    let text = "";
+    if (category === "face") {
+      text = "😊 표정 프리셋 모드예요. 눈·입·코·볼터치 중 하나라도 기본과 다르게 바꾸면 믹스매치 얼굴로 전환되고, 표정은 ‘기본 미소’로 돌아가요.";
+    } else if (MODULAR_FACE_CATS.indexOf(category) !== -1) {
+      text = "🧩 믹스매치 얼굴 모드예요. 눈·입·코·볼터치를 자유롭게 조합할 수 있고, 하나라도 바꾸면 표정 프리셋 대신 이 조합으로 보여요.";
+    } else if (category === "hairColor") {
+      text = "🎨 머리색은 지금 착용한 머리(모든 헤어 스타일)에 칠해져요. 스와치를 누르면 바로 미리 볼 수 있어요.";
+    } else {
+      return null;
+    }
+    const div = document.createElement("div");
+    div.className = "face-mode-hint";
+    div.textContent = text;
+    return div;
+  }
+
   function buildShopCategoryTabs(scope) {
     const wrap = document.createElement("div");
     wrap.className = "shop-cat-tabs";
@@ -9147,6 +9616,8 @@
     prevRow.appendChild(info);
     body.appendChild(prevRow);
 
+    body.appendChild(buildHairColorSwatches(avatarModalPreviewCombo, member.id, () => renderAvatarModalContent()));
+
     const pendingBtnModal = buildPendingLevelButton(member, pts);
     if (pendingBtnModal) body.appendChild(pendingBtnModal);
 
@@ -9186,6 +9657,8 @@
     }
 
     body.appendChild(buildShopCategoryTabs("modal"));
+    const modalHint = buildFaceModeHintEl(avatarModalCategory);
+    if (modalHint) body.appendChild(modalHint);
 
     const grid = document.createElement("div");
     grid.className = "shop-grid";
@@ -9238,7 +9711,7 @@
       t.textContent = "🛍️ 로그인하고 내 미니미를 꾸며 보세요!";
       const s = document.createElement("div");
       s.className = "shop-login-gate-sub";
-      s.textContent = "인증으로 모은 포인트로 옷·머리·표정·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
+      s.textContent = "인증으로 모은 포인트로 옷·머리·머리색·눈·입·코·볼터치·표정·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
       gate.appendChild(t);
       gate.appendChild(s);
       const row = document.createElement("div");
@@ -9286,6 +9759,7 @@
       prevRow.appendChild(cw);
       prevRow.appendChild(info);
       hero.appendChild(prevRow);
+      hero.appendChild(buildHairColorSwatches(shopPreviewCombo, null, () => renderShop()));
       return;
     }
 
@@ -9370,6 +9844,7 @@
     prevRow.appendChild(cw);
     prevRow.appendChild(info);
     hero.appendChild(prevRow);
+    hero.appendChild(buildHairColorSwatches(shopPreviewCombo, target.id, () => renderShop()));
 
     const pendingBtnHero = buildPendingLevelButton(target, pts);
     if (pendingBtnHero) hero.appendChild(pendingBtnHero);
@@ -9481,6 +9956,13 @@
     const avatar = target ? pts.avatar : null;
     const items = SHOP_ITEMS.filter((it) => shopCategory === "all" || it.cat === shopCategory);
     if (countEl) countEl.textContent = `${items.length}개 아이템 · 총 ${SHOP_ITEMS.length}개`;
+    const oldHint = document.getElementById("shopFaceModeHint");
+    if (oldHint) oldHint.remove();
+    const hintEl = buildFaceModeHintEl(shopCategory);
+    if (hintEl) {
+      hintEl.id = "shopFaceModeHint";
+      grid.parentNode.insertBefore(hintEl, grid);
+    }
     grid.textContent = "";
     items.forEach((item) => {
       grid.appendChild(buildShopItemCard(item, target ? target.id : null, {
@@ -9857,6 +10339,12 @@
     if (zoomOv && zoomOv.classList.contains("open")) { closeFitZoom(); return; }
     if (document.getElementById("avatarModal")?.classList.contains("open")) closeAvatarModal();
   });
+  // v8: 주간 벌점·퇴출 판 접기/펼치기 토글
+  document.getElementById("penaltyToggleBtn")?.addEventListener("click", () => {
+    setPenaltyBoardOpen(!isPenaltyBoardOpen());
+  });
+  applyPenaltyBoardState(isPenaltyBoardOpen());
+
   document.getElementById("shopSubtabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-shop-subtab]");
     if (!btn) return;
@@ -9903,10 +10391,24 @@
     closeLevelUpOverlay: closeLevelUpOverlay,
     claimLevelUpReward: claimLevelUpReward,
     maybeShowLevelUp: maybeShowLevelUp,
-    getLevelUpContext: () => levelUpContext ? Object.assign({}, levelUpContext) : null
+    getLevelUpContext: () => levelUpContext ? Object.assign({}, levelUpContext) : null,
+    // v8 추가 (읽기/검증용)
+    HAIR_COLORS: HAIR_COLORS,
+    MODULAR_FACE_CATS: MODULAR_FACE_CATS,
+    isModularFace: isModularFace,
+    getDisplayEquipped: getDisplayEquipped,
+    togglePreviewCombo: togglePreviewCombo,
+    getHairLayerSrc: getHairLayerSrc,
+    getHairTintState: () => ({
+      masksLoaded: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k]).length,
+      masksFailed: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k] === null).length,
+      tints: Object.keys(hairTintCache).length,
+      pendingEls: pendingTintEls.length
+    })
   };
 
   preloadAvatarAssets();
+  preloadHairMasks();
   render();
   syncFromServer();
   setInterval(syncFromServer, 12000);
