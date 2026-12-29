@@ -3859,6 +3859,51 @@
     word-break: keep-all;
   }
   .shop-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ============================================================
+     🧥 v9: 내 옷장 · 🙈 미니미 숨기기
+     ============================================================ */
+  #shopSubTabWardrobe { grid-column: 1 / -1; background: #eef9f2; border-color: #a9d4bd; color: #24624a; }
+  #shopSubTabWardrobe.active { background: #dff3e7; border-color: #2f6f4e; color: #1f5a3f; box-shadow: 0 2px 6px rgba(47, 111, 78, 0.16); }
+  .wardrobe-quick-btn {
+    padding: 4px 8px; border-radius: 999px; border: 1.5px solid #a9d4bd;
+    background: #eef9f2; color: #24624a; font-size: 11px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; line-height: 1.3;
+  }
+  .wardrobe-quick-btn:hover { background: #dff3e7; }
+  .wardrobe-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wardrobe-preview {
+    width: 112px; height: 112px; flex-shrink: 0; border-radius: 20px; overflow: hidden;
+    border: 2px solid #f1d9bd; background: linear-gradient(160deg, #fffaf3 0%, #fdeede 100%);
+    box-shadow: 0 4px 12px rgba(96, 64, 32, 0.14), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+  }
+  .wardrobe-meta { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 5px; }
+  .wardrobe-summary { font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .wardrobe-summary b { color: #2f6f4e; }
+  .wardrobe-sub { font-size: 11px; font-weight: 700; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+  .wardrobe-cat-tabs { display: flex; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin-bottom: 8px; }
+  .wardrobe-empty {
+    padding: 16px 12px; border-radius: 12px; border: 1.5px dashed var(--line);
+    background: var(--surface-2); color: var(--ink-muted); font-size: 12px; font-weight: 700; text-align: center; line-height: 1.5;
+  }
+  .wardrobe-owned-badge { background: #1f8a52 !important; }
+  .shop-item-btn.unequip { background: #fff4e0; color: #8a5300; border-color: #e5bf6c; }
+  .shop-item-btn.default-on { background: #eef5f0; color: #5d8a71; border-color: #cfe4d8; cursor: default; }
+  .shop-item-price.owned { color: #24624a; }
+
+  /* 🙈 미니미 숨기기 토글 */
+  .view-tab.minime-hide-toggle.is-on { background: #fff3df; color: #8a5300; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+  body.hide-minime .goal-card-body { grid-template-columns: minmax(0, 1fr); }
+  body.hide-minime .goal-card-body > .minime-col { display: none; }
+  .hide-minime-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; border-radius: 12px; background: #fff4e0; border: 1px solid #f3d9a8;
+    color: #7a5a12; font-size: 12px; font-weight: 800; line-height: 1.35;
+  }
+  .hide-minime-banner button {
+    padding: 4px 10px; border-radius: 999px; border: 1.5px solid #e5a23c;
+    background: #fff; color: #8a5300; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
 </style>
 </head>
 <body>
@@ -4010,6 +4055,7 @@
     </div>
     <div class="view-tabs">
       <button class="view-tab" id="tabDays" type="button" aria-pressed="false" aria-controls="dayBoardWrap">👀 Weekly view</button>
+      <button class="view-tab minime-hide-toggle" id="minimeHideBtn" type="button" aria-pressed="false" title="멤버 카드의 미니미를 숨기고 공부에 집중해요 (이 기기에만 저장)">🙈 미니미 숨기기</button>
     </div>
   </div>
 
@@ -4172,6 +4218,7 @@
     <div class="shop-subtabs" id="shopSubtabs" role="tablist" aria-label="상점 메뉴">
       <button type="button" class="shop-subtab active" id="shopSubTabItems" data-shop-subtab="items" role="tab" aria-selected="true">🛍️ 상점 아이템</button>
       <button type="button" class="shop-subtab" id="shopSubTabRequests" data-shop-subtab="requests" role="tab" aria-selected="false">💡 희망물품 리퀘스트</button>
+      <button type="button" class="shop-subtab" id="shopSubTabWardrobe" data-shop-subtab="wardrobe" role="tab" aria-selected="false">🧥 내 옷장</button>
     </div>
 
     <div class="fit-bar" id="shopFitBar" aria-label="코디 미리보기"></div>
@@ -4183,6 +4230,14 @@
       </div>
       <div class="shop-cat-tabs" id="shopCatTabs"></div>
       <div class="shop-grid" id="shopItemsGrid" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="board-card" id="shopWardrobePanel" aria-label="내 옷장" style="display:none;">
+      <div class="rank-head" style="margin-bottom:8px;">
+        <span>🧥 내 옷장</span>
+        <span class="rank-sub" id="wardrobeCount">보유 아이템 0개</span>
+      </div>
+      <div id="wardrobeBody"></div>
     </section>
 
     <section class="board-card" id="shopRequestsPanel" aria-label="희망물품 리퀘스트" style="display:none;">
@@ -8107,7 +8162,16 @@
     { id: "bg_hanok", cat: "bg", name: "한옥마을", price: 85 },
     { id: "bg_stars", cat: "bg", name: "별빛 밤하늘", price: 100 },
     { id: "bg_xmas", cat: "bg", name: "크리스마스 트리방", price: 120 },
-    { id: "bg_rainbow", cat: "bg", name: "무지개 스테이지", price: 180 }
+    { id: "bg_rainbow", cat: "bg", name: "무지개 스테이지", price: 180 },
+    // 배경 (2026-12-29 v9 신규 8종 — v4 선명 풀화면 파이프라인, 160×160)
+    { id: "bg_cozy_library", cat: "bg", name: "아늑한 도서관", price: 75, addedAt: "2026-12-29" },
+    { id: "bg_rainy_cafe", cat: "bg", name: "비 오는 창가 카페", price: 75, addedAt: "2026-12-29" },
+    { id: "bg_hangang_night", cat: "bg", name: "한강 야경", price: 90, addedAt: "2026-12-29" },
+    { id: "bg_jeju_ocean", cat: "bg", name: "에메랄드 바다", price: 65, addedAt: "2026-12-29" },
+    { id: "bg_cozy_bedroom", cat: "bg", name: "포근한 다락방", price: 70, addedAt: "2026-12-29" },
+    { id: "bg_amusement_park", cat: "bg", name: "놀이공원 야간", price: 95, addedAt: "2026-12-29" },
+    { id: "bg_snow_cabin", cat: "bg", name: "눈 내리는 숲 오두막", price: 80, addedAt: "2026-12-29" },
+    { id: "bg_sunflower_field", cat: "bg", name: "해바라기 들판", price: 65, addedAt: "2026-12-29" }
   ];
   /* ---------- 🎨 머리색 팔레트 (v8 · 클라이언트 캔버스 리컬러, 12색) ---------- */
   // ramp = [그림자, 중간, 하이라이트]. hc_brown 은 리컬러 없음(= 각 헤어 에셋 원래 색).
@@ -8156,7 +8220,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v8-custom-face-hair";   // 2026-12-29 v8: 모듈형 얼굴 파츠(눈·입·코·볼터치) · 새 헤어 10종 · 머리색 12종 에셋 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v9-wardrobe-bg-hide";   // 2026-12-29 v9: 내 옷장 · 신규 배경 8종 · 미니미 숨기기 에셋 캐시 버스팅
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -9760,12 +9824,19 @@
       bReq.classList.toggle("active", shopSubTab === "requests");
       bReq.setAttribute("aria-selected", shopSubTab === "requests" ? "true" : "false");
     }
+    const bWard = document.getElementById("shopSubTabWardrobe");
+    if (bWard) {
+      bWard.classList.toggle("active", shopSubTab === "wardrobe");
+      bWard.setAttribute("aria-selected", shopSubTab === "wardrobe" ? "true" : "false");
+    }
   }
 
   function renderShopHero() {
     const hero = document.getElementById("shopHero");
     if (!hero) return;
     hero.textContent = "";
+    const hideNotice = buildHideMinimeBanner();
+    if (hideNotice) hero.appendChild(hideNotice);
     const target = getShopEditableMember();
     prunePreviewCombo(shopPreviewCombo, target ? target.id : null);
     const activePreview = getActivePreviewItems(shopPreviewCombo, target ? target.id : null);
@@ -9874,6 +9945,14 @@
       });
       top.appendChild(sw);
     }
+    const heroWardBtn = document.createElement("button");
+    heroWardBtn.type = "button";
+    heroWardBtn.className = "wardrobe-quick-btn";
+    heroWardBtn.id = "heroWardrobeQuickBtn";
+    heroWardBtn.textContent = "🧥 내 옷장";
+    heroWardBtn.title = "내가 가진 아이템만 모아 보기";
+    heroWardBtn.addEventListener("click", () => openWardrobeTab());
+    top.appendChild(heroWardBtn);
     hero.appendChild(top);
 
     const prevRow = document.createElement("div");
@@ -9969,6 +10048,14 @@
     title.className = "fit-bar-title";
     title.textContent = active.length ? `🧍 코디 미리보기 · ${active.length}개 겹쳐입기` : "🧍 코디 미리보기";
     head.appendChild(title);
+    const fitWardBtn = document.createElement("button");
+    fitWardBtn.type = "button";
+    fitWardBtn.className = "wardrobe-quick-btn";
+    fitWardBtn.id = "fitWardrobeQuickBtn";
+    fitWardBtn.textContent = "🧥 내 옷장";
+    fitWardBtn.title = "내가 가진 아이템만 모아 보기";
+    fitWardBtn.addEventListener("click", (e) => { e.stopPropagation(); openWardrobeTab(); });
+    head.appendChild(fitWardBtn);
     side.appendChild(head);
     if (pts) {
       side.appendChild(buildLevelXpRow(pts));
@@ -10373,11 +10460,307 @@
     renderShopSubtabsState();
     const itemsPanel = document.getElementById("shopItemsPanel");
     const reqPanel = document.getElementById("shopRequestsPanel");
+    const wardrobePanel = document.getElementById("shopWardrobePanel");
     if (itemsPanel) itemsPanel.style.display = shopSubTab === "items" ? "block" : "none";
     if (reqPanel) reqPanel.style.display = shopSubTab === "requests" ? "block" : "none";
+    if (wardrobePanel) wardrobePanel.style.display = shopSubTab === "wardrobe" ? "block" : "none";
     if (shopSubTab === "items") renderShopItems();
+    else if (shopSubTab === "wardrobe") renderWardrobe();
     else renderShopRequests();
     renderShopFriends();
+  }
+
+  /* ============================================================
+     🧥 v9: 내 옷장 (My Wardrobe) — 로그인한 멤버가 보유 아이템을 한눈에 보고 한 번에 착용/해제
+     ============================================================ */
+  let wardrobeCat = "all";
+  const WARDROBE_FACEPART_CATS = ["face", "eyes", "mouth", "nose", "blush"];
+  const WARDROBE_CATS = [
+    { id: "all", label: "전체" },
+    { id: "outfit", label: "의상" },
+    { id: "hair", label: "헤어" },
+    { id: "hairColor", label: "머리색" },
+    { id: "faceparts", label: "표정·얼굴 파츠" },
+    { id: "hat", label: "모자" },
+    { id: "acc", label: "소품" },
+    { id: "bg", label: "배경" }
+  ];
+  function wardrobeItemMatches(item, cat) {
+    if (!item) return false;
+    if (cat === "all") return true;
+    if (cat === "faceparts") return WARDROBE_FACEPART_CATS.indexOf(item.cat) !== -1;
+    return item.cat === cat;
+  }
+  function openWardrobeTab() {
+    shopSubTab = "wardrobe";
+    renderShop();
+    const panel = document.getElementById("shopWardrobePanel");
+    if (panel && panel.scrollIntoView) {
+      try { panel.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }
+  }
+  // 착용 중인 아이템을 기본값(없음/기본)으로 되돌리기 — Firebase /avatars/{memberId}에 바로 저장
+  async function handleUnequipItem(memberId, cat) {
+    const avatar = getAvatarState(memberId);
+    const def = SHOP_FREE_DEFAULT[cat];
+    if (!def || avatar.equipped[cat] === def) return;
+    if (!canEditAvatar(memberId)) {
+      showShopToast("🔐 본인 4자리 비번으로 로그인해야 변경할 수 있어요!");
+      return;
+    }
+    const prev = state.avatars[memberId];
+    const item = SHOP_ITEM_BY_ID[def];
+    const nextEquipped = Object.assign({}, avatar.equipped, { [cat]: def });
+    const next = {
+      spent: avatar.spent,
+      owned: avatar.owned,
+      equipped: nextEquipped,
+      levelBonusClaimed: avatar.levelBonusClaimed,
+      updatedAt: Date.now()
+    };
+    state.avatars[memberId] = next;
+    refreshShopUI();
+    showShopToast(`↩️ ${item ? item.name : "기본"}으로 되돌렸어요!`);
+    const ok = await persistAvatar(memberId, next);
+    if (!ok) {
+      if (prev === undefined) delete state.avatars[memberId];
+      else state.avatars[memberId] = prev;
+      refreshShopUI();
+    }
+  }
+  function buildWardrobeItemCard(item, member) {
+    const avatar = getAvatarState(member.id);
+    const equipped = avatar.equipped[item.cat] === item.id;
+    const isDefault = SHOP_FREE_DEFAULT[item.cat] === item.id;
+    const card = document.createElement("div");
+    card.className = "shop-item wardrobe-item" + (equipped ? " is-equipped" : "");
+    card.dataset.itemId = item.id;
+    card.dataset.itemCat = item.cat;
+    card.title = equipped
+      ? (isDefault ? `${item.name} · 기본 착용 중` : `${item.name} · 착용 중 (해제하기를 누르면 기본으로 돌아가요)`)
+      : `${item.name} · 눌러서 바로 착용하기`;
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "shop-item-thumb-wrap";
+    const thumbView = document.createElement("div");
+    thumbView.className = "shop-item-thumb";
+    renderMinime(thumbView, getItemThumbEquipped(item), {
+      transparentBg: item.cat !== "bg",
+      bgOnly: item.cat === "bg"
+    });
+    thumbWrap.appendChild(thumbView);
+    card.appendChild(thumbWrap);
+    if (isNewItem(item)) {
+      const nb = document.createElement("span");
+      nb.className = "shop-item-badge is-new";
+      nb.textContent = "신상";
+      card.appendChild(nb);
+    }
+    if (equipped) {
+      const eb = document.createElement("span");
+      eb.className = "shop-item-badge wardrobe-owned-badge";
+      eb.textContent = "착용 중";
+      card.appendChild(eb);
+    }
+    const nameEl = document.createElement("div");
+    nameEl.className = "shop-item-name";
+    nameEl.textContent = item.name;
+    card.appendChild(nameEl);
+    const priceEl = document.createElement("div");
+    priceEl.className = "shop-item-price" + (item.price === 0 ? " free" : " owned");
+    priceEl.textContent = item.rewardOnly ? `🎁 Lv.${item.unlockLevel} 선물` : (item.price === 0 ? "무료 기본" : "보유 ✓");
+    card.appendChild(priceEl);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shop-item-btn";
+    if (equipped && isDefault) {
+      btn.classList.add("default-on");
+      btn.textContent = "기본 착용 중";
+      btn.disabled = true;
+    } else if (equipped) {
+      btn.classList.add("unequip");
+      btn.textContent = "해제하기";
+      btn.addEventListener("click", (e) => { e.stopPropagation(); handleUnequipItem(member.id, item.cat); });
+    } else {
+      btn.classList.add("equip");
+      btn.textContent = "착용하기";
+      btn.addEventListener("click", (e) => { e.stopPropagation(); handleEquipItem(member.id, item); });
+    }
+    card.appendChild(btn);
+    if (!equipped) {
+      card.addEventListener("click", () => handleEquipItem(member.id, item));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleEquipItem(member.id, item); }
+      });
+    }
+    return card;
+  }
+  function renderWardrobe() {
+    const body = document.getElementById("wardrobeBody");
+    const countEl = document.getElementById("wardrobeCount");
+    if (!body) return;
+    body.textContent = "";
+    const target = getShopEditableMember();
+    if (!target) {
+      if (countEl) countEl.textContent = "로그인 필요";
+      const gate = document.createElement("div");
+      gate.className = "shop-login-gate wardrobe-login-gate";
+      gate.id = "wardrobeLoginGate";
+      const t = document.createElement("div");
+      t.className = "shop-login-gate-title";
+      t.textContent = "🧥 내 옷장을 보려면 스터디원 로그인이 필요해요!";
+      const s = document.createElement("div");
+      s.className = "shop-login-gate-sub";
+      s.textContent = "내 4자리 비번(또는 👑 관리자 모드)으로 로그인하면 내가 가진 옷·헤어·머리색·표정·모자·소품·배경을 한눈에 보고 바로 갈아입거나 해제할 수 있어요.";
+      const row = document.createElement("div");
+      row.className = "shop-login-members";
+      getMembersList().forEach((mem) => {
+        row.appendChild(buildMemberLoginButton(mem, () => {
+          sessionStorage.setItem("study:currentMemberId", mem.id);
+          render();
+          updateQuizAuthUI();
+        }));
+      });
+      gate.appendChild(t);
+      gate.appendChild(s);
+      gate.appendChild(row);
+      body.appendChild(gate);
+      return;
+    }
+    const pts = computeMemberPoints(target);
+    const avatar = pts.avatar;
+    const ownedAll = SHOP_ITEMS.filter((it) => isItemOwned(avatar, it));
+    const items = ownedAll.filter((it) => wardrobeItemMatches(it, wardrobeCat));
+    if (countEl) countEl.textContent = `보유 아이템 ${ownedAll.length}개`;
+
+    const top = document.createElement("div");
+    top.className = "wardrobe-top";
+    const pv = document.createElement("div");
+    pv.className = "wardrobe-preview";
+    pv.id = "wardrobePreview";
+    const pvView = document.createElement("div");
+    pvView.className = "shop-minime-canvas";
+    renderMinime(pvView, avatar.equipped);
+    pv.appendChild(pvView);
+    top.appendChild(pv);
+
+    const meta = document.createElement("div");
+    meta.className = "wardrobe-meta";
+    const sum = document.createElement("div");
+    sum.className = "wardrobe-summary";
+    sum.textContent = `🧍 ${target.emoji || "🥒"} ${target.name} 님의 옷장 · 보유 아이템 `;
+    const strong = document.createElement("b");
+    strong.textContent = `${ownedAll.length}개`;
+    sum.appendChild(strong);
+    if (isMasterUnlocked()) sum.appendChild(document.createTextNode(" (관리자)"));
+    meta.appendChild(sum);
+
+    const worn = SHOP_EQUIP_CATS.filter((cat) => avatar.equipped[cat] && avatar.equipped[cat] !== SHOP_FREE_DEFAULT[cat])
+      .map((cat) => SHOP_ITEM_BY_ID[avatar.equipped[cat]]).filter(Boolean).map((it) => it.name);
+    const sub = document.createElement("div");
+    sub.className = "wardrobe-sub";
+    sub.textContent = worn.length
+      ? `지금 착용 중: ${worn.join(", ")} · 잔액 💰 ${pts.balance}P`
+      : `지금은 무료 기본 아이템만 착용 중이에요 · 잔액 💰 ${pts.balance}P`;
+    meta.appendChild(sub);
+
+    const btnRow = document.createElement("div");
+    btnRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center;";
+    if (isMasterUnlocked()) {
+      const sel = document.createElement("select");
+      sel.className = "shop-member-select";
+      sel.setAttribute("aria-label", "옷장을 볼 멤버 선택");
+      getMembersList().forEach((mem) => {
+        const o = document.createElement("option");
+        o.value = mem.id;
+        o.textContent = `${mem.emoji || "🥒"} ${mem.name}`;
+        if (mem.id === target.id) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => {
+        shopTargetId = sel.value;
+        sessionStorage.setItem("study:shopTargetId", shopTargetId);
+        renderShop();
+      });
+      btnRow.appendChild(sel);
+    }
+    const shopBtn = document.createElement("button");
+    shopBtn.type = "button";
+    shopBtn.className = "wardrobe-quick-btn";
+    shopBtn.textContent = "🛍️ 상점 아이템 보러 가기";
+    shopBtn.addEventListener("click", () => { shopSubTab = "items"; renderShop(); });
+    btnRow.appendChild(shopBtn);
+    meta.appendChild(btnRow);
+    top.appendChild(meta);
+    body.appendChild(top);
+
+    const tabs = document.createElement("div");
+    tabs.className = "wardrobe-cat-tabs";
+    tabs.id = "wardrobeCatTabs";
+    WARDROBE_CATS.forEach((cat) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "shop-cat-tab wardrobe-cat-tab" + (wardrobeCat === cat.id ? " active" : "");
+      b.dataset.wardrobeCat = cat.id;
+      b.textContent = cat.label;
+      b.addEventListener("click", () => { wardrobeCat = cat.id; renderWardrobe(); });
+      tabs.appendChild(b);
+    });
+    body.appendChild(tabs);
+
+    const grid = document.createElement("div");
+    grid.className = "shop-grid wardrobe-grid";
+    grid.id = "wardrobeGrid";
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "wardrobe-empty";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "이 분류에는 보유한 아이템이 없어요. 🛍️ 포인트 상점에서 새 아이템을 구경해 보세요!";
+      grid.appendChild(empty);
+    } else {
+      items.forEach((item) => grid.appendChild(buildWardrobeItemCard(item, target)));
+    }
+    body.appendChild(grid);
+  }
+
+  /* ---------- 🙈 v9: 미니미 숨기기 (기기별 localStorage, 기본 OFF) ---------- */
+  const HIDE_MINIME_KEY = "study:hideMinime";
+  function isHideMinime() {
+    try { return localStorage.getItem(HIDE_MINIME_KEY) === "1"; } catch (e) { return false; }
+  }
+  function applyHideMinimeState(hide) {
+    const on = Boolean(hide);
+    document.body.classList.toggle("hide-minime", on);
+    const btn = document.getElementById("minimeHideBtn");
+    if (btn) {
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? "👀 미니미 보기" : "🙈 미니미 숨기기";
+      btn.title = on
+        ? "멤버 카드에 미니미를 다시 보여줘요 (이 기기에만 저장)"
+        : "멤버 카드의 미니미를 숨기고 공부에 집중해요 (이 기기에만 저장)";
+    }
+  }
+  function setHideMinime(hide) {
+    const on = Boolean(hide);
+    try { localStorage.setItem(HIDE_MINIME_KEY, on ? "1" : "0"); } catch (e) {}
+    applyHideMinimeState(on);
+    if (mainMode === "shop") renderShop();
+  }
+  function buildHideMinimeBanner() {
+    if (!isHideMinime()) return null;
+    const b = document.createElement("div");
+    b.className = "hide-minime-banner";
+    b.id = "hideMinimeBanner";
+    const t = document.createElement("span");
+    t.textContent = "🙈 현재 미니미 숨기기 모드예요 · 카드에 보이게 하려면";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "hideMinimeShowBtn";
+    btn.textContent = "👀 다시 보기";
+    btn.addEventListener("click", () => setHideMinime(false));
+    b.appendChild(t);
+    b.appendChild(btn);
+    return b;
   }
 
   // 이벤트 바인딩 (상점/모달/리퀘스트)
@@ -10417,10 +10800,17 @@
   });
   applyPenaltyBoardState(isPenaltyBoardOpen());
 
+  // 🙈 v9: 미니미 숨기기 토글 (localStorage 유지 · 기본 OFF)
+  document.getElementById("minimeHideBtn")?.addEventListener("click", () => {
+    setHideMinime(!isHideMinime());
+  });
+  applyHideMinimeState(isHideMinime());
+
   document.getElementById("shopSubtabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-shop-subtab]");
     if (!btn) return;
-    shopSubTab = btn.dataset.shopSubtab === "requests" ? "requests" : "items";
+    shopSubTab = btn.dataset.shopSubtab === "requests" ? "requests"
+      : btn.dataset.shopSubtab === "wardrobe" ? "wardrobe" : "items";
     renderShop();
   });
   document.getElementById("reqSortPills")?.addEventListener("click", (e) => {
@@ -10476,6 +10866,15 @@
     countNewItems: countNewItems,
     NEW_ITEM_BADGE_DAYS: NEW_ITEM_BADGE_DAYS,
     NEW_ITEM_BADGE_MS: NEW_ITEM_BADGE_MS,
+    // v9 추가 (읽기/검증용)
+    SHOP_ITEM_BY_ID: SHOP_ITEM_BY_ID,
+    WARDROBE_CATS: WARDROBE_CATS,
+    getWardrobeState: () => ({ subTab: shopSubTab, cat: wardrobeCat }),
+    setWardrobeCat: (c) => { wardrobeCat = c; renderWardrobe(); },
+    openWardrobeTab: openWardrobeTab,
+    handleUnequipItem: handleUnequipItem,
+    isHideMinime: isHideMinime,
+    setHideMinime: setHideMinime,
     getHairTintState: () => ({
       masksLoaded: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k]).length,
       masksFailed: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k] === null).length,
