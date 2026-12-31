@@ -1125,6 +1125,51 @@
     border-color: var(--line);
   }
 
+  /* ⏸ v13: 벌점 홀드 (관리자 전용 · 기간 내 벌점 면제) */
+  .goal-card.has-hold {
+    border-color: #d8b4fe;
+  }
+
+  .goal-card-vac .hold-badge {
+    font-size: 11px;
+  }
+
+  .hold-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f3e8ff;
+    color: #6d28d9;
+    border: 1px solid #d8b4fe;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    line-height: 1.5;
+  }
+
+  .hold-badge .hold-period {
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .hold-badge.upcoming {
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border-color: var(--line);
+  }
+
+  .rank-pill.hold {
+    background: #f3e8ff;
+    color: #6d28d9;
+  }
+
+  .rank-pill.hold .rank-time {
+    color: #6d28d9;
+    opacity: 0.85;
+  }
+
     .goal-card.goal-met {
     background: #fff0f5;
     border-color: #f4b8d0;
@@ -1904,6 +1949,44 @@
     background: #DC2626;
     border-color: #DC2626;
     color: #FFFFFF;
+  }
+  .admin-btn-penalty {
+    background: #f3e8ff;
+    border: 1px solid #d8b4fe;
+    color: #6d28d9;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-btn-penalty.is-on {
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #FFFFFF;
+  }
+  .hold-field .hold-goal-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .hold-field .hold-goal-row label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .hold-field .hold-goal-row select {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  .hold-field .vac-toggle input[type="checkbox"] {
+    accent-color: #6d28d9;
   }
     /* Quiz Section */
   .quiz-toolbar {
@@ -3818,6 +3901,10 @@
           <div class="penalty-label" id="vacationBoardLabel">🏖️ 휴가 중 (기간 내 벌점 면제)</div>
           <div class="rank-list" id="vacationBoardList"></div>
         </div>
+        <div class="penalty-block" id="holdBoardBlock" style="display:none;">
+          <div class="penalty-label" id="holdBoardLabel">⏸ 벌점 홀드 중 (기간 내 벌점 면제)</div>
+          <div class="rank-list" id="holdBoardList"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -4320,6 +4407,46 @@
   </div>
 </div>
 
+<!-- ⏸ v13: 벌점 홀드 설정 Modal (관리자 전용) -->
+<div class="modal-backdrop" id="penaltyHoldModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="penaltyHoldModalTitle">
+    <h3 id="penaltyHoldModalTitle">⏸ 벌점 홀드</h3>
+    <p class="modal-desc" id="penaltyHoldModalDesc">홀드 기간에 걸친 주는 벌점이 쌓이지 않아요. 종료일이 지나면 그다음 주 정산부터 다시 벌점이 붙어요.</p>
+    <div class="vac-field hold-field">
+      <label class="vac-toggle" for="penaltyHoldToggle">
+        <input type="checkbox" id="penaltyHoldToggle">
+        <span>⏸ 벌점 홀드 (벌점 쌓임 멈춤)</span>
+      </label>
+      <p class="vac-help" id="penaltyHoldHelp">벌점 홀드를 켜면 기간에 걸친 주는 벌점 0점(면제)이에요. 원하면 홀드 중 주간 목표도 바꿔 줄 수 있어요.</p>
+      <div class="vac-dates" id="penaltyHoldDates" style="display:none;">
+        <label for="penaltyHoldStart">시작일</label>
+        <input type="date" id="penaltyHoldStart">
+        <label for="penaltyHoldEnd">종료일</label>
+        <input type="date" id="penaltyHoldEnd">
+      </div>
+      <div class="hold-goal-row" id="penaltyHoldGoalRow" style="display:none;">
+        <label for="penaltyHoldGoal">홀드 중 주간 목표</label>
+        <select id="penaltyHoldGoal">
+          <option value="">기본 목표 그대로</option>
+          <option value="1">주 1회</option>
+          <option value="2">주 2회</option>
+          <option value="3">주 3회</option>
+          <option value="4">주 4회</option>
+          <option value="5">주 5회</option>
+          <option value="6">주 6회</option>
+          <option value="7">주 7회</option>
+        </select>
+      </div>
+      <span class="vac-preview" id="penaltyHoldPreview"></span>
+    </div>
+    <div class="error-text" id="penaltyHoldErr"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="cancelPenaltyHoldBtn" type="button">취소</button>
+      <button class="btn-primary" id="savePenaltyHoldBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- Study Title Modal -->
 <div class="modal-backdrop" id="titleModal">
   <div class="modal" role="dialog" aria-modal="true">
@@ -4630,7 +4757,8 @@
     const curYear = now.getFullYear();
     const curMonth = now.getMonth();
     const currentWeekOffset = getWeekOffsetForDate(now);
-    const target = member.target || 7;
+    const resetAt = getPenaltyResetAt(member);
+    const hold = getPenaltyHoldRange(member);
     const vac = getVacationRange(member);
 
     const allPenalties = [];
@@ -4641,6 +4769,7 @@
       const sun = weekDates[6];
       const settleTime = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 1, 0, 0, 0, 0);
       const isSettled = now >= settleTime;
+      const target = getMemberWeekTarget(member, weekDates);
       const checked = getCheckedDatesInWeek(member.id, weekDates).length;
 
       let surplus = Math.max(0, checked - target);
@@ -4661,6 +4790,10 @@
 
       if (isSettled) {
         if (member.createdAt && member.createdAt >= settleTime.getTime()) continue;
+        // 🧹 벌점 초기화: 초기화 시각까지 정산된 주차의 벌점은 다시 계산하지 않는다
+        if (resetAt && settleTime.getTime() <= resetAt) continue;
+        // ⏸ 벌점 홀드: 홀드 기간과 겹치는 주는 벌점 면제(경고 0점)
+        if (isPenaltyHoldWeek(hold, weekDates)) continue;
         if (checked < target && !isVacationWeek(vac, weekDates)) {
           const deficit = target - checked;
           const rec = {
@@ -4765,6 +4898,99 @@
   function isVacationWeek(range, dates) {
     if (!range || !dates || !dates.length) return false;
     return dates.some((d) => isVacationDay(range, formatDate(d)));
+  }
+
+  // --- ⏸ v13: 벌점 홀드 · 🧹 벌점 초기화 (관리자 전용) ---
+  // penaltyResetAt(ms): 이 시각까지 정산된 주차의 벌점은 모두 초기화된 것으로 보고 다시 계산하지 않는다.
+  function getPenaltyResetAt(member) {
+    const t = member ? Number(member.penaltyResetAt) : 0;
+    return Number.isFinite(t) && t > 0 ? t : 0;
+  }
+
+  // 멤버에 저장된 벌점 홀드 기간을 안전하게 읽는다.
+  // 시작일이 없거나 형식이 틀리면 홀드 없음(null). 종료일이 비었으면 시작일부터 해제할 때까지 계속.
+  // 종료일이 시작일보다 빠르면 시작일 하루만 홀드로 본다(잘못 입력 방어).
+  function getPenaltyHoldRange(member) {
+    if (!member) return null;
+    const s = typeof member.penaltyHoldStart === "string" ? member.penaltyHoldStart.trim() : "";
+    if (!DATE_STR_RE.test(s)) return null;
+    const e = typeof member.penaltyHoldEnd === "string" ? member.penaltyHoldEnd.trim() : "";
+    let end = "";
+    if (!e) end = "";
+    else if (!DATE_STR_RE.test(e) || e < s) end = s;
+    else end = e;
+    const g = Number(member.penaltyHoldGoal);
+    const goal = (Number.isInteger(g) && g >= 1 && g <= 7) ? g : 0;
+    return { start: s, end, openEnded: !end, goal };
+  }
+
+  // 해당 날짜(YYYY-MM-DD)가 벌점 홀드 기간 안인지
+  function isPenaltyHoldDay(hold, dateStr) {
+    if (!hold || !dateStr) return false;
+    if (dateStr < hold.start) return false;
+    if (!hold.end) return true;
+    return dateStr <= hold.end;
+  }
+
+  // 그 주(월~일) 날짜 중 하루라도 벌점 홀드 기간과 겹치는지 (휴가와 같은 주 단위 규칙)
+  function isPenaltyHoldWeek(hold, dates) {
+    if (!hold || !dates || !dates.length) return false;
+    return dates.some((d) => isPenaltyHoldDay(hold, formatDate(d)));
+  }
+
+  // "12.31~1.3" / "12.31~" (종료일 없음)
+  function getPenaltyHoldPeriodText(hold) {
+    if (!hold) return "";
+    const startText = formatShortDate(hold.start);
+    if (!hold.end) return `${startText}~`;
+    return `${startText}~${formatShortDate(hold.end)}`;
+  }
+
+  // 오늘 기준 홀드 상태 문구: "" (진행 중) / "예정" / "종료"
+  function penaltyHoldStatusWord(hold, todayStr) {
+    if (!hold) return "";
+    if (todayStr < hold.start) return "예정";
+    if (hold.end && todayStr > hold.end) return "종료";
+    return "";
+  }
+
+  function getMemberBaseTarget(member) {
+    const t = member ? Number(member.target) : NaN;
+    return (t >= 1 && t <= 7) ? t : 7;
+  }
+
+  // 그 주(월~일)에 적용되는 주간 목표: 벌점 홀드 주이고 홀드 중 목표가 정해졌으면 그 값, 아니면 기본 목표
+  function getMemberWeekTarget(member, dates) {
+    const base = getMemberBaseTarget(member);
+    const hold = getPenaltyHoldRange(member);
+    if (hold && hold.goal && isPenaltyHoldWeek(hold, dates)) return hold.goal;
+    return base;
+  }
+
+  // ⏸ 벌점 홀드 배지 DOM (active = 이번에 보는 주가 홀드 기간과 겹침, upcoming = 아직 시작 전)
+  function buildPenaltyHoldBadge(hold, mode) {
+    const badge = document.createElement("span");
+    badge.className = mode === "upcoming" ? "hold-badge upcoming" : "hold-badge";
+    const periodText = getPenaltyHoldPeriodText(hold);
+    const main = document.createElement("span");
+    main.textContent = mode === "upcoming" ? "⏸" : "⏸ 벌점 홀드";
+    badge.appendChild(main);
+    if (periodText) {
+      const per = document.createElement("span");
+      per.className = "hold-period";
+      per.textContent = mode === "upcoming" ? `${periodText} 예정` : periodText;
+      badge.appendChild(per);
+    }
+    if (hold.goal && mode !== "upcoming") {
+      const goalEl = document.createElement("span");
+      goalEl.className = "hold-period";
+      goalEl.textContent = `· 주 ${hold.goal}회 목표`;
+      badge.appendChild(goalEl);
+    }
+    badge.title = mode === "upcoming"
+      ? `벌점 홀드 예정 · ${periodText} (홀드 기간에 걸친 주는 벌점 면제${hold.goal ? ` · 주간 목표 ${hold.goal}회` : ""})`
+      : `벌점 홀드 · ${periodText} (기간에 걸친 주는 벌점 면제${hold.goal ? ` · 주간 목표 ${hold.goal}회` : ""})`;
+    return badge;
   }
 
   // 오늘 휴가 중인지
@@ -5056,7 +5282,7 @@
         barWrap.appendChild(bg);
 
         // 인증 횟수·순위와 상관없이 본인 주간 목표를 채운 멤버의 막대에 통통 튀는 눈사람
-        const goalTarget = entry.member.target || 7;
+        const goalTarget = getMemberWeekTarget(entry.member, goalDates);
         const weekChecked = getCheckedDatesInWeek(entry.member.id, goalDates).length;
         if (weekChecked >= goalTarget) {
           const heart = document.createElement("span");
@@ -5089,6 +5315,7 @@
   function renderPenaltyBoard(members) {
     const now = new Date();
     renderVacationBoard(members);
+    renderPenaltyHoldBoard(members);
     const curYear = now.getFullYear();
     const curMonth = now.getMonth();
     const startMon = parseLocalDate(STUDY_START_STR);
@@ -5102,11 +5329,20 @@
 
       const penalties = [];
       const vacationExempts = [];
+      const holdExempts = [];
       members.forEach((m) => {
         if (m.createdAt && m.createdAt >= settleTime.getTime()) return;
         const checked = getCheckedDatesInWeek(m.id, weekDates).length;
-        const target = m.target || 7;
+        const target = getMemberWeekTarget(m, weekDates);
         if (checked >= target) return;
+        // 🧹 벌점 초기화: 초기화 시각까지 정산된 주차는 벌점 목록에서 뺀다
+        if (getPenaltyResetAt(m) && settleTime.getTime() <= getPenaltyResetAt(m)) return;
+        // ⏸ 벌점 홀드: 홀드 기간과 겹치는 주는 벌점 면제
+        const hold = getPenaltyHoldRange(m);
+        if (isPenaltyHoldWeek(hold, weekDates)) {
+          holdExempts.push({ member: m, checked, target, period: getPenaltyHoldPeriodText(hold), goal: hold.goal });
+          return;
+        }
         // 🏖️ 그 주 날짜 중 하루라도 휴가 기간에 들면 그 주는 벌점 면제(경고 0점)
         const vac = getVacationRange(m);
         if (isVacationWeek(vac, weekDates)) {
@@ -5115,7 +5351,7 @@
         }
         penalties.push({ member: m, checked, target });
       });
-      settledWeeks.push({ offset, weekDates, settleTime, penalties, vacationExempts });
+      settledWeeks.push({ offset, weekDates, settleTime, penalties, vacationExempts, holdExempts });
     }
 
     const lastLabelEl = document.getElementById("lastWeekPenaltyLabel");
@@ -5140,7 +5376,7 @@
       mEmpty.className = "rank-empty";
       mEmpty.textContent = "아직 이번 달 누적 경고자가 없어요.";
       monthListEl.appendChild(mEmpty);
-      updatePenaltyBoardSummary({ pending: true, vacation: penaltyVacationCount });
+      updatePenaltyBoardSummary({ pending: true, vacation: penaltyVacationCount, hold: penaltyHoldCount });
       return;
     }
 
@@ -5157,7 +5393,8 @@
     if (lastSettled.penalties.length === 0) {
       const okPill = document.createElement("span");
       okPill.className = "rank-pill ok";
-      okPill.textContent = (lastSettled.vacationExempts || []).length > 0
+      const exemptCount = (lastSettled.vacationExempts || []).length + (lastSettled.holdExempts || []).length;
+      okPill.textContent = exemptCount > 0
         ? "🎉 벌점자 없음"
         : "🎉 전원 목표 달성! 벌점자 없음";
       lastListEl.appendChild(okPill);
@@ -5199,6 +5436,20 @@
       lastListEl.appendChild(pill);
     });
 
+    // ⏸ v13: 벌점 홀드 기간과 겹쳐서 벌점을 받지 않은 멤버
+    (lastSettled.holdExempts || []).forEach(({ member, checked, target, period, goal }) => {
+      const pill = document.createElement("span");
+      pill.className = "rank-pill hold";
+      const label = document.createElement("span");
+      label.textContent = `⏸ ${member.emoji || "🥒"} ${member.name}`;
+      const detail = document.createElement("span");
+      detail.className = "rank-time";
+      detail.textContent = `홀드 면제 ${checked}/${target}회` + (period ? ` · ${period}` : "") + (goal ? ` · 주 ${goal}회 목표` : "");
+      pill.appendChild(label);
+      pill.appendChild(detail);
+      lastListEl.appendChild(pill);
+    });
+
     const monthWarnList = members
       .map((m) => ({ member: m, status: statusByMemberId[m.id] }))
       .filter((x) => x.status && x.status.activePoints > 0)
@@ -5228,7 +5479,8 @@
         detail.className = "rank-time";
         const base = isExpel ? `${points}점 · 퇴출` : `경고 ${points}점`;
         const extra = status.neededForNext > 0 ? ` · ${status.neededForNext}회 더 인증 시 차감` : "";
-        detail.textContent = base + extra + (onVacation ? " · 🏖️" : "");
+        const holdNow = isPenaltyHoldDay(getPenaltyHoldRange(member), getTodayStr());
+        detail.textContent = base + extra + (onVacation ? " · 🏖️" : "") + (holdNow ? " · ⏸" : "");
         pill.appendChild(label);
         pill.appendChild(detail);
         monthListEl.appendChild(pill);
@@ -5253,13 +5505,15 @@
       expel: expelCount,
       cleared: monthClearedList.length,
       lastWeek: lastSettled.penalties.length,
-      vacation: penaltyVacationCount
+      vacation: penaltyVacationCount,
+      hold: penaltyHoldCount
     });
   }
 
   /* ---------- 🚨 v8: 주간 벌점·퇴출 판 접기/펼치기 (기본 접힘 · localStorage 유지) ---------- */
   const PENALTY_OPEN_KEY = "study:penaltyBoardOpen";
   let penaltyVacationCount = 0;
+  let penaltyHoldCount = 0;
 
   function isPenaltyBoardOpen() {
     try { return localStorage.getItem(PENALTY_OPEN_KEY) === "1"; } catch (e) { return false; }
@@ -5292,6 +5546,7 @@
     if (info.pending) {
       add("아직 정산 전 · 이번 달 경고 없음");
       if (info.vacation) add(` · 🏖️ 휴가 ${info.vacation}명`);
+      if (info.hold) add(` · ⏸ 홀드 ${info.hold}명`);
       return;
     }
     if (!info.monthWarn && !info.cleared && !info.lastWeek) {
@@ -5303,6 +5558,7 @@
       if (!info.monthWarn && info.cleared) add(`경고 0명 (정리 ${info.cleared}명)`);
     }
     if (info.vacation) add(` · 🏖️ 휴가 ${info.vacation}명`);
+    if (info.hold) add(` · ⏸ 홀드 ${info.hold}명`);
   }
 
   function renderVacationBoard(members) {
@@ -5361,6 +5617,70 @@
         const detail = document.createElement("span");
         detail.className = "rank-time";
         detail.textContent = `${getVacationPeriodText(range)} ${vacationStatusWord(range, todayStr)}`.trim();
+        pill.appendChild(label);
+        pill.appendChild(detail);
+        listEl.appendChild(pill);
+      });
+  }
+
+  // ⏸ v13: 벌점 홀드 현황 판 (관리자가 설정한 멤버별 벌점 쌓임 멈춤)
+  function renderPenaltyHoldBoard(members) {
+    const blockEl = document.getElementById("holdBoardBlock");
+    const listEl = document.getElementById("holdBoardList");
+    const labelEl = document.getElementById("holdBoardLabel");
+    if (!blockEl || !listEl) return;
+
+    const todayStr = getTodayStr();
+    const scheduled = members
+      .map((m) => ({ member: m, hold: getPenaltyHoldRange(m) }))
+      .filter((x) => Boolean(x.hold))
+      .sort((a, b) => (a.hold.start < b.hold.start ? -1 : a.hold.start > b.hold.start ? 1 : 0));
+
+    const active = scheduled.filter((x) => isPenaltyHoldDay(x.hold, todayStr));
+    penaltyHoldCount = active.length;
+    if (scheduled.length === 0) {
+      blockEl.style.display = "none";
+      listEl.textContent = "";
+      return;
+    }
+
+    blockEl.style.display = "flex";
+    listEl.textContent = "";
+    if (labelEl) {
+      labelEl.textContent = "⏸ 벌점 홀드 중 · 홀드 예정 (기간 내 벌점 면제)";
+    }
+
+    if (active.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "rank-empty";
+      empty.textContent = "지금 벌점 홀드 중인 멤버가 없어요.";
+      listEl.appendChild(empty);
+    }
+
+    active.forEach(({ member, hold }) => {
+      const pill = document.createElement("span");
+      pill.className = "rank-pill hold";
+      const label = document.createElement("span");
+      label.textContent = `⏸ ${member.emoji || "🥒"} ${member.name}`;
+      const detail = document.createElement("span");
+      detail.className = "rank-time";
+      detail.textContent = getPenaltyHoldPeriodText(hold) + (hold.goal ? ` · 주 ${hold.goal}회 목표` : "");
+      pill.appendChild(label);
+      pill.appendChild(detail);
+      listEl.appendChild(pill);
+    });
+
+    scheduled
+      .filter((x) => !active.some((y) => y.member.id === x.member.id))
+      .forEach(({ member, hold }) => {
+        const pill = document.createElement("span");
+        pill.className = "rank-pill";
+        const label = document.createElement("span");
+        label.textContent = `⏸ ${member.emoji || "🥒"} ${member.name}`;
+        const detail = document.createElement("span");
+        detail.className = "rank-time";
+        detail.textContent = `${getPenaltyHoldPeriodText(hold)} ${penaltyHoldStatusWord(hold, todayStr)}`.trim()
+          + (hold.goal ? ` · 주 ${hold.goal}회 목표` : "");
         pill.appendChild(label);
         pill.appendChild(detail);
         listEl.appendChild(pill);
@@ -5492,7 +5812,7 @@
 
     members.forEach((m) => {
       const checked = getCheckedDatesInWeek(m.id, dates);
-      const t = m.target || 7;
+      const t = getMemberWeekTarget(m, dates);
       totalChecks += Math.min(checked.length, t);
       totalTarget += t;
       if (checked.length >= t) goalMetCount++;
@@ -5537,7 +5857,7 @@
       sortedMembers.forEach((m) => {
         const tr = document.createElement("tr");
         const checked = getCheckedDatesInWeek(m.id, dates);
-        const t = m.target || 7;
+        const t = getMemberWeekTarget(m, dates);
         const met = checked.length >= t;
 
         const tdMem = document.createElement("td");
@@ -5571,6 +5891,11 @@
         const rowVacRange = getVacationRange(m);
         if (isVacationWeek(rowVacRange, dates)) {
           nameRow.appendChild(buildVacationBadge(rowVacRange, "active"));
+        }
+        // ⏸ v13: 벌점 홀드 주간이면 요일별 표에도 표시
+        const rowHoldRange = getPenaltyHoldRange(m);
+        if (isPenaltyHoldWeek(rowHoldRange, dates)) {
+          nameRow.appendChild(buildPenaltyHoldBadge(rowHoldRange, "active"));
         }
 
         const rateEl = document.createElement("span");
@@ -5636,7 +5961,7 @@
     sortedMembers.forEach((m) => {
       const doneToday = isChecked(m.id, todayStr);
       const checked = getCheckedDatesInWeek(m.id, dates);
-      const t = m.target || 7;
+      const t = getMemberWeekTarget(m, dates);
       const met = checked.length >= t;
       const memberPoints = computeMemberPoints(m);
 
@@ -5644,9 +5969,13 @@
       const vacRange = getVacationRange(m);
       const vacThisWeek = isVacationWeek(vacRange, dates);
       const vacUpcoming = Boolean(vacRange) && !vacThisWeek && vacRange.start > formatDate(dates[6]);
+      // ⏸ v13: 보는 주가 벌점 홀드 기간과 겹치는지 / 아직 시작 전인지
+      const holdRange = getPenaltyHoldRange(m);
+      const holdThisWeek = isPenaltyHoldWeek(holdRange, dates);
+      const holdUpcoming = Boolean(holdRange) && !holdThisWeek && holdRange.start > formatDate(dates[6]);
 
       const card = document.createElement("div");
-      card.className = (met ? "goal-card goal-met" : "goal-card") + (vacThisWeek ? " has-vacation" : "");
+      card.className = (met ? "goal-card goal-met" : "goal-card") + (vacThisWeek ? " has-vacation" : "") + (holdThisWeek ? " has-hold" : "");
       card.addEventListener("click", () => requestOpenMember(m));
 
       const top = document.createElement("div");
@@ -5673,6 +6002,12 @@
         vacRow = document.createElement("div");
         vacRow.className = "goal-card-vac";
         vacRow.appendChild(buildVacationBadge(vacRange, vacThisWeek ? "active" : "upcoming"));
+      }
+      let holdRow = null;
+      if (holdThisWeek || holdUpcoming) {
+        holdRow = document.createElement("div");
+        holdRow.className = "goal-card-vac";
+        holdRow.appendChild(buildPenaltyHoldBadge(holdRange, holdThisWeek ? "active" : "upcoming"));
       }
 
       const quick = document.createElement("button");
@@ -5780,10 +6115,14 @@
       } else if (vacThisWeek) {
         // 휴가 중에는 미달 놀림 문구 대신 휴가 안내를 보여 준다
         statusNote = ` 🏖️ On vacation · 휴가 중이에요`;
+      } else if (holdThisWeek) {
+        // ⏸ 벌점 홀드 주에는 미달 놀림 문구 대신 홀드 안내를 보여 준다
+        statusNote = ` ⏸ 벌점 홀드 · 이번 주는 벌점이 쌓이지 않아요`;
       } else if (checked.length === 0) {
         statusNote = ` 😈🔥 똑똑.. ${m.name} 오이 자니..?`;
       }
-      wSpan.textContent = `주 ${t}회 목표 · ${checked.length}/${t} 완료${statusNote}`;
+      const goalTag = (holdThisWeek && holdRange && holdRange.goal && holdRange.goal !== getMemberBaseTarget(m)) ? ` (⏸ 홀드)` : "";
+      wSpan.textContent = `주 ${t}회 목표${goalTag} · ${checked.length}/${t} 완료${statusNote}`;
       const eBtn = document.createElement("button");
       eBtn.type = "button";
       eBtn.className = "goal-edit-btn";
@@ -5830,6 +6169,7 @@
       const rightCol = document.createElement("div");
       rightCol.className = "goal-card-body-right";
       if (vacRow) rightCol.appendChild(vacRow);
+      if (holdRow) rightCol.appendChild(holdRow);
       if (penaltyBox) rightCol.appendChild(penaltyBox);
       rightCol.appendChild(gText);
       rightCol.appendChild(slotTrack);
@@ -5967,6 +6307,26 @@
     setTimeout(() => document.getElementById("expelPinInput").focus(), 50);
   }
 
+  // 🧹 v13: 벌점 초기화 확인 모달 (퇴출 모달의 관리자 비번 재확인 흐름을 그대로 쓴다)
+  function requestPenaltyReset(member) {
+    if (!member || !isMasterUnlocked()) return;
+    if (!state.masterPin) {
+      alert("관리자 비밀번호가 설정되어 있지 않아 벌점을 초기화할 수 없어요. 관리자 모드에서 비밀번호를 먼저 설정해 주세요.");
+      return;
+    }
+    pendingExpelMember = member;
+    pendingExpelSource = "penaltyReset";
+    document.getElementById("expelModalTitle").textContent = `🧹 ${member.name} 님의 벌점을 초기화할까요?`;
+    document.getElementById("expelModalDesc").textContent = "지금까지 쌓인 누적 벌점을 0점으로 만들고, 그 전 주차의 벌점이 다시 계산되지 않게 기록해요. 인증 기록 자체는 지우지 않아요. 계속하려면 관리자 비밀번호를 입력해 주세요.";
+    document.getElementById("expelPinInput").value = "";
+    document.getElementById("expelModalErr").textContent = "";
+    const confirmBtn = document.getElementById("confirmExpelBtn");
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = "벌점 초기화 확정";
+    document.getElementById("expelModal").classList.add("open");
+    setTimeout(() => document.getElementById("expelPinInput").focus(), 50);
+  }
+
   function closeExpelModal() {
     document.getElementById("expelModal").classList.remove("open");
     pendingExpelMember = null;
@@ -5997,7 +6357,8 @@
     const member = pendingExpelMember;
     if (!member) return;
     const source = pendingExpelSource;
-    const actionLabel = source === "delete" ? "삭제" : "퇴출";
+    const isPenaltyReset = source === "penaltyReset";
+    const actionLabel = source === "delete" ? "삭제" : (isPenaltyReset ? "벌점 초기화" : "퇴출");
     const val = document.getElementById("expelPinInput").value.trim();
     if (!state.masterPin) {
       errEl.textContent = "관리자 비밀번호가 설정되어 있지 않아요.";
@@ -6015,6 +6376,28 @@
     }
 
     const confirmBtn = document.getElementById("confirmExpelBtn");
+    if (isPenaltyReset) {
+      // 🧹 벌점 초기화: penaltyResetAt 저장 → 초기화 시각까지 정산된 주차 벌점은 다시 계산되지 않는다
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "초기화하는 중…";
+      const resetTargetId = member.id;
+      try {
+        const existing = state.members[resetTargetId] || member;
+        const updated = { ...existing, penaltyResetAt: Date.now() };
+        state.members[resetTargetId] = updated;
+        await fbRequest(`/members/${encodeURIComponent(resetTargetId)}`, "PUT", updated);
+        pendingExpelMember = null;
+        document.getElementById("expelModal").classList.remove("open");
+        render();
+      } catch (e) {
+        console.error(e);
+        errEl.textContent = `${actionLabel} 처리 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.`;
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = `${actionLabel} 확정`;
+        await syncFromServer();
+      }
+      return;
+    }
     confirmBtn.disabled = true;
     confirmBtn.textContent = "지우는 중…";
     const targetId = member.id;
@@ -6207,6 +6590,155 @@
   document.getElementById("vacationStart").addEventListener("input", updateVacationFieldUI);
   document.getElementById("vacationEnd").addEventListener("input", updateVacationFieldUI);
 
+  // --- ⏸ v13: 벌점 홀드 설정 Modal (관리자 전용) ---
+  let penaltyHoldEditMemberId = null;
+
+  function updatePenaltyHoldFieldUI() {
+    const toggle = document.getElementById("penaltyHoldToggle");
+    const datesEl = document.getElementById("penaltyHoldDates");
+    const goalRow = document.getElementById("penaltyHoldGoalRow");
+    const previewEl = document.getElementById("penaltyHoldPreview");
+    if (!toggle || !datesEl || !goalRow || !previewEl) return;
+    const on = toggle.checked;
+    datesEl.style.display = on ? "flex" : "none";
+    goalRow.style.display = on ? "flex" : "none";
+    previewEl.classList.remove("err");
+    if (!on) {
+      previewEl.textContent = "홀드 꺼짐 · 벌점 홀드 기간 없음";
+      return;
+    }
+    const start = document.getElementById("penaltyHoldStart").value;
+    const end = document.getElementById("penaltyHoldEnd").value;
+    const goalVal = document.getElementById("penaltyHoldGoal").value;
+    const goalText = goalVal ? ` · 주 ${goalVal}회 목표` : "";
+    if (!DATE_STR_RE.test(start)) {
+      previewEl.textContent = "시작일을 선택해 주세요.";
+      previewEl.classList.add("err");
+    } else if (end && !DATE_STR_RE.test(end)) {
+      previewEl.textContent = "종료일을 다시 선택해 주세요.";
+      previewEl.classList.add("err");
+    } else if (end && end < start) {
+      previewEl.textContent = "종료일이 시작일보다 빨라요.";
+      previewEl.classList.add("err");
+    } else if (!end) {
+      previewEl.textContent = `${formatShortDate(start)}~ · 해제할 때까지 계속${goalText}`;
+    } else {
+      const days = Math.round((parseLocalDate(end) - parseLocalDate(start)) / 86400000) + 1;
+      previewEl.textContent = `${formatShortDate(start)}~${formatShortDate(end)} · ${days}일${goalText}`;
+    }
+  }
+
+  function openPenaltyHoldModal(member) {
+    if (!member || !isMasterUnlocked()) return;
+    const hold = getPenaltyHoldRange(member);
+    penaltyHoldEditMemberId = member.id;
+    document.getElementById("penaltyHoldModalTitle").textContent = `⏸ ${member.emoji || "🥒"} ${member.name} · 벌점 홀드`;
+    document.getElementById("penaltyHoldToggle").checked = Boolean(hold);
+    document.getElementById("penaltyHoldStart").value = hold ? hold.start : "";
+    document.getElementById("penaltyHoldEnd").value = hold ? (hold.end || "") : "";
+    document.getElementById("penaltyHoldGoal").value = hold && hold.goal ? String(hold.goal) : "";
+    document.getElementById("penaltyHoldErr").textContent = "";
+    updatePenaltyHoldFieldUI();
+    document.getElementById("penaltyHoldModal").classList.add("open");
+  }
+
+  function closePenaltyHoldModal() {
+    document.getElementById("penaltyHoldModal").classList.remove("open");
+    penaltyHoldEditMemberId = null;
+  }
+
+  document.getElementById("penaltyHoldToggle").addEventListener("change", () => {
+    const toggle = document.getElementById("penaltyHoldToggle");
+    const startEl = document.getElementById("penaltyHoldStart");
+    const endEl = document.getElementById("penaltyHoldEnd");
+    const goalEl = document.getElementById("penaltyHoldGoal");
+    if (toggle.checked) {
+      // 처음 켰을 때 기간이 비어 있으면 오늘부터 7일을 기본으로 채워 준다
+      if (!startEl.value) {
+        const today = new Date();
+        startEl.value = formatDate(today);
+        endEl.value = formatDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 6));
+      }
+    } else {
+      startEl.value = "";
+      endEl.value = "";
+      goalEl.value = "";
+    }
+    updatePenaltyHoldFieldUI();
+  });
+  document.getElementById("penaltyHoldStart").addEventListener("change", updatePenaltyHoldFieldUI);
+  document.getElementById("penaltyHoldEnd").addEventListener("change", updatePenaltyHoldFieldUI);
+  document.getElementById("penaltyHoldGoal").addEventListener("change", updatePenaltyHoldFieldUI);
+  document.getElementById("penaltyHoldStart").addEventListener("input", updatePenaltyHoldFieldUI);
+  document.getElementById("penaltyHoldEnd").addEventListener("input", updatePenaltyHoldFieldUI);
+  document.getElementById("cancelPenaltyHoldBtn").addEventListener("click", closePenaltyHoldModal);
+  document.getElementById("penaltyHoldModal").addEventListener("click", (e) => {
+    if (e.target.id === "penaltyHoldModal") closePenaltyHoldModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.getElementById("penaltyHoldModal").classList.contains("open")) {
+      closePenaltyHoldModal();
+    }
+  });
+
+  document.getElementById("savePenaltyHoldBtn").addEventListener("click", async () => {
+    const errEl = document.getElementById("penaltyHoldErr");
+    errEl.textContent = "";
+    if (!isMasterUnlocked()) {
+      errEl.textContent = "관리자만 벌점 홀드를 설정할 수 있어요.";
+      return;
+    }
+    const memberId = penaltyHoldEditMemberId;
+    const member = memberId ? state.members[memberId] : null;
+    if (!member) {
+      errEl.textContent = "멤버를 찾을 수 없어요.";
+      return;
+    }
+    const on = document.getElementById("penaltyHoldToggle").checked;
+    const start = document.getElementById("penaltyHoldStart").value;
+    const end = document.getElementById("penaltyHoldEnd").value;
+    const goalVal = document.getElementById("penaltyHoldGoal").value;
+    if (on) {
+      if (!DATE_STR_RE.test(start)) {
+        errEl.textContent = "홀드 시작일을 선택해 주세요.";
+        document.getElementById("penaltyHoldStart").focus();
+        return;
+      }
+      if (end && !DATE_STR_RE.test(end)) {
+        errEl.textContent = "홀드 종료일을 다시 선택해 주세요.";
+        document.getElementById("penaltyHoldEnd").focus();
+        return;
+      }
+      if (end && end < start) {
+        errEl.textContent = "종료일이 시작일보다 빠를 수 없어요.";
+        document.getElementById("penaltyHoldEnd").focus();
+        return;
+      }
+    }
+    const updated = { ...member };
+    if (on) {
+      updated.penaltyHoldStart = start;
+      updated.penaltyHoldEnd = DATE_STR_RE.test(end) ? end : "";
+      const g = Number(goalVal);
+      if (Number.isInteger(g) && g >= 1 && g <= 7) updated.penaltyHoldGoal = g;
+      else delete updated.penaltyHoldGoal;
+    } else {
+      delete updated.penaltyHoldStart;
+      delete updated.penaltyHoldEnd;
+      delete updated.penaltyHoldGoal;
+    }
+    state.members[memberId] = updated;
+    closePenaltyHoldModal();
+    render();
+    try {
+      await fbRequest(`/members/${encodeURIComponent(memberId)}`, "PUT", updated);
+    } catch (e) {
+      console.error(e);
+      await syncFromServer();
+      alert("벌점 홀드 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  });
+
   function openMemberModal(member) {
     editingMemberId = member ? member.id : null;
     document.getElementById("memberModalTitle").textContent = member ? "목표 및 멤버 수정" : "새 멤버 추가";
@@ -6352,7 +6884,9 @@
 
     if (editingMemberId) {
       const existing = state.members[editingMemberId] || {};
+      // 기존 필드(벌점 초기화 penaltyResetAt · 벌점 홀드 penaltyHold* 포함)를 보존한다
       const updated = {
+        ...existing,
         id: editingMemberId,
         name,
         goal,
@@ -6364,6 +6898,9 @@
       if (vacOn) {
         updated.vacationStart = vacStart;
         updated.vacationEnd = DATE_STR_RE.test(vacEnd) ? vacEnd : "";
+      } else {
+        delete updated.vacationStart;
+        delete updated.vacationEnd;
       }
       state.members[editingMemberId] = updated;
       closeMemberModal();
@@ -6579,16 +7116,29 @@
     const mMonth = now.getMonth();
     const todayStr = getTodayStr();
 
-    // 관리자 회원관리 줄에 쓰는 설명문 (휴가 홀드 포함)
+    // 관리자 회원관리 줄에 쓰는 설명문 (휴가 홀드 · ⏸ 벌점 홀드 · 🧹 벌점 초기화 포함)
     const buildAdminMetaText = (member, pinText, warnings) => {
       const vac = getVacationRange(member);
       const statusWord = vac ? vacationStatusWord(vac, todayStr) : "";
       const vacText = vac
         ? ` · 🏖️ On vacation ${getVacationPeriodText(vac)}${statusWord ? " " + statusWord : ""}`
         : "";
+      const hold = getPenaltyHoldRange(member);
+      const holdWord = hold ? penaltyHoldStatusWord(hold, todayStr) : "";
+      const holdText = hold
+        ? ` · ⏸ 벌점 홀드 ${getPenaltyHoldPeriodText(hold)}${holdWord ? " " + holdWord : ""}${hold.goal ? ` · 주 ${hold.goal}회 목표` : ""}`
+        : "";
+      const resetAt = getPenaltyResetAt(member);
+      let resetText = "";
+      if (resetAt) {
+        const rd = new Date(resetAt);
+        resetText = ` · 🧹 초기화 ${rd.getMonth() + 1}.${rd.getDate()}`;
+      }
       return `주 ${member.target || 5}회 · ${pinText}`
         + (warnings > 0 ? ` · 경고 ${warnings}점` : "")
-        + vacText;
+        + vacText
+        + holdText
+        + resetText;
     };
 
     members.forEach((m) => {
@@ -6650,8 +7200,35 @@
       expelBtn.textContent = "🚨 퇴출";
       expelBtn.addEventListener("click", () => requestExpelMember(m));
 
+      // 🧹 v13: 벌점 초기화 (관리자 비번 재확인 모달)
+      const penaltyResetBtn = document.createElement("button");
+      penaltyResetBtn.type = "button";
+      penaltyResetBtn.className = "admin-btn-penalty";
+      penaltyResetBtn.textContent = "🧹 벌점 초기화";
+      penaltyResetBtn.title = "이번 달 누적 벌점을 0점으로 초기화 (관리자 비밀번호 재확인)";
+      penaltyResetBtn.addEventListener("click", () => requestPenaltyReset(m));
+
+      // ⏸ v13: 벌점 홀드 설정/해제
+      const holdBtn = document.createElement("button");
+      holdBtn.type = "button";
+      holdBtn.className = "admin-btn-penalty";
+      const holdInfo = getPenaltyHoldRange(m);
+      const holdToday = holdInfo ? isPenaltyHoldDay(holdInfo, todayStr) : false;
+      if (holdToday) {
+        holdBtn.classList.add("is-on");
+        holdBtn.textContent = "⏸ 홀드 중";
+      } else if (holdInfo && holdInfo.end && todayStr > holdInfo.end) {
+        holdBtn.textContent = "⏸ 홀드 종료";
+      } else {
+        holdBtn.textContent = holdInfo ? "⏸ 홀드 예정" : "⏸ 벌점 홀드";
+      }
+      holdBtn.title = "벌점 홀드(벌점 쌓임 멈춤) 기간·주간 목표 설정";
+      holdBtn.addEventListener("click", () => openPenaltyHoldModal(m));
+
       actions.appendChild(editBtn);
       actions.appendChild(resetBtn);
+      actions.appendChild(penaltyResetBtn);
+      actions.appendChild(holdBtn);
       actions.appendChild(expelBtn);
       row.appendChild(info);
       row.appendChild(actions);
