@@ -9018,7 +9018,7 @@
     const avatar = getAvatarState(memberId);
     const summary = getPreviewComboSummary(combo, memberId);
     // 레벨업 선물 전용(미보유 오이인형)은 구매·착용 대상에서 제외
-    const items = summary.active.filter((it) => !it.rewardOnly || isItemOwned(avatar, it));
+    const items = summary.active.filter((it) => (it.rewardOnly || it.eventGift) ? isItemOwned(avatar, it) : true);
     if (!items.length) {
       const lockedGift = summary.rewardLocked.find((it) => it.eventGift);
       if (lockedGift) showShopToast(`🎁 ${lockedGift.name}은 2026-12-31 새해 선물 팝업에서 받을 수 있는 한정 선물이에요!`);
@@ -9180,8 +9180,11 @@
     const line = document.createElement("div");
     line.className = "fit-line";
     const nUnowned = summary.unowned.length;
-    const locked = summary.rewardLocked && summary.rewardLocked.length
-      ? ` · 🎁 ${summary.rewardLocked[0].name}은 Lv.${summary.rewardLocked[0].unlockLevel} 선물 전용`
+    const lockedFirst = summary.rewardLocked && summary.rewardLocked.length ? summary.rewardLocked[0] : null;
+    const locked = lockedFirst
+      ? (lockedFirst.eventGift
+        ? ` · 🎁 ${lockedFirst.name} · 새해 선물 팝업 전용`
+        : ` · 🎁 ${lockedFirst.name}은 Lv.${lockedFirst.unlockLevel} 선물 전용`)
       : "";
     if (!member) {
       line.classList.add(summary.total > 0 ? "short" : "ok");
@@ -9189,7 +9192,9 @@
     } else if (summary.total === 0) {
       if (summary.rewardLocked.length && summary.active.length === summary.rewardLocked.length) {
         line.classList.add("short");
-        line.textContent = `필요 포인트 💰 0P · 🎁 ${summary.rewardLocked[0].name}은 Lv.${summary.rewardLocked[0].unlockLevel} 달성 선물 전용이라 아직 입을 수 없어요 (미리보기만)`;
+        line.textContent = summary.rewardLocked[0].eventGift
+          ? `필요 포인트 💰 0P · 🎁 ${summary.rewardLocked[0].name} · 2026-12-31 새해 선물 팝업에서만 받을 수 있어요 (미리보기만)`
+          : `필요 포인트 💰 0P · 🎁 ${summary.rewardLocked[0].name}은 Lv.${summary.rewardLocked[0].unlockLevel} 달성 선물 전용이라 아직 입을 수 없어요 (미리보기만)`;
       } else {
         line.classList.add("ok");
         line.textContent = `필요 포인트 💰 0P · 모두 가진 아이템이라 바로 입을 수 있어요 ✅ (잔액 ${pts.balance}P)${locked}`;
@@ -9231,7 +9236,9 @@
         });
       } else if (summary.active.length && summary.rewardLocked.length === summary.active.length) {
         buyBtn.disabled = true;
-        buyBtn.textContent = `🎁 Lv.${summary.rewardLocked[0].unlockLevel} 달성 선물 (미리보기만)`;
+        buyBtn.textContent = summary.rewardLocked[0].eventGift
+          ? "🎁 새해 선물 팝업 전용 (미리보기만)"
+          : `🎁 Lv.${summary.rewardLocked[0].unlockLevel} 달성 선물 (미리보기만)`;
       } else {
         buyBtn.textContent = "✨ 이 코디 입기";
         buyBtn.addEventListener("click", (e) => {
