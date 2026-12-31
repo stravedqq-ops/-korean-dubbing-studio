@@ -3842,7 +3842,7 @@
     left: 50%;
     bottom: calc(22px + env(safe-area-inset-bottom));
     transform: translate(-50%, 12px);
-    z-index: 120;
+    z-index: 10050;
     max-width: calc(100vw - 32px);
     padding: 10px 16px;
     border-radius: 14px;
@@ -3904,6 +3904,134 @@
     padding: 4px 10px; border-radius: 999px; border: 1.5px solid #e5a23c;
     background: #fff; color: #8a5300; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
+
+  /* ============================================================
+     🎁 v10 (2026-12-31): 새해 선물 배너 · 선물 팝업 · 한복 드레스 · 2027 영어왕 배경
+     ============================================================ */
+  .ny-gift-banner {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 10px 12px; border-radius: 16px;
+    background: linear-gradient(120deg, #1a2a6c 0%, #3b2a8c 45%, #b83a6e 100%);
+    border: 2px solid #ffd257;
+    box-shadow: 0 6px 18px rgba(24, 26, 78, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: #fff7dc; font-size: 12.5px; font-weight: 800; line-height: 1.45; text-align: center;
+    word-break: keep-all;
+  }
+  .ny-gift-banner .ny-gift-banner-txt { flex: 1 1 200px; min-width: 0; }
+  .ny-gift-banner .ny-gift-banner-txt b { color: #ffe27a; }
+  .ny-gift-banner button {
+    flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
+    border: 1.5px solid #ffe27a; background: linear-gradient(135deg, #ffe27a 0%, #ffb84d 100%);
+    color: #4a2600; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(255, 170, 40, 0.45);
+  }
+  .ny-gift-banner button:active { transform: scale(0.97); }
+
+  /* 🎁 선물 팝업 모달 */
+  .gift-backdrop {
+    position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto;
+    background: radial-gradient(circle at 50% 34%, rgba(72, 40, 120, 0.55) 0%, rgba(14, 16, 46, 0.82) 100%);
+  }
+  .gift-backdrop.open { display: flex; }
+  .gift-card {
+    position: relative; width: 100%; max-width: 372px; margin: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 18px 16px 15px; border-radius: 26px;
+    background: linear-gradient(168deg, #fffdf5 0%, #fff1d6 48%, #ffe1ee 100%);
+    border: 2.5px solid #ffc94d;
+    box-shadow: 0 0 0 6px rgba(255, 214, 120, 0.30), 0 22px 60px rgba(12, 10, 40, 0.55);
+    overflow: hidden;
+    animation: lvPop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .gift-card.is-claimed { border-color: #8fd4a6; box-shadow: 0 0 0 6px rgba(143, 212, 166, 0.25), 0 22px 60px rgba(12, 10, 40, 0.5); }
+  .gift-close {
+    position: absolute; top: 9px; right: 10px; z-index: 4;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid #e7d5ba; background: rgba(255, 255, 255, 0.92); color: #8a7a60;
+    font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  .gift-sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .gift-sparkles span {
+    position: absolute; top: -12px; font-size: var(--s, 12px); opacity: 0.9;
+    animation: giftFall var(--d, 3.4s) linear var(--delay, 0s) infinite;
+  }
+  @keyframes giftFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+    12% { opacity: 1; }
+    100% { transform: translateY(460px) rotate(300deg); opacity: 0; }
+  }
+  .gift-top-badge {
+    position: relative; z-index: 2;
+    padding: 4px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, #1a2a6c 0%, #4b2f9c 100%);
+    border: 1.5px solid #ffd257; color: #ffe27a;
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.01em;
+  }
+  .gift-title {
+    position: relative; z-index: 2; margin: 2px 0 0; text-align: center;
+    font-size: 19px; font-weight: 900; color: #5a2a00; letter-spacing: -0.02em; line-height: 1.25;
+  }
+  .gift-msg {
+    position: relative; z-index: 2; margin: 0; text-align: center;
+    font-size: 12.5px; font-weight: 800; color: #8a5a12; line-height: 1.5; word-break: keep-all;
+  }
+  .gift-preview-row {
+    position: relative; z-index: 2; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px;
+  }
+  .gift-preview-tile {
+    margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 7px 6px 6px; border-radius: 16px;
+    background: linear-gradient(165deg, #fff9ec 0%, #ffe9d6 100%);
+    border: 1.5px solid #f3cd7d;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  }
+  .gift-preview-tile.is-bg { background: linear-gradient(165deg, #202a6e 0%, #3d2a7e 100%); border-color: #6c5bd4; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12); }
+  .gift-minime {
+    width: 100%; aspect-ratio: 1 / 1; max-width: 148px;
+    border-radius: 12px; overflow: hidden; position: relative;
+    background: radial-gradient(circle at 50% 40%, #fff6dc 0%, #ffe2ec 100%);
+  }
+  .gift-preview-tile.is-bg .gift-minime { background: #14183c; }
+  .gift-minime .minime-stack { width: 100%; height: 100%; }
+  .gift-preview-tile figcaption {
+    font-size: 11px; font-weight: 900; color: #7a3d00; text-align: center; line-height: 1.25;
+  }
+  .gift-preview-tile.is-bg figcaption { color: #ffe27a; }
+  .gift-preview-tile figcaption small { display: block; font-size: 9px; font-weight: 800; opacity: 0.82; }
+  .gift-preview-note {
+    position: relative; z-index: 2; font-size: 10.5px; font-weight: 800; color: #9a6a1e; text-align: center; line-height: 1.4; word-break: keep-all;
+  }
+  .gift-actions { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .gift-btn {
+    width: 100%; padding: 11px 10px; border-radius: 13px;
+    font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; line-height: 1.2;
+    border: 1.5px solid transparent;
+  }
+  .gift-btn:active { transform: scale(0.98); }
+  .gift-btn.primary { background: #2f6f4e; color: #fff; box-shadow: 0 3px 10px rgba(47, 111, 78, 0.3); }
+  .gift-btn.gold { background: linear-gradient(135deg, #ffe27a 0%, #ffb84d 100%); color: #5a2a00; border-color: #e5a23c; box-shadow: 0 3px 10px rgba(229, 162, 60, 0.35); }
+  .gift-btn.ghost { background: #fff; color: #24624a; border-color: #a9d4bd; }
+  .gift-btn:disabled { background: #e9e2d4; color: #9a8d78; border-color: #ddd3c0; box-shadow: none; cursor: default; }
+  .gift-note { position: relative; z-index: 2; font-size: 9.5px; font-weight: 700; color: #a08a66; text-align: center; line-height: 1.4; word-break: keep-all; }
+  .gift-preview-select {
+    position: relative; z-index: 2; width: 100%; padding: 6px 8px; border-radius: 10px;
+    border: 1.5px solid #e5bf6c; background: #fff8e6; color: #7a4a00; font-size: 11.5px; font-weight: 800; font-family: inherit;
+  }
+  #giftLoginModal { z-index: 46; }
+  .gift-login-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* 상점·옷장: 이벤트 선물 아이템 */
+  .shop-item.is-gift { border-color: #f0c75a; background: linear-gradient(170deg, #fffdf5 0%, #fff4d8 100%); }
+  .shop-item-badge.gift {
+    left: 5px; right: auto;
+    background: linear-gradient(135deg, #8a4bff 0%, #d63a8c 100%);
+    color: #fff; box-shadow: 0 1px 4px rgba(80, 30, 140, 0.35);
+  }
+  .shop-item-price.gift { color: #8a3ab0; }
+  .shop-item-btn.gift { background: linear-gradient(135deg, #ffe27a 0%, #ffb84d 100%); color: #5a2a00; border-color: #e5a23c; }
+  .shop-item-btn.gift-locked { background: #f1ecff; color: #7c5aae; border-color: #d6c6f5; cursor: default; }
 </style>
 </head>
 <body>
@@ -3929,6 +4057,7 @@
     <div class="header-right">
       <div class="header-actions">
         <button class="btn-master" id="masterBtn" type="button">👑 관리자</button>
+        <button class="btn-master" id="giftPopupPreviewBtn" type="button" style="display:none;" title="관리자 전용: 조원 화면에 뜨는 새해 선물 팝업을 미리 봐요">🎁 선물 팝업 미리보기</button>
         <button class="btn-primary" id="addMemberBtn" type="button">+ 멤버 추가</button>
       </div>
       <section class="stats-grid" aria-label="스터디 요약">
@@ -3957,6 +4086,9 @@
     </button>
     <div class="carol-toast" id="carolToast" role="status" aria-live="polite"></div>
   </header>
+
+  <!-- 🎁 v10: 2026-12-31 KST 하루 한정 새해 선물 배너 (날짜가 지나면 render()가 숨김) -->
+  <div class="ny-gift-banner" id="newYearGiftBanner" style="display:none;"></div>
 
   <!-- Main Mode Tabs -->
   <nav class="main-nav-tabs" id="mainNavTabs" aria-label="메뉴 전환">
@@ -4587,6 +4719,43 @@
     <div class="lvup-rewards" id="levelUpRewards"></div>
     <button type="button" class="lvup-claim-btn" id="levelUpClaimBtn">선물 받기 ✨</button>
     <div class="lvup-note" id="levelUpNote"></div>
+  </div>
+</div>
+
+<!-- 🎁 v10: 2026-12-31 새해 선물 팝업 -->
+<div class="gift-backdrop" id="giftPopupOverlay" aria-hidden="true">
+  <div class="gift-card" id="giftPopupCard" role="dialog" aria-modal="true" aria-labelledby="giftPopupTitle">
+    <div class="gift-sparkles" id="giftPopupSparkles" aria-hidden="true"></div>
+    <button type="button" class="gift-close" id="giftPopupCloseBtn" aria-label="닫기">✕</button>
+    <div class="gift-top-badge" id="giftPopupBadge">🎁 2026 마지막 날 깜짝 선물</div>
+    <h2 class="gift-title" id="giftPopupTitle">2027 새해 선물이 도착했어요!</h2>
+    <p class="gift-msg" id="giftPopupMsg">2026년 한 해 함께해 줘서 고마워요!<br>2027년에도 영어왕 가보자고~ 🎁</p>
+    <select class="gift-preview-select" id="giftPreviewMemberSel" aria-label="미리보기할 조원 선택" style="display:none;"></select>
+    <div class="gift-preview-row">
+      <figure class="gift-preview-tile">
+        <div class="gift-minime" id="giftPreviewHanbok"></div>
+        <figcaption>새해 한복 드레스<small>금박 · 노리개 · 새해 한정</small></figcaption>
+      </figure>
+      <figure class="gift-preview-tile is-bg">
+        <div class="gift-minime" id="giftPreviewBg"></div>
+        <figcaption>2027 영어왕 배경<small>일출 · 불꽃놀이 · 왕관</small></figcaption>
+      </figure>
+    </div>
+    <div class="gift-preview-note" id="giftPreviewNote"></div>
+    <div class="gift-actions" id="giftActions"></div>
+    <div class="gift-note" id="giftPopupFoot"></div>
+  </div>
+</div>
+
+<!-- 🎁 v10: 선물 로그인 안내 모달 (미로그인 방문자용 멤버 선택) -->
+<div class="modal-backdrop" id="giftLoginModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="giftLoginTitle">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <h3 id="giftLoginTitle" style="margin:0;">🎁 새해 선물 받으러 로그인</h3>
+      <button class="btn-ghost" id="giftLoginCloseBtn" type="button" style="padding:5px 10px;">✕</button>
+    </div>
+    <p class="modal-desc">내 이름을 누르고 4자리 비번을 입력하면, <b>새해 한복 드레스 + 2027 영어왕 배경</b> 선물 팝업이 바로 떠요!</p>
+    <div class="gift-login-members" id="giftLoginMemberList"></div>
   </div>
 </div>
 
@@ -5612,6 +5781,9 @@
     const masterBtn = document.getElementById("masterBtn");
     masterBtn.classList.toggle("active", masterOn);
     masterBtn.textContent = masterOn ? "👑 관리자 ON" : "👑 관리자";
+    const giftPrevBtn = document.getElementById("giftPopupPreviewBtn");
+    if (giftPrevBtn) giftPrevBtn.style.display = masterOn ? "inline-flex" : "none";
+    if (typeof renderNewYearGiftBanner === "function") renderNewYearGiftBanner();
 
     const navTabsEl = document.getElementById("mainNavTabs");
     const navAdminBtn = document.getElementById("navAdminMembersBtn");
@@ -5999,6 +6171,8 @@
     if (mainMode === "shop") renderShop();
     // 🎉 로그인한 본인에게 아직 받지 않은 레벨업 선물이 있으면 세션당 1번 축하 화면을 띄운다
     if (typeof maybeShowLevelUp === "function") maybeShowLevelUp();
+    // 🎁 v10: 2026-12-31 KST 에 로그인한 조원이 아직 새해 선물을 안 받았으면 선물 팝업을 띄운다
+    if (typeof maybeShowGiftPopup === "function") maybeShowGiftPopup();
   }
 
   // PIN Gate
@@ -8171,7 +8345,10 @@
     { id: "bg_cozy_bedroom", cat: "bg", name: "포근한 다락방", price: 70, addedAt: "2026-12-29" },
     { id: "bg_amusement_park", cat: "bg", name: "놀이공원 야간", price: 95, addedAt: "2026-12-29" },
     { id: "bg_snow_cabin", cat: "bg", name: "눈 내리는 숲 오두막", price: 80, addedAt: "2026-12-29" },
-    { id: "bg_sunflower_field", cat: "bg", name: "해바라기 들판", price: 65, addedAt: "2026-12-29" }
+    { id: "bg_sunflower_field", cat: "bg", name: "해바라기 들판", price: 65, addedAt: "2026-12-29" },
+    // 🎁 2026-12-31 새해 선물 한정 2종 (v10) — 포인트 구매 불가 · 12/31 KST 팝업에서 무료 수령
+    { id: "outfit_ny2027_hanbok", cat: "outfit", name: "새해 한복 드레스", price: 0, eventGift: "ny2027_eve" },
+    { id: "bg_ny2027_english_king", cat: "bg", name: "2027 영어왕 배경", price: 0, eventGift: "ny2027_eve" }
   ];
   /* ---------- 🎨 머리색 팔레트 (v8 · 클라이언트 캔버스 리컬러, 12색) ---------- */
   // ramp = [그림자, 중간, 하이라이트]. hc_brown 은 리컬러 없음(= 각 헤어 에셋 원래 색).
@@ -8220,7 +8397,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v9-wardrobe-bg-hide";   // 2026-12-29 v9: 내 옷장 · 신규 배경 8종 · 미니미 숨기기 에셋 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v10-ny2027-gift";   // 2026-12-31 v10: 새해 선물 한복 드레스 · 2027 영어왕 배경 에셋 캐시 버스팅
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -8552,11 +8729,16 @@
     if (Array.isArray(ownedRaw)) owned = ownedRaw.slice();
     else if (ownedRaw && typeof ownedRaw === "object") owned = Object.values(ownedRaw);
     owned = owned.filter((id, idx, arr) => typeof id === "string" && SHOP_ITEM_BY_ID[id] && arr.indexOf(id) === idx);
+    // 🎁 v10: 선물 수령 기록 (예: giftsClaimed.ny2027_eve = { at: ISO }) — 없으면 빈 객체
+    const gcRaw = raw.giftsClaimed && typeof raw.giftsClaimed === "object" ? raw.giftsClaimed : {};
+    const giftsClaimed = {};
+    Object.keys(gcRaw).forEach((k) => { if (gcRaw[k]) giftsClaimed[k] = gcRaw[k]; });
     return {
       spent: Math.max(0, Number(raw.spent) || 0),
       owned: owned,
       equipped: equipped,
       levelBonusClaimed: Math.max(1, Math.floor(Number(raw.levelBonusClaimed) || 1)),
+      giftsClaimed: giftsClaimed,
       updatedAt: Number(raw.updatedAt) || 0
     };
   }
@@ -8566,6 +8748,8 @@
     const inOwned = Boolean(avatar && avatar.owned.indexOf(item.id) !== -1);
     // 레벨업 선물 전용 아이템(오이인형)은 무료가 아니라 '받은 사람만' 보유
     if (item.rewardOnly) return inOwned;
+    // 🎁 v10: 이벤트 선물 한정 아이템(새해 한복 드레스·2027 영어왕 배경)도 받은 사람만 보유 (price 0 이어도 기본 무료 아님)
+    if (item.eventGift) return inOwned;
     if (item.price === 0) return true;
     return inOwned;
   }
@@ -8676,8 +8860,8 @@
     const active = getActivePreviewItems(combo, memberId);
     const avatar = memberId ? getAvatarState(memberId) : null;
     const unownedAll = active.filter((it) => !isItemOwned(avatar, it));
-    const rewardLocked = unownedAll.filter((it) => it.rewardOnly);
-    const unowned = unownedAll.filter((it) => !it.rewardOnly);
+    const rewardLocked = unownedAll.filter((it) => it.rewardOnly || it.eventGift);
+    const unowned = unownedAll.filter((it) => !it.rewardOnly && !it.eventGift);
     const total = unowned.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
     return { active: active, unowned: unowned, rewardLocked: rewardLocked, total: total };
   }
@@ -8725,6 +8909,7 @@
       levelBonusClaimed: Math.max(1, Math.floor(Number(avatar.levelBonusClaimed) || 1)),
       updatedAt: avatar.updatedAt
     };
+    if (avatar.giftsClaimed && Object.keys(avatar.giftsClaimed).length) payload.giftsClaimed = avatar.giftsClaimed;   // 🎁 v10 선물 수령 기록 보존
     state.avatars[memberId] = payload;
     try {
       await fbRequest(`/avatars/${encodeURIComponent(memberId)}`, "PUT", payload);
@@ -8753,6 +8938,10 @@
       }
       return;
     }
+    if (item.eventGift && !isItemOwned(avatar, item)) {
+      showShopToast(`🎁 ${item.name}은 2026-12-31 새해 선물 팝업에서만 받을 수 있는 한정 선물이에요!`);
+      return;
+    }
     if (isItemOwned(avatar, item)) {
       await handleEquipItem(memberId, item);
       return;
@@ -8771,6 +8960,7 @@
       owned: avatar.owned.concat([item.id]),
       equipped: nextEquipped,
       levelBonusClaimed: avatar.levelBonusClaimed,
+      giftsClaimed: avatar.giftsClaimed,
       updatedAt: Date.now()
     };
     state.avatars[memberId] = next;
@@ -8803,6 +8993,7 @@
       owned: avatar.owned,
       equipped: nextEquipped,
       levelBonusClaimed: avatar.levelBonusClaimed,
+      giftsClaimed: avatar.giftsClaimed,
       updatedAt: Date.now()
     };
     state.avatars[memberId] = next;
@@ -8829,7 +9020,9 @@
     // 레벨업 선물 전용(미보유 오이인형)은 구매·착용 대상에서 제외
     const items = summary.active.filter((it) => !it.rewardOnly || isItemOwned(avatar, it));
     if (!items.length) {
-      if (summary.rewardLocked.length) showShopToast(`🎁 ${summary.rewardLocked[0].name}은 Lv.${summary.rewardLocked[0].unlockLevel} 달성 선물이라 아직 입을 수 없어요!`);
+      const lockedGift = summary.rewardLocked.find((it) => it.eventGift);
+      if (lockedGift) showShopToast(`🎁 ${lockedGift.name}은 2026-12-31 새해 선물 팝업에서 받을 수 있는 한정 선물이에요!`);
+      else if (summary.rewardLocked.length) showShopToast(`🎁 ${summary.rewardLocked[0].name}은 Lv.${summary.rewardLocked[0].unlockLevel} 달성 선물이라 아직 입을 수 없어요!`);
       return;
     }
     const pts = computeMemberPoints(member);
@@ -8845,6 +9038,7 @@
       owned: avatar.owned.concat(summary.unowned.map((it) => it.id)),
       equipped: nextEquipped,
       levelBonusClaimed: avatar.levelBonusClaimed,
+      giftsClaimed: avatar.giftsClaimed,
       updatedAt: Date.now()
     };
     state.avatars[memberId] = next;
@@ -9365,6 +9559,8 @@
   function closeLevelUpOverlay() {
     const ov = document.getElementById("levelUpOverlay");
     if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+    // 🎁 v10: 레벨업 축하 창이 닫히면, 아직 안 받은 새해 선물 팝업이 이어서 뜬다
+    if (typeof maybeShowGiftPopup === "function") setTimeout(() => { maybeShowGiftPopup(); }, 260);
   }
 
   async function claimLevelUpReward() {
@@ -9401,6 +9597,7 @@
       owned: owned,
       equipped: Object.assign({}, avatar.equipped),
       levelBonusClaimed: newLv,
+      giftsClaimed: avatar.giftsClaimed,
       updatedAt: Date.now()
     };
     ctx.claimed = true;
@@ -9443,6 +9640,315 @@
     if (!force && sessionStorage.getItem(key) === "1") return false;
     sessionStorage.setItem(key, "1");
     return openLevelUpOverlay(member, pts);
+  }
+
+  /* ============================================================
+     🎁 v10 (2026-12-31 KST 하루 한정): 새해 선물 팝업 — 새해 한복 드레스 · 2027 영어왕 배경
+     - 대상: 2026-12-31 00:00:00 ~ 23:59:59 KST (기기 타임존과 무관하게 KST 날짜 판별)
+     - 로그인한 조원이 아직 안 받았으면(giftsClaimed.ny2027_eve 없음) 접속/로그인 직후 팝업 자동 표시
+     - [🎁 선물 받기] / [🎁 받기 + 바로 입기] → /avatars/{memberId} 의 owned 두 아이템 추가 + giftsClaimed.ny2027_eve 저장
+       (기존 spent·owned·equipped·levelBonusClaimed 는 절대 덮어쓰지 않고 병합)
+     - 2027-01-01 KST 부터는 팝업·배너가 자동으로 뜨지 않으며, 받은 아이템은 옷장에서 영구 보관·착용
+     ============================================================ */
+  const GIFT_EVENT_ID = "ny2027_eve";
+  const GIFT_EVENT_DATE_KST = "2026-12-31";
+  const GIFT_EVENT_ITEMS = ["outfit_ny2027_hanbok", "bg_ny2027_english_king"];
+  const GIFT_EVENT_LOOK = { outfit: "outfit_ny2027_hanbok", bg: "bg_ny2027_english_king" };
+
+  function getKstDateStr(nowMs) {
+    const d = new Date(nowMs == null ? Date.now() : nowMs);
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+      const o = {};
+      parts.forEach((p) => { o[p.type] = p.value; });
+      if (o.year && o.month && o.day) return `${o.year}-${o.month}-${o.day}`;
+    } catch (e) {}
+    const k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    return `${k.getUTCFullYear()}-${String(k.getUTCMonth() + 1).padStart(2, "0")}-${String(k.getUTCDate()).padStart(2, "0")}`;
+  }
+  function isGiftEventDayKST(nowMs) { return getKstDateStr(nowMs) === GIFT_EVENT_DATE_KST; }
+  function hasGiftClaimed(memberId, eventId) {
+    if (!memberId) return false;
+    const a = getAvatarState(memberId);
+    const gc = a.giftsClaimed || {};
+    return Boolean(gc[eventId || GIFT_EVENT_ID]);
+  }
+  function getGiftItems() { return GIFT_EVENT_ITEMS.map((id) => SHOP_ITEM_BY_ID[id]).filter(Boolean); }
+
+  let giftPopupContext = null;   // { mode, memberId, previewMemberId, claimed, saving }
+
+  /* ---------- 🎁 선물 로그인 안내 모달 (미로그인 방문자용) ---------- */
+  function openGiftLoginModal() {
+    const list = document.getElementById("giftLoginMemberList");
+    const modal = document.getElementById("giftLoginModal");
+    if (!list || !modal) return;
+    list.textContent = "";
+    getMembersList().forEach((mem) => {
+      const b = buildMemberLoginButton(mem, () => {
+        sessionStorage.setItem("study:currentMemberId", mem.id);
+        closeGiftLoginModal();
+        render();
+        if (typeof updateQuizAuthUI === "function") updateQuizAuthUI();
+        maybeShowGiftPopup(true);
+      });
+      list.appendChild(b);
+    });
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+  }
+  function closeGiftLoginModal() {
+    const modal = document.getElementById("giftLoginModal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  /* ---------- 🎁 상단 배너 (2026-12-31 KST 에만) ---------- */
+  function renderNewYearGiftBanner() {
+    const el = document.getElementById("newYearGiftBanner");
+    if (!el) return;
+    el.textContent = "";
+    if (!isGiftEventDayKST()) { el.style.display = "none"; return; }
+    const lm = getLoggedInMember();
+    if (lm && hasGiftClaimed(lm.id)) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    const txt = document.createElement("div");
+    txt.className = "ny-gift-banner-txt";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (lm) {
+      txt.innerHTML = `🎁 <b>${escapeHtml((lm.emoji || "🥒") + " " + lm.name)}</b> 님, 아직 새해 선물을 안 받았어요! <b>새해 한복 드레스</b> + <b>2027 영어왕 배경</b> 무료로 받기`;
+      btn.textContent = "🎁 선물 받기";
+      btn.addEventListener("click", () => { openGiftPopup({ mode: "claim" }); });
+    } else {
+      txt.innerHTML = `🎁 2026 마지막 날 깜짝 선물 도착! 로그인하면 <b>새해 한복 드레스</b> + <b>2027 영어왕 배경</b>을 무료로 드려요`;
+      btn.textContent = "로그인";
+      btn.addEventListener("click", () => openGiftLoginModal());
+    }
+    el.appendChild(txt);
+    el.appendChild(btn);
+  }
+
+  /* ---------- 🎁 선물 팝업 ---------- */
+  function buildGiftSparkles() {
+    const box = document.getElementById("giftPopupSparkles");
+    if (!box) return;
+    box.textContent = "";
+    const icons = ["✦", "✧", "⭐", "🎉", "✨", "🎊", "💛"];
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement("span");
+      sp.textContent = icons[i % icons.length];
+      sp.style.left = ((i * 37 + 5) % 96) + "%";
+      sp.style.setProperty("--s", (9 + (i % 4) * 3) + "px");
+      sp.style.setProperty("--d", (2.8 + (i % 5) * 0.5) + "s");
+      sp.style.setProperty("--delay", ((i * 0.37) % 3).toFixed(2) + "s");
+      box.appendChild(sp);
+    }
+  }
+
+  function getGiftPreviewEquipped(member, withBg) {
+    const base = member ? getAvatarState(member.id).equipped : SHOP_FREE_DEFAULT;
+    const eq = Object.assign({}, base, { outfit: GIFT_EVENT_LOOK.outfit });
+    if (withBg) eq.bg = GIFT_EVENT_LOOK.bg;
+    return eq;
+  }
+
+  function renderGiftPopupContent() {
+    const ctx = giftPopupContext;
+    if (!ctx) return;
+    const members = getMembersList();
+    const previewMember = ctx.mode === "preview"
+      ? (members.find((m) => m.id === ctx.previewMemberId) || (ctx.memberId ? members.find((m) => m.id === ctx.memberId) : null) || members[0] || null)
+      : (members.find((m) => m.id === ctx.memberId) || null);
+    const claimed = ctx.mode === "claim" && ctx.memberId ? hasGiftClaimed(ctx.memberId) : false;
+
+    const card = document.getElementById("giftPopupCard");
+    if (card) card.classList.toggle("is-claimed", Boolean(claimed));
+    const badge = document.getElementById("giftPopupBadge");
+    if (badge) badge.textContent = ctx.mode === "preview" ? "👑 관리자 미리보기" : "🎁 2026 마지막 날 깜짝 선물";
+    const titleEl = document.getElementById("giftPopupTitle");
+    if (titleEl) titleEl.textContent = claimed
+      ? "🎁 선물이 옷장에 쏙 들어왔어요!"
+      : (ctx.mode === "preview" ? "🎁 새해 선물 팝업 미리보기" : "2027 새해 선물이 도착했어요!");
+    const msgEl = document.getElementById("giftPopupMsg");
+    if (msgEl) msgEl.innerHTML = claimed
+      ? "2026년 한 해 함께해 줘서 고마워요!<br>받은 선물은 <b>🧥 내 옷장</b>에서 언제든 갈아입고 벗을 수 있어요."
+      : "2026년 한 해 함께해 줘서 고마워요!<br>2027년에도 영어왕 가보자고~ 🎁";
+
+    // 실제 미니미 레이어로 착용 미리보기 (두 타일)
+    const hanbokEl = document.getElementById("giftPreviewHanbok");
+    if (hanbokEl) renderMinime(hanbokEl, getGiftPreviewEquipped(previewMember, false), { transparentBg: true });
+    const bgEl = document.getElementById("giftPreviewBg");
+    if (bgEl) renderMinime(bgEl, getGiftPreviewEquipped(previewMember, true));
+
+    const note = document.getElementById("giftPreviewNote");
+    if (note) {
+      if (ctx.mode === "preview") {
+        note.textContent = previewMember
+          ? `${previewMember.emoji || "🥒"} ${previewMember.name} 님의 실제 미니미로 미리 보는 중 · 아래 버튼은 조원 화면에서만 동작해요 (미리보기에서는 지급되지 않아요)`
+          : "👑 관리자 미리보기 — 실제 조원이 로그인하면 아래 버튼으로 선물을 받을 수 있어요";
+      } else if (claimed) {
+        note.textContent = `${previewMember ? (previewMember.emoji || "🥒") + " " + previewMember.name + " 님 · " : ""}선물은 계정에 저장돼 2027년에도 🧥 내 옷장에서 영구히 보관돼요!`;
+      } else {
+        note.textContent = `${previewMember ? (previewMember.emoji || "🥒") + " " + previewMember.name + " 님 · " : ""}두 아이템 모두 2027년에도 🧥 내 옷장에서 언제든 갈아입을 수 있어요!`;
+      }
+    }
+
+    const actions = document.getElementById("giftActions");
+    if (actions) {
+      actions.textContent = "";
+      const mkBtn = (label, cls, handler) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "gift-btn " + cls;
+        b.textContent = label;
+        if (handler) b.addEventListener("click", handler);
+        actions.appendChild(b);
+        return b;
+      };
+      if (ctx.mode === "preview") {
+        mkBtn("🎁 선물 받기 (조원 화면)", "primary", null).disabled = true;
+        mkBtn("🎁 받기 + 바로 입기 (조원 화면)", "gold", null).disabled = true;
+        mkBtn("닫기", "ghost", closeGiftPopup);
+      } else if (claimed) {
+        mkBtn("🧥 내 옷장 보러 가기", "primary", () => {
+          closeGiftPopup();
+          setMainMode("shop");
+          openWardrobeTab();
+        });
+        mkBtn("확인", "ghost", closeGiftPopup);
+      } else {
+        mkBtn("🎁 선물 받기", "primary", () => { claimNewYearGift(false); });
+        mkBtn("🎁 받기 + 바로 입기", "gold", () => { claimNewYearGift(true); });
+      }
+    }
+    const foot = document.getElementById("giftPopupFoot");
+    if (foot) foot.textContent = ctx.mode === "preview" ? "관리자 미리보기 — 실제 조원 데이터에는 아무것도 저장되지 않아요" : "2026-12-31 한국 시간 하루 한정 선물 · 계정당 1번";
+  }
+
+  function openGiftPopup(opts) {
+    const o = opts || {};
+    const lm = getLoggedInMember();
+    const mode = o.mode === "preview" ? "preview" : "claim";
+    if (mode === "claim" && !lm) {
+      showShopToast("🔐 선물을 받으려면 본인 4자리 비번으로 로그인해 주세요!");
+      openGiftLoginModal();
+      return false;
+    }
+    const members = getMembersList();
+    const previewMemberId = mode === "preview"
+      ? (o.previewMemberId || (lm && lm.id) || (members[0] && members[0].id) || "")
+      : lm.id;
+    giftPopupContext = { mode: mode, memberId: lm ? lm.id : "", previewMemberId: previewMemberId, claimed: false, saving: false };
+
+    const sel = document.getElementById("giftPreviewMemberSel");
+    if (sel) {
+      sel.textContent = "";
+      if (mode === "preview") {
+        members.forEach((mem) => {
+          const op = document.createElement("option");
+          op.value = mem.id;
+          op.textContent = `${mem.emoji || "🥒"} ${mem.name} 미니미로 미리보기`;
+          if (mem.id === previewMemberId) op.selected = true;
+          sel.appendChild(op);
+        });
+        sel.style.display = "";
+      } else {
+        sel.style.display = "none";
+      }
+    }
+    buildGiftSparkles();
+    renderGiftPopupContent();
+    const ov = document.getElementById("giftPopupOverlay");
+    if (ov) { ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); }
+    return true;
+  }
+
+  function closeGiftPopup() {
+    const ov = document.getElementById("giftPopupOverlay");
+    if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+    giftPopupContext = null;
+  }
+
+  // 로그인 직후 / 접속 직후 자동으로 한 번 띄운다 (세션당 1번). 레벨업 축하 창이 떠 있으면 그게 닫힌 뒤에.
+  function maybeShowGiftPopup(force) {
+    if (!isGiftEventDayKST()) return false;
+    const ov = document.getElementById("giftPopupOverlay");
+    if (ov && ov.classList.contains("open")) return false;
+    const lm = getLoggedInMember();
+    if (!lm) return false;
+    if (hasGiftClaimed(lm.id)) return false;
+    const lvOv = document.getElementById("levelUpOverlay");
+    if (lvOv && lvOv.classList.contains("open")) return false;
+    const key = `study:giftPopupSeen:${lm.id}`;
+    if (!force && sessionStorage.getItem(key) === "1") return false;
+    sessionStorage.setItem(key, "1");
+    return openGiftPopup({ mode: "claim" });
+  }
+
+  async function claimNewYearGift(equipNow) {
+    const ctx = giftPopupContext;
+    if (!ctx) return { ok: false, reason: "no_context" };
+    if (ctx.mode === "preview") {
+      showShopToast("👑 관리자 미리보기예요 — 실제 선물은 조원 본인이 로그인했을 때 지급돼요!");
+      return { ok: false, reason: "preview" };
+    }
+    const lm = getLoggedInMember();
+    if (!lm) {
+      showShopToast("🔐 선물을 받으려면 본인 4자리 비번으로 로그인해 주세요!");
+      return { ok: false, reason: "not_logged_in" };
+    }
+    if (!isGiftEventDayKST()) {
+      showShopToast("🎁 이 선물은 2026-12-31(한국 시간) 하루 한정이에요!");
+      return { ok: false, reason: "not_event_day" };
+    }
+    if (ctx.saving) return { ok: false, reason: "saving" };
+    const avatar = getAvatarState(lm.id);
+    if (avatar.giftsClaimed[GIFT_EVENT_ID]) {
+      renderGiftPopupContent();
+      showShopToast("🎁 이미 받은 새해 선물이에요! 🧥 내 옷장에서 볼 수 있어요.");
+      return { ok: false, reason: "already_claimed" };
+    }
+    ctx.saving = true;
+    const prev = state.avatars[lm.id];
+    const owned = avatar.owned.slice();
+    GIFT_EVENT_ITEMS.forEach((id) => { if (owned.indexOf(id) === -1) owned.push(id); });
+    const equipped = Object.assign({}, avatar.equipped);
+    if (equipNow) {
+      equipped.outfit = GIFT_EVENT_LOOK.outfit;
+      equipped.bg = GIFT_EVENT_LOOK.bg;
+    }
+    const giftsClaimed = Object.assign({}, avatar.giftsClaimed, {
+      [GIFT_EVENT_ID]: { at: new Date().toISOString(), items: GIFT_EVENT_ITEMS.slice(), equipped: Boolean(equipNow) }
+    });
+    const next = {
+      spent: avatar.spent,
+      owned: owned,
+      equipped: equipped,
+      levelBonusClaimed: avatar.levelBonusClaimed,
+      giftsClaimed: giftsClaimed,
+      updatedAt: Date.now()
+    };
+    ctx.claimed = true;
+    ctx.saving = false;
+    state.avatars[lm.id] = next;
+    refreshShopUI();
+    renderGiftPopupContent();
+    renderNewYearGiftBanner();
+    showShopToast(equipNow
+      ? "🎁 새해 선물 받고 바로 갈아입었어요! 2027 영어왕 가보자고~"
+      : "🎁 새해 선물이 옷장에 도착했어요! 🧥 내 옷장에서 언제든 갈아입을 수 있어요.");
+    const ok = await persistAvatar(lm.id, next);
+    if (!ok) {
+      ctx.claimed = false;
+      if (prev === undefined) delete state.avatars[lm.id];
+      else state.avatars[lm.id] = prev;
+      refreshShopUI();
+      renderGiftPopupContent();
+      renderNewYearGiftBanner();
+      return { ok: false, reason: "save_failed" };
+    }
+    return { ok: true, equipped: Boolean(equipNow) };
   }
 
   /* ---------- v8 UI: 머리색 스와치 선택 · 표정/믹스매치 모드 안내 ---------- */
@@ -9552,12 +10058,14 @@
     const isPreview = Boolean(opts.previewCombo && opts.previewCombo[item.cat] === item.id) && !equipped;
 
     const card = document.createElement("div");
-    card.className = "shop-item" + (equipped ? " is-equipped" : "") + (isPreview ? " is-preview" : "") + (item.rewardOnly ? " is-reward" : "");
+    card.className = "shop-item" + (equipped ? " is-equipped" : "") + (isPreview ? " is-preview" : "") + (item.rewardOnly ? " is-reward" : "") + (item.eventGift ? " is-gift" : "");
     card.setAttribute("role", "button");
     card.tabIndex = 0;
     card.title = equipped
       ? `${item.name} (착용중)`
-      : item.rewardOnly
+      : item.eventGift && !owned
+        ? `${item.name} · 2026-12-31 새해 선물 한정 (포인트 구매 불가)`
+        : item.rewardOnly
         ? `${item.name} · Lv.${item.unlockLevel} 달성 선물 (포인트 구매 불가) · 눌러서 미리 입혀보기`
         : isPreview
           ? `${item.name} 미리착용 중 · 다시 누르면 미리보기에서 빼요`
@@ -9589,6 +10097,12 @@
       rb.textContent = `Lv.${item.unlockLevel} 선물`;
       card.appendChild(rb);
     }
+    if (item.eventGift) {
+      const gb = document.createElement("span");
+      gb.className = "shop-item-badge gift";
+      gb.textContent = owned ? "🎁 선물 받음" : "🎁 선물";
+      card.appendChild(gb);
+    }
     if (equipped) {
       const b = document.createElement("span");
       b.className = "shop-item-badge";
@@ -9607,10 +10121,10 @@
     card.appendChild(nameEl);
 
     const priceEl = document.createElement("div");
-    priceEl.className = "shop-item-price" + (item.rewardOnly ? " reward" : (item.price === 0 ? " free" : ""));
+    priceEl.className = "shop-item-price" + (item.rewardOnly ? " reward" : (item.eventGift ? " gift" : (item.price === 0 ? " free" : "")));
     priceEl.textContent = item.rewardOnly
       ? `🎁 Lv.${item.unlockLevel} 달성 선물`
-      : (item.price === 0 ? "무료 기본" : `💰 ${item.price} P`);
+      : (item.eventGift ? "🎁 새해 선물 한정" : (item.price === 0 ? "무료 기본" : `💰 ${item.price} P`));
     card.appendChild(priceEl);
 
     const btn = document.createElement("button");
@@ -9620,6 +10134,20 @@
       btn.classList.add("reward-locked");
       btn.textContent = `🎁 Lv.${item.unlockLevel} 선물 전용`;
       btn.disabled = true;
+    } else if (item.eventGift && !owned) {
+      // 🎁 v10: 이벤트 선물 — 12/31 KST 당일 로그인 상태면 팝업으로 바로 받기, 아니면 잠금 표시
+      if (isGiftEventDayKST() && canEditAvatar(memberId)) {
+        btn.classList.add("gift");
+        btn.textContent = "🎁 선물 받기";
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openGiftPopup({ mode: "claim" });
+        });
+      } else {
+        btn.classList.add("gift-locked");
+        btn.textContent = isGiftEventDayKST() ? "🎁 로그인 후 받기" : "🎁 이벤트 한정 선물";
+        btn.disabled = true;
+      }
     } else if (equipped) {
       btn.classList.add("equipped");
       btn.textContent = "착용중 ✓";
@@ -10516,6 +11044,7 @@
       owned: avatar.owned,
       equipped: nextEquipped,
       levelBonusClaimed: avatar.levelBonusClaimed,
+      giftsClaimed: avatar.giftsClaimed,
       updatedAt: Date.now()
     };
     state.avatars[memberId] = next;
@@ -10566,8 +11095,8 @@
     nameEl.textContent = item.name;
     card.appendChild(nameEl);
     const priceEl = document.createElement("div");
-    priceEl.className = "shop-item-price" + (item.price === 0 ? " free" : " owned");
-    priceEl.textContent = item.rewardOnly ? `🎁 Lv.${item.unlockLevel} 선물` : (item.price === 0 ? "무료 기본" : "보유 ✓");
+    priceEl.className = "shop-item-price" + (item.eventGift ? " gift" : (item.price === 0 ? " free" : " owned"));
+    priceEl.textContent = item.rewardOnly ? `🎁 Lv.${item.unlockLevel} 선물` : (item.eventGift ? "🎁 새해 선물" : (item.price === 0 ? "무료 기본" : "보유 ✓"));
     card.appendChild(priceEl);
     const btn = document.createElement("button");
     btn.type = "button";
@@ -10784,8 +11313,27 @@
     if (levelUpContext && levelUpContext.claimed) { closeLevelUpOverlay(); return; }
     claimLevelUpReward();
   });
+  // 🎁 v10: 새해 선물 팝업 · 선물 로그인 모달
+  document.getElementById("giftPopupCloseBtn")?.addEventListener("click", closeGiftPopup);
+  document.getElementById("giftPopupOverlay")?.addEventListener("click", (e) => {
+    if (e.target.id === "giftPopupOverlay") closeGiftPopup();
+  });
+  document.getElementById("giftPreviewMemberSel")?.addEventListener("change", (e) => {
+    if (!giftPopupContext) return;
+    giftPopupContext.previewMemberId = e.target.value;
+    renderGiftPopupContent();
+  });
+  document.getElementById("giftPopupPreviewBtn")?.addEventListener("click", () => openGiftPopup({ mode: "preview" }));
+  document.getElementById("giftLoginCloseBtn")?.addEventListener("click", closeGiftLoginModal);
+  document.getElementById("giftLoginModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "giftLoginModal") closeGiftLoginModal();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    const giftOv = document.getElementById("giftPopupOverlay");
+    if (giftOv && giftOv.classList.contains("open")) { closeGiftPopup(); return; }
+    const giftLoginOv = document.getElementById("giftLoginModal");
+    if (giftLoginOv && giftLoginOv.classList.contains("open")) { closeGiftLoginModal(); return; }
     const lvOv = document.getElementById("levelUpOverlay");
     const buyOv = document.getElementById("buyConfirmModal");
     const zoomOv = document.getElementById("fitZoomOverlay");
@@ -10875,6 +11423,21 @@
     handleUnequipItem: handleUnequipItem,
     isHideMinime: isHideMinime,
     setHideMinime: setHideMinime,
+    // 🎁 v10 추가 (검증용)
+    GIFT_EVENT_ID: GIFT_EVENT_ID,
+    GIFT_EVENT_DATE_KST: GIFT_EVENT_DATE_KST,
+    GIFT_EVENT_ITEMS: GIFT_EVENT_ITEMS,
+    getKstDateStr: getKstDateStr,
+    isGiftEventDayKST: isGiftEventDayKST,
+    hasGiftClaimed: hasGiftClaimed,
+    getGiftPopupContext: () => giftPopupContext ? Object.assign({}, giftPopupContext) : null,
+    openGiftPopup: openGiftPopup,
+    closeGiftPopup: closeGiftPopup,
+    maybeShowGiftPopup: maybeShowGiftPopup,
+    claimNewYearGift: claimNewYearGift,
+    renderNewYearGiftBanner: renderNewYearGiftBanner,
+    openGiftLoginModal: openGiftLoginModal,
+    closeGiftLoginModal: closeGiftLoginModal,
     getHairTintState: () => ({
       masksLoaded: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k]).length,
       masksFailed: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k] === null).length,
