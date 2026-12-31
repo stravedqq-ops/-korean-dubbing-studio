@@ -3798,6 +3798,146 @@
   .shop-item-price.gift { color: #8a3ab0; }
   .shop-item-btn.gift { background: linear-gradient(135deg, #ffe27a 0%, #ffb84d 100%); color: #5a2a00; border-color: #e5a23c; }
   .shop-item-btn.gift-locked { background: #f1ecff; color: #7c5aae; border-color: #d6c6f5; cursor: default; }
+
+  /* ============================================================
+     🥒 v14 (2026-12-31): 2027 새해 공부 독려 이벤트 — 오이 캐릭터 공지 배너 · 팝업
+     ============================================================ */
+  .shop-pt-chip.event100 { background: #eafbe0; border-color: #8fd070; color: #1f6a3a; }
+
+  /* 🥒 이벤트 배너 (헤더 아래: 12/31 예고 · 1/1~1/7 진행 중) */
+  .oi-ev-banner {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 10px 12px; border-radius: 16px;
+    background: linear-gradient(120deg, #2c7a4b 0%, #4fae63 46%, #9bd45f 100%);
+    border: 2px solid #eaf9c9;
+    box-shadow: 0 6px 18px rgba(34, 92, 56, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    color: #fbfff0; font-size: 12.5px; font-weight: 800; line-height: 1.4; text-align: center;
+    word-break: keep-all; cursor: pointer;
+  }
+  .oi-ev-banner:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
+  .oi-ev-banner .oi-ev-banner-txt { flex: 1 1 200px; min-width: 0; }
+  .oi-ev-banner .oi-ev-banner-txt b { display: block; color: #ffffff; font-size: 13.5px; font-weight: 900; }
+  .oi-ev-banner .oi-ev-banner-sub { display: block; margin-top: 1px; font-size: 11px; font-weight: 800; color: #e6f8cd; }
+  .oi-ev-banner .oi-ev-banner-btn {
+    flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
+    border: 1.5px solid #ffffff; background: #fbfff0; color: #2c6b3f;
+    font-size: 12px; font-weight: 900; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(28, 78, 44, 0.25);
+  }
+  .oi-ev-banner:active .oi-ev-banner-btn { transform: scale(0.97); }
+  .oi-ev-banner.is-teaser {
+    background: linear-gradient(120deg, #f7ffe9 0%, #ddf6c4 52%, #fff3c8 100%);
+    border-color: #8fce71;
+    box-shadow: 0 4px 14px rgba(70, 128, 60, 0.18);
+    color: #2f5a2a;
+  }
+  .oi-ev-banner.is-teaser .oi-ev-banner-txt b { color: #23551f; }
+  .oi-ev-banner.is-teaser .oi-ev-banner-sub { color: #4d6b3c; }
+  .oi-ev-banner.is-teaser .oi-ev-banner-btn { background: #2f8f4e; color: #ffffff; border-color: #2f8f4e; }
+
+  /* 🥒 오이 캐릭터 공지 팝업 모달 */
+  .oi-ev-backdrop {
+    position: fixed; inset: 0; z-index: 10010; display: none; align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto;
+    background: radial-gradient(circle at 50% 32%, rgba(86, 156, 92, 0.5) 0%, rgba(16, 44, 28, 0.8) 100%);
+  }
+  .oi-ev-backdrop.open { display: flex; }
+  .oi-ev-card {
+    position: relative; width: 100%; max-width: 368px; margin: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 18px 15px 14px; border-radius: 28px;
+    background: linear-gradient(170deg, #ffffff 0%, #f2fde6 46%, #dff6c9 100%);
+    border: 2.5px solid #7cc45b;
+    box-shadow: 0 0 0 6px rgba(190, 238, 150, 0.32), 0 22px 60px rgba(10, 36, 16, 0.5);
+    overflow: hidden;
+    animation: lvPop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .oi-ev-close {
+    position: absolute; top: 9px; right: 10px; z-index: 4;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid #bfe0a8; background: rgba(255, 255, 255, 0.94); color: #5f7d58;
+    font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  .oi-ev-confetti { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .oi-ev-confetti span {
+    position: absolute; top: -14px; font-size: var(--s, 12px); opacity: 0.9;
+    animation: giftFall var(--d, 3.4s) linear var(--delay, 0s) infinite;
+  }
+  .oi-ev-badge {
+    position: relative; z-index: 2;
+    padding: 4px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, #2f8f4e 0%, #6cc24a 100%);
+    border: 1.5px solid #d9f5b0; color: #ffffff;
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.01em;
+  }
+  .oi-ev-title {
+    position: relative; z-index: 2; margin: 2px 0 0; text-align: center;
+    font-size: 19px; font-weight: 900; color: #1f4d2b; letter-spacing: -0.02em; line-height: 1.25;
+    word-break: keep-all;
+  }
+  .oi-ev-stage { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 2px; }
+  .oi-ev-cuke {
+    display: block; width: 96px; height: auto;
+    filter: drop-shadow(0 5px 6px rgba(54, 110, 52, 0.28));
+    animation: oiCukeBob 2.8s ease-in-out infinite;
+    transform-origin: 50% 92%;
+  }
+  @keyframes oiCukeBob {
+    0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+    50% { transform: translateY(-5px) rotate(2.5deg); }
+  }
+  .oi-ev-bubble {
+    position: relative; width: 100%; margin-top: 12px;
+    padding: 12px 13px 11px; border-radius: 18px;
+    background: #ffffff; border: 2px solid #9bd67f;
+    box-shadow: 0 4px 10px rgba(70, 130, 64, 0.12);
+    color: #26412b; font-size: 13px; font-weight: 700; line-height: 1.55; text-align: center;
+    word-break: keep-all;
+  }
+  .oi-ev-bubble::before {
+    content: ""; position: absolute; top: -10px; left: 50%; margin-left: -9px; width: 16px; height: 16px;
+    background: #ffffff; border-left: 2px solid #9bd67f; border-top: 2px solid #9bd67f;
+    transform: rotate(45deg); border-radius: 4px 0 0 0;
+  }
+  .oi-ev-bubble p { margin: 0; }
+  .oi-ev-bubble p + p { margin-top: 4px; }
+  .oi-ev-bubble b { color: #1f7a3d; font-weight: 900; }
+  .oi-ev-bubble .oi-ev-hey { font-size: 14px; font-weight: 900; color: #23551f; }
+  .oi-ev-bubble .oi-ev-hey b { color: #1f7a3d; }
+  .oi-ev-hl {
+    display: inline-block; padding: 0 5px; border-radius: 7px;
+    background: #fff1c2; color: #d95b00; font-size: 15px; font-weight: 900; line-height: 1.3;
+  }
+  .oi-ev-chips { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .oi-ev-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #eafbe0; border: 1.5px solid #8fd070; color: #1f6a3a;
+    font-size: 12px; font-weight: 900; white-space: nowrap;
+  }
+  .oi-ev-chip.is-gift { background: #fff4cc; border-color: #ecc24a; color: #8a5300; }
+  .oi-ev-actions { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .oi-ev-btn {
+    width: 100%; padding: 11px 10px; border-radius: 14px;
+    font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; line-height: 1.2;
+    border: 1.5px solid transparent;
+  }
+  .oi-ev-btn:active { transform: scale(0.98); }
+  .oi-ev-btn.primary { background: #2f8f4e; color: #ffffff; box-shadow: 0 3px 10px rgba(47, 143, 78, 0.3); }
+  .oi-ev-btn.ghost { background: #ffffff; color: #3b6b46; border-color: #a9d4bd; font-size: 12.5px; padding: 9px 10px; }
+  .oi-ev-note {
+    position: relative; z-index: 2; font-size: 9.5px; font-weight: 700; color: #6f8a6a;
+    text-align: center; line-height: 1.45; word-break: keep-all;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .oi-ev-cuke, .oi-ev-confetti span { animation: none; }
+    .oi-ev-confetti span { display: none; }
+  }
+  @media (max-width: 360px) {
+    .oi-ev-card { padding: 16px 12px 12px; }
+    .oi-ev-title { font-size: 17.5px; }
+    .oi-ev-bubble { font-size: 12.5px; padding: 11px 10px 10px; }
+  }
 </style>
 </head>
 <body>
@@ -3824,6 +3964,7 @@
       <div class="header-actions">
         <button class="btn-master" id="masterBtn" type="button">👑 관리자</button>
         <button class="btn-master" id="giftPopupPreviewBtn" type="button" style="display:none;" title="관리자 전용: 조원 화면에 뜨는 새해 선물 팝업을 미리 봐요">🎁 선물 팝업 미리보기</button>
+        <button class="btn-master" id="oiEventPreviewBtn" type="button" style="display:none;" title="관리자 전용: 조원 화면에 뜨는 새해 100P 이벤트 오이 공지 팝업을 미리 봐요">🥒 이벤트 공지 미리보기</button>
         <button class="btn-primary" id="addMemberBtn" type="button">+ 멤버 추가</button>
       </div>
       <section class="stats-grid" aria-label="스터디 요약">
@@ -3848,6 +3989,9 @@
 
   <!-- 🎁 v10: 2026-12-31 KST 하루 한정 새해 선물 배너 (날짜가 지나면 render()가 숨김) -->
   <div class="ny-gift-banner" id="newYearGiftBanner" style="display:none;"></div>
+
+  <!-- 🥒 v14: 2027 새해 100P 이벤트 배너 — 12/31 예고 · 1/1~1/7 진행 중 · 1/8부터 숨김 (render()가 갱신, 누르면 오이 공지 팝업) -->
+  <div class="oi-ev-banner" id="oiEventBanner" role="button" tabindex="0" style="display:none;" aria-label="2027 새해 100P 이벤트 공지 보기"></div>
 
   <!-- Main Mode Tabs -->
   <nav class="main-nav-tabs" id="mainNavTabs" aria-label="메뉴 전환">
@@ -4562,6 +4706,34 @@
   </div>
 </div>
 
+<!-- 🥒 v14: 2027 새해 공부 독려 이벤트 — 오이 캐릭터 공지 팝업 (1/1~1/7 KST 자동 · 배너·관리자 미리보기로 열기) -->
+<div class="oi-ev-backdrop" id="oiEventOverlay" aria-hidden="true">
+  <div class="oi-ev-card" id="oiEventCard" role="dialog" aria-modal="true" aria-labelledby="oiEventTitle">
+    <div class="oi-ev-confetti" id="oiEventConfetti" aria-hidden="true"></div>
+    <button type="button" class="oi-ev-close" id="oiEventCloseBtn" aria-label="닫기">✕</button>
+    <div class="oi-ev-badge" id="oiEventBadge">🥒 오이의 새해 공지</div>
+    <h2 class="oi-ev-title" id="oiEventTitle">🥒 2027 새해 공부 독려 이벤트!</h2>
+    <div class="oi-ev-stage">
+      <img class="oi-ev-cuke" id="oiEventCuke" src="assets/event/cucumber_2027.webp" alt="귀여운 오이 캐릭터" draggable="false">
+      <div class="oi-ev-bubble" id="oiEventMsg">
+        <p class="oi-ev-hey">조원들아 안녕! 나 <b>오이</b>얌 💚</p>
+        <p>2027년 새해가 밝았오이~ <b>1월 1일(금)부터 7일(목)까지</b> 딱 일주일!</p>
+        <p>공부 인증할 때마다 내가 <span class="oi-ev-hl">100P</span>씩 빵빵하게 쏠게!</p>
+        <p>하루라도 인증하면 포인트가 쑥쑥 쌓이니 우리 올해도 같이 열공하오이! ✨</p>
+      </div>
+    </div>
+    <div class="oi-ev-chips" aria-label="이벤트 기간과 혜택">
+      <span class="oi-ev-chip">📅 1.1(금) ~ 1.7(목)</span>
+      <span class="oi-ev-chip is-gift">🎁 인증할 때마다 +100P</span>
+    </div>
+    <div class="oi-ev-actions">
+      <button type="button" class="oi-ev-btn primary" id="oiEventOkBtn">확인! 🥒</button>
+      <button type="button" class="oi-ev-btn ghost" id="oiEventHideTodayBtn">오늘 하루 안 보기</button>
+    </div>
+    <div class="oi-ev-note" id="oiEventNote"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   const DB_URL = "https://study-cucumber-default-rtdb.firebaseio.com";
@@ -5064,11 +5236,19 @@
       delete state.checks[memberId][dateStr];
       render();
       await fbRequest(`/checks/${encodeURIComponent(memberId)}/${encodeURIComponent(dateStr)}`, "DELETE");
+      // 🥒 v14: 새해 100P 이벤트 기간 날짜 인증을 취소하면 그날의 이벤트 보너스(+100P)도 함께 빠진다
+      if (typeof isOiEventDateStr === "function" && isOiEventDateStr(dateStr)) {
+        showShopToast(`🥒 인증 취소 — 새해 이벤트 +${OI_EVENT_100P_BONUS}P도 함께 빠졌오이`);
+      }
     } else {
       const ts = Date.now();
       state.checks[memberId][dateStr] = ts;
       render();
       await fbRequest(`/checks/${encodeURIComponent(memberId)}/${encodeURIComponent(dateStr)}`, "PUT", ts);
+      // 🥒 v14: 새해 100P 이벤트 기간 날짜를 인증하면 +100P 보너스 안내
+      if (typeof isOiEventDateStr === "function" && isOiEventDateStr(dateStr)) {
+        showShopToast(`🥒 새해 이벤트 +${OI_EVENT_100P_BONUS}P도 챙겼오이! ✨`);
+      }
     }
   }
 
@@ -5779,7 +5959,10 @@
     masterBtn.textContent = masterOn ? "👑 관리자 ON" : "👑 관리자";
     const giftPrevBtn = document.getElementById("giftPopupPreviewBtn");
     if (giftPrevBtn) giftPrevBtn.style.display = masterOn ? "inline-flex" : "none";
+    const oiEventPrevBtn = document.getElementById("oiEventPreviewBtn");
+    if (oiEventPrevBtn) oiEventPrevBtn.style.display = masterOn ? "inline-flex" : "none";
     if (typeof renderNewYearGiftBanner === "function") renderNewYearGiftBanner();
+    if (typeof renderOiEventBanner === "function") renderOiEventBanner();
 
     const navTabsEl = document.getElementById("mainNavTabs");
     const navAdminBtn = document.getElementById("navAdminMembersBtn");
@@ -6189,6 +6372,8 @@
     if (typeof maybeShowLevelUp === "function") maybeShowLevelUp();
     // 🎁 v10: 2026-12-31 KST 에 로그인한 조원이 아직 새해 선물을 안 받았으면 선물 팝업을 띄운다
     if (typeof maybeShowGiftPopup === "function") maybeShowGiftPopup();
+    // 🥒 v14: 2027-01-01~01-07 KST 에는 하루 첫 접속에 오이 캐릭터 새해 100P 이벤트 공지 팝업을 띄운다
+    if (typeof maybeShowOiEventPopup === "function") maybeShowOiEventPopup();
   }
 
   // PIN Gate
@@ -8943,11 +9128,19 @@
     const lv = getLevelInfo(earned);
     // 이미 받은 레벨 보상(levelBonusClaimed)만큼 축하 포인트가 가산되어 잔액에 반영된다.
     const levelBonus = Math.max(0, avatar.levelBonusClaimed - 1) * LEVEL_BONUS_POINTS;
-    const totalEarned = earned + levelBonus;
+    // 🥒 v14: 2027 새해 공부 독려 이벤트 — 2027-01-01 ~ 2027-01-07 날짜 인증 1건마다 +100P.
+    //   state.checks 날짜에서 바로 계산하므로 취소 후 재인증해도 중복 지급되지 않는다(날짜당 딱 1번).
+    //   레벨 XP(earned)에는 넣지 않고 총 적립(totalEarned)·잔액(balance)에만 더한다(레벨업 축하 포인트와 같은 보너스 취급).
+    const eventBonus = getOiEventBonusForMember(member && member.id);
+    const eventPts = eventBonus.pts;
+    const totalEarned = earned + levelBonus + eventPts;
     const balance = Math.max(0, totalEarned - spent);
     return {
       earned: earned,
       levelBonus: levelBonus,
+      eventPts: eventPts,
+      eventDays: eventBonus.days,
+      eventDates: eventBonus.dates,
       totalEarned: totalEarned,
       level: lv.level,
       levelXp: lv.xp,
@@ -9345,6 +9538,12 @@
       const lb = mk(`🎁 레벨 보너스 +${pts.levelBonus}P`);
       lb.title = `레벨업 축하 포인트 ${pts.levelBonus}P가 적립되어 있어요 (Lv.${pts.levelBonusClaimed}까지 받음)`;
       wrap.appendChild(lb);
+    }
+    // 🥒 v14: 2027 새해 100P 이벤트 보너스 칩
+    if (pts.eventPts > 0) {
+      const ev = mk(`🥒 새해 이벤트 +${pts.eventPts}P`, "event100");
+      ev.title = `2027 새해 공부 독려 이벤트 · 1/1~1/7 인증한 날 ${pts.eventDays}일 × 100P (잔액에 반영, 레벨 XP에는 들어가지 않아요)`;
+      wrap.appendChild(ev);
     }
     return wrap;
   }
@@ -9821,6 +10020,8 @@
     if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
     // 🎁 v10: 레벨업 축하 창이 닫히면, 아직 안 받은 새해 선물 팝업이 이어서 뜬다
     if (typeof maybeShowGiftPopup === "function") setTimeout(() => { maybeShowGiftPopup(); }, 260);
+    // 🥒 v14: 새해 100P 이벤트 공지 팝업도 레벨업 축하 창 뒤에 이어서
+    if (typeof maybeShowOiEventPopup === "function") setTimeout(() => { maybeShowOiEventPopup(); }, 560);
   }
 
   async function claimLevelUpReward() {
@@ -10209,6 +10410,171 @@
       return { ok: false, reason: "save_failed" };
     }
     return { ok: true, equipped: Boolean(equipNow) };
+  }
+
+  /* ============================================================
+     🥒 v14 (2026-12-31 추가): 2027 새해 공부 독려 이벤트 — 인증할 때마다 +100P · 오이 캐릭터 공지
+     - 이벤트 기간: 2027-01-01 ~ 2027-01-07 (한국 시간 KST 날짜, 양끝 포함) → 2027-01-08 00:00 KST 자동 종료
+     - 인증 보너스: 기간 안의 '날짜'를 인증할 때마다 +100P (날짜당 1번). state.checks 날짜에서 그때그때 계산하므로
+       취소 후 다시 인증해도 중복 지급되지 않는다. 지급·잔액 반영은 computeMemberPoints의 eventPts.
+     - 노출: 2026-12-31 = 예고 배너만(v10 새해 선물 팝업을 방해하지 않음) / 1/1~1/7 = 진행 중 배너 + 하루 첫 접속에
+       오이 공지 팝업(1회, '오늘 하루 안 보기'는 localStorage) / 1/8~ = 숨김.
+     - 관리자는 헤더의 '🥒 이벤트 공지 미리보기' 버튼으로 오늘(12/31) 바로 팝업 전체를 확인할 수 있다.
+     ============================================================ */
+  const OI_EVENT_100P_ID = "ny2027_100p";
+  const OI_EVENT_100P_START_KST = "2027-01-01";
+  const OI_EVENT_100P_END_KST = "2027-01-07";
+  const OI_EVENT_100P_BONUS = 100;
+  const OI_EVENT_TEASER_KST = "2026-12-31";
+  const OI_EVENT_POPUP_SEEN_KEY = "study:oiEvent100PopupSeen";      // sessionStorage: 오늘 이미 자동으로 띄웠는지
+  const OI_EVENT_POPUP_HIDE_KEY = "study:oiEvent100PopupHideDate";  // localStorage: '오늘 하루 안 보기' 누른 KST 날짜
+
+  function buildOiEventDateList() {
+    const out = [];
+    const s = parseLocalDate(OI_EVENT_100P_START_KST);
+    for (let i = 0; i < 7; i++) out.push(formatDate(new Date(s.getFullYear(), s.getMonth(), s.getDate() + i)));
+    return out;
+  }
+  const OI_EVENT_DATE_LIST = buildOiEventDateList();   // ["2027-01-01", ..., "2027-01-07"]
+
+  function isOiEventDateStr(ds) {
+    return typeof ds === "string" && DATE_STR_RE.test(ds) && ds >= OI_EVENT_100P_START_KST && ds <= OI_EVENT_100P_END_KST;
+  }
+
+  // 한국 시간(KST) 오늘 날짜로 판정: "none" | "teaser"(12/31 예고) | "active"(1/1~1/7)
+  function getOiEventPhaseKST(nowMs) {
+    const today = getKstDateStr(nowMs);
+    if (today === OI_EVENT_TEASER_KST) return "teaser";
+    if (today >= OI_EVENT_100P_START_KST && today <= OI_EVENT_100P_END_KST) return "active";
+    return "none";
+  }
+
+  // 오늘 포함 이벤트 남은 일수 (1 = 오늘이 마지막 날)
+  function getOiEventDaysLeftKST(nowMs) {
+    const today = getKstDateStr(nowMs);
+    if (!isOiEventDateStr(today)) return 0;
+    const t0 = Date.parse(today + "T00:00:00+09:00");
+    const e0 = Date.parse(OI_EVENT_100P_END_KST + "T00:00:00+09:00");
+    return Math.max(1, Math.round((e0 - t0) / 86400000) + 1);
+  }
+
+  // 조원의 이벤트 보너스: 1/1~1/7 날짜 인증 개수 × 100P (state.checks 날짜 기준 → 멱등)
+  function getOiEventBonusForMember(memberId) {
+    const map = (memberId && state.checks && state.checks[memberId]) || {};
+    const dates = [];
+    OI_EVENT_DATE_LIST.forEach((ds) => { if (map[ds]) dates.push(ds); });
+    return { id: OI_EVENT_100P_ID, days: dates.length, pts: dates.length * OI_EVENT_100P_BONUS, dates: dates };
+  }
+
+  /* ---------- 🥒 이벤트 배너 (헤더 아래 · 눌러서 공지 팝업 열기) ---------- */
+  function renderOiEventBanner() {
+    const el = document.getElementById("oiEventBanner");
+    if (!el) return;
+    el.textContent = "";
+    const phase = getOiEventPhaseKST();
+    if (phase === "none") { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.classList.toggle("is-teaser", phase === "teaser");
+    el.classList.toggle("is-active", phase === "active");
+    const txt = document.createElement("div");
+    txt.className = "oi-ev-banner-txt";
+    const btn = document.createElement("span");
+    btn.className = "oi-ev-banner-btn";
+    if (phase === "teaser") {
+      txt.innerHTML = "<b>🥒 1/1부터 일주일간 인증당 +100P 이벤트!</b><span class=\"oi-ev-banner-sub\">2027 새해 공부 독려 이벤트 · 1/1(금) 시작! 오이 공지 미리보기 👀</span>";
+      btn.textContent = "공지 보기";
+      el.setAttribute("aria-label", "2027 새해 100P 이벤트 예고 배너 — 오이 공지 보기");
+    } else {
+      const left = getOiEventDaysLeftKST();
+      const leftTxt = left <= 1 ? "오늘 마지막 날! 🔥" : `${left}일 남음!`;
+      txt.innerHTML = `<b>🥒 새해 100P 이벤트 진행 중!</b><span class="oi-ev-banner-sub">인증할 때마다 +100P · 1.1(금)~1.7(목) · ${leftTxt}</span>`;
+      btn.textContent = "공지 보기";
+      el.setAttribute("aria-label", "2027 새해 100P 이벤트 공지 보기");
+    }
+    el.appendChild(txt);
+    el.appendChild(btn);
+  }
+
+  /* ---------- 🥒 오이 캐릭터 공지 팝업 ---------- */
+  let oiEventPopupContext = null;   // { mode: "notice" | "preview" }
+
+  function buildOiEventConfetti() {
+    const box = document.getElementById("oiEventConfetti");
+    if (!box) return;
+    box.textContent = "";
+    const icons = ["✦", "✨", "🥒", "💚", "⭐", "🍀", "✧"];
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement("span");
+      sp.textContent = icons[i % icons.length];
+      sp.style.left = ((i * 41 + 4) % 95) + "%";
+      sp.style.setProperty("--s", (9 + (i % 4) * 3) + "px");
+      sp.style.setProperty("--d", (3.0 + (i % 5) * 0.55) + "s");
+      sp.style.setProperty("--delay", ((i * 0.41) % 3).toFixed(2) + "s");
+      box.appendChild(sp);
+    }
+  }
+
+  function getOiEventPopupHideDate() {
+    try { return localStorage.getItem(OI_EVENT_POPUP_HIDE_KEY) || ""; } catch (e) { return ""; }
+  }
+  function hideOiEventPopupToday() {
+    try { localStorage.setItem(OI_EVENT_POPUP_HIDE_KEY, getKstDateStr()); } catch (e) {}
+  }
+
+  function renderOiEventPopupContent() {
+    const ctx = oiEventPopupContext || { mode: "notice" };
+    const isPreview = ctx.mode === "preview";
+    const badge = document.getElementById("oiEventBadge");
+    if (badge) badge.textContent = isPreview ? "👑 관리자 미리보기 · 🥒 오이의 새해 공지" : "🥒 오이의 새해 공지";
+    const okBtn = document.getElementById("oiEventOkBtn");
+    if (okBtn) okBtn.textContent = isPreview ? "닫기" : "확인! 🥒";
+    const hideBtn = document.getElementById("oiEventHideTodayBtn");
+    if (hideBtn) hideBtn.style.display = isPreview ? "none" : "";
+    const note = document.getElementById("oiEventNote");
+    if (note) {
+      note.textContent = isPreview
+        ? "관리자 미리보기 — 실제 조원 화면에서는 1/1(금) 0시부터 1/7(목)까지 하루 첫 접속 때 자동으로 떠요 (여기서 누른 버튼은 저장되지 않아요)"
+        : "2027-01-01(금) ~ 2027-01-07(목) 한국 시간 · 인증한 날 하루 +100P (최대 +700P) · 인증을 취소하면 그날 보너스도 함께 빠지고, 다시 인증하면 다시 100P가 붙어요";
+    }
+  }
+
+  function openOiEventPopup(opts) {
+    const o = opts || {};
+    const mode = o.mode === "preview" ? "preview" : "notice";
+    oiEventPopupContext = { mode: mode };
+    if (mode === "notice") {
+      // 배너로 직접 열어 본 경우에도 오늘 자동 팝업은 다시 띄우지 않는다
+      try { sessionStorage.setItem(OI_EVENT_POPUP_SEEN_KEY, getKstDateStr()); } catch (e) {}
+    }
+    buildOiEventConfetti();
+    renderOiEventPopupContent();
+    const ov = document.getElementById("oiEventOverlay");
+    if (ov) { ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); }
+    return true;
+  }
+
+  function closeOiEventPopup() {
+    const ov = document.getElementById("oiEventOverlay");
+    if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+    oiEventPopupContext = null;
+  }
+
+  // 1/1~1/7 KST: 하루 첫 접속 때 1번 자동으로 띄운다 ('오늘 하루 안 보기'를 누른 날은 건너뜀). 레벨업·선물 팝업이 떠 있으면 그다음에.
+  function maybeShowOiEventPopup(force) {
+    if (getOiEventPhaseKST() !== "active") return false;
+    const ov = document.getElementById("oiEventOverlay");
+    if (ov && ov.classList.contains("open")) return false;
+    const giftOv = document.getElementById("giftPopupOverlay");
+    if (giftOv && giftOv.classList.contains("open")) return false;
+    const lvOv = document.getElementById("levelUpOverlay");
+    if (lvOv && lvOv.classList.contains("open")) return false;
+    const today = getKstDateStr();
+    if (!force && getOiEventPopupHideDate() === today) return false;
+    let seen = "";
+    try { seen = sessionStorage.getItem(OI_EVENT_POPUP_SEEN_KEY) || ""; } catch (e) {}
+    if (!force && seen === today) return false;
+    try { sessionStorage.setItem(OI_EVENT_POPUP_SEEN_KEY, today); } catch (e) {}
+    return openOiEventPopup({ mode: "notice" });
   }
 
   /* ---------- v8 UI: 머리색 스와치 선택 · 표정/믹스매치 모드 안내 ---------- */
@@ -11588,8 +11954,26 @@
   document.getElementById("giftLoginModal")?.addEventListener("click", (e) => {
     if (e.target.id === "giftLoginModal") closeGiftLoginModal();
   });
+  // 🥒 v14: 새해 100P 이벤트 배너 · 오이 캐릭터 공지 팝업
+  document.getElementById("oiEventBanner")?.addEventListener("click", () => openOiEventPopup({ mode: "notice" }));
+  document.getElementById("oiEventBanner")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openOiEventPopup({ mode: "notice" }); }
+  });
+  document.getElementById("oiEventCloseBtn")?.addEventListener("click", closeOiEventPopup);
+  document.getElementById("oiEventOverlay")?.addEventListener("click", (e) => {
+    if (e.target.id === "oiEventOverlay") closeOiEventPopup();
+  });
+  document.getElementById("oiEventOkBtn")?.addEventListener("click", closeOiEventPopup);
+  document.getElementById("oiEventHideTodayBtn")?.addEventListener("click", () => {
+    hideOiEventPopupToday();
+    showShopToast("🥒 오늘 하루는 공지 팝업을 안 띄울게오이! 내일 또 만나~ 💚");
+    closeOiEventPopup();
+  });
+  document.getElementById("oiEventPreviewBtn")?.addEventListener("click", () => openOiEventPopup({ mode: "preview" }));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    const oiEvOv = document.getElementById("oiEventOverlay");
+    if (oiEvOv && oiEvOv.classList.contains("open")) { closeOiEventPopup(); return; }
     const giftOv = document.getElementById("giftPopupOverlay");
     if (giftOv && giftOv.classList.contains("open")) { closeGiftPopup(); return; }
     const giftLoginOv = document.getElementById("giftLoginModal");
@@ -11696,6 +12080,22 @@
     maybeShowGiftPopup: maybeShowGiftPopup,
     claimNewYearGift: claimNewYearGift,
     renderNewYearGiftBanner: renderNewYearGiftBanner,
+    // 🥒 v14 추가 (검증용)
+    OI_EVENT_100P_ID: OI_EVENT_100P_ID,
+    OI_EVENT_100P_START_KST: OI_EVENT_100P_START_KST,
+    OI_EVENT_100P_END_KST: OI_EVENT_100P_END_KST,
+    OI_EVENT_100P_BONUS: OI_EVENT_100P_BONUS,
+    OI_EVENT_DATE_LIST: OI_EVENT_DATE_LIST,
+    isOiEventDateStr: isOiEventDateStr,
+    getOiEventPhaseKST: getOiEventPhaseKST,
+    getOiEventDaysLeftKST: getOiEventDaysLeftKST,
+    getOiEventBonusForMember: getOiEventBonusForMember,
+    openOiEventPopup: openOiEventPopup,
+    closeOiEventPopup: closeOiEventPopup,
+    maybeShowOiEventPopup: maybeShowOiEventPopup,
+    renderOiEventBanner: renderOiEventBanner,
+    getOiEventPopupContext: () => oiEventPopupContext ? Object.assign({}, oiEventPopupContext) : null,
+    getOiEventPopupHideDate: getOiEventPopupHideDate,
     openGiftLoginModal: openGiftLoginModal,
     closeGiftLoginModal: closeGiftLoginModal,
     getHairTintState: () => ({
