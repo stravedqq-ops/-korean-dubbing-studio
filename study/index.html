@@ -8886,6 +8886,7 @@
     { id: "hair", label: "머리" },
     { id: "hairColor", label: "머리색" },
     { id: "eyes", label: "눈" },
+    { id: "eyeColor", label: "렌즈" },   // 👁️ v17.3: 눈동자 색(컬러렌즈)
     { id: "mouth", label: "입" },
     { id: "nose", label: "코" },
     { id: "blush", label: "볼터치" },
@@ -8897,10 +8898,10 @@
     { id: "room", label: "🏠 마이룸" },
     { id: "furniture", label: "🛋️ 가구·소품" }
   ];
-  const SHOP_EQUIP_CATS = ["hair", "outfit", "face", "hat", "acc", "bg", "eyes", "mouth", "nose", "blush", "hairColor"];
+  const SHOP_EQUIP_CATS = ["hair", "outfit", "face", "hat", "acc", "bg", "eyes", "mouth", "nose", "blush", "hairColor", "eyeColor"];
   // v8: 모듈형 얼굴 파츠(눈·입·코·볼터치) · 머리색. 기존 Firebase 레코드에는 이 키들이 없으므로 기본값으로 폴백(100% 호환)
   const MODULAR_FACE_CATS = ["eyes", "mouth", "nose", "blush"];
-  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", face: "face_default", hat: "hat_none", acc: "acc_none", bg: "bg_alley", eyes: "eyes_default", mouth: "mouth_default", nose: "nose_none", blush: "blush_default", hairColor: "hc_brown" };
+  const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", face: "face_default", hat: "hat_none", acc: "acc_none", bg: "bg_alley", eyes: "eyes_default", mouth: "mouth_default", nose: "nose_none", blush: "blush_default", hairColor: "hc_brown", eyeColor: "ec_brown" };
 
   const SHOP_ITEMS = [
     // 머리
@@ -8957,6 +8958,11 @@
     { id: "eyes_chic", cat: "eyes", name: "시크반눈", price: 25, addedAt: "2026-12-29" },
     { id: "eyes_shock", cat: "eyes", name: "깜짝동그란눈", price: 20, addedAt: "2026-12-29" },
     { id: "eyes_smile", cat: "eyes", name: "눈웃음 초승달", price: 20, addedAt: "2026-12-29" },
+    // ✨ v17.3 (2027-01-01): 기본 눈(eyes_default)을 픽셀 그대로 베이스로 눈 모양만 1~3px 미세 변주한 눈빛 4종
+    { id: "eyes_gaze_chic", cat: "eyes", name: "시크한 눈빛", price: 70, addedAt: "2027-01-01" },
+    { id: "eyes_gaze_puppy", cat: "eyes", name: "강아지 눈빛", price: 70, addedAt: "2027-01-01" },
+    { id: "eyes_gaze_cat", cat: "eyes", name: "고양이 눈빛", price: 70, addedAt: "2027-01-01" },
+    { id: "eyes_gaze_smart", cat: "eyes", name: "똑똑이 눈빛", price: 70, addedAt: "2027-01-01" },
     // 입 (모듈형 얼굴 파츠 · v8)
     { id: "mouth_default", cat: "mouth", name: "기본 미소", price: 0 },
     { id: "mouth_smirk", cat: "mouth", name: "앙다문미소", price: 15, addedAt: "2026-12-29" },
@@ -9091,6 +9097,28 @@
     HAIR_COLOR_BY_ID[hc.id] = hc;
     SHOP_ITEMS.push({ id: hc.id, cat: "hairColor", name: hc.name, price: hc.price, swatch: hc.swatch, addedAt: hc.addedAt });
   });
+  /* ---------- 👁️ v17.3: 컬러렌즈(눈동자 색) 팔레트 (10색) ----------
+     ramp = [짙은 그림자, 중간 홍채, 밝은 홍채, 맑은 하이라이트]. null 이면 리컬러 없음(= 원래 기본 갈색 눈).
+     ramp2 가 있으면 오른쪽 눈에 다른 색을 입힌다(오드아이). 왼쪽 눈은 ramp.
+     렌즈는 흰자·하이라이트·다크브라운 외곽선은 그대로 두고 홍채(눈동자) 픽셀만 픽셀 팔레트 스왑한다. */
+  const LENS_COLORS = [
+    { id: "ec_brown", name: "내추럴 브라운", price: 0, swatch: "#7a4428", ramp: null },   // 무료 기본색 — 기존 기본 눈과 100% 동일(신상 배지 없음)
+    { id: "lens_black", name: "딥 블랙", price: 40, swatch: "#26262e", addedAt: "2027-01-01", ramp: [[16, 15, 20], [42, 42, 52], [86, 88, 104], [168, 172, 190]] },
+    { id: "lens_amber", name: "허니 앰버", price: 50, swatch: "#d18a16", addedAt: "2027-01-01", ramp: [[104, 54, 8], [176, 102, 14], [236, 164, 44], [255, 222, 128]] },
+    { id: "lens_gray", name: "미스티 그레이", price: 50, swatch: "#7e8798", addedAt: "2027-01-01", ramp: [[44, 48, 58], [94, 100, 114], [158, 166, 182], [234, 238, 246]] },
+    { id: "lens_hazel", name: "헤이즐 올리브", price: 50, swatch: "#8f8a3e", addedAt: "2027-01-01", ramp: [[58, 58, 22], [108, 106, 42], [164, 154, 66], [230, 222, 142]] },
+    { id: "lens_blue", name: "사파이어 블루", price: 60, swatch: "#2f66c8", addedAt: "2027-01-01", ramp: [[16, 30, 78], [32, 64, 150], [64, 120, 214], [156, 210, 255]] },
+    { id: "lens_green", name: "에메랄드 그린", price: 60, swatch: "#1c9c6e", addedAt: "2027-01-01", ramp: [[10, 52, 40], [20, 104, 74], [42, 168, 116], [146, 240, 190]] },
+    { id: "lens_violet", name: "드림 바이올렛", price: 60, swatch: "#7a4fd0", addedAt: "2027-01-01", ramp: [[40, 20, 84], [84, 44, 160], [142, 88, 222], [216, 180, 255]] },
+    { id: "lens_pink", name: "로즈 핑크", price: 60, swatch: "#d8628c", addedAt: "2027-01-01", ramp: [[104, 24, 54], [176, 48, 92], [236, 96, 142], [255, 190, 214]] },
+    { id: "lens_odd", name: "오드아이 (블루&골드)", price: 80, swatch: "linear-gradient(90deg, #3f7fe0 0 50%, #e0aa3a 50% 100%)", addedAt: "2027-01-01", ramp: [[16, 30, 78], [32, 64, 150], [64, 120, 214], [156, 210, 255]], ramp2: [[118, 62, 10], [196, 122, 20], [248, 184, 54], [255, 232, 150]] }
+  ];
+  const LENS_COLOR_BY_ID = {};
+  LENS_COLORS.forEach((lc) => {
+    LENS_COLOR_BY_ID[lc.id] = lc;
+    SHOP_ITEMS.push({ id: lc.id, cat: "eyeColor", name: lc.name, price: lc.price, swatch: lc.swatch, addedAt: lc.addedAt });
+  });
+
   const SHOP_ITEM_BY_ID = {};
   SHOP_ITEMS.forEach((it) => { SHOP_ITEM_BY_ID[it.id] = it; });
 
@@ -9204,7 +9232,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v17.2-small-eyes";   // 2027-01-01 v17.2: '다른 얼굴' 11종 눈 대폭 축소(아담·귀여운 콩눈/구슬눈/단추눈/LED 하트눈) — face_worker(v16.2) 그대로 유지, 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v17.3-eye-color-gaze";   // 2027-01-01 v17.3: 컬러렌즈(눈동자 색) + 기본 눈 기반 눈빛 4종(시크·강아지·고양이·똑똑이) 에셋 추가 — 캐시 버스팅
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -9228,7 +9256,7 @@
   function preloadAvatarAssets() {
     SHOP_ITEMS.forEach((it) => {
       if (!it || !it.id || it.id.endsWith("_none")) return;
-      if (it.cat === "hairColor") return;   // 머리색은 이미지 에셋 없이 클라이언트 리컬러
+      if (it.cat === "hairColor" || it.cat === "eyeColor") return;   // 머리색·컬러렌즈는 이미지 에셋 없이 클라이언트 리컬러
       if (avatarImgCache[it.id]) return;
       const img = new Image();
       img.decoding = "async";
@@ -9350,29 +9378,167 @@
     return avatarAssetUrl(hairId);
   }
 
+  /* ---------- 👁️ v17.3: 컬러렌즈(눈동자 색) 리컬러 엔진 — 160×160 오프스크린 캔버스, eyeId+lensId 캐시 ----------
+     눈 스프라이트(eyes_default·새 눈빛 4종·기존 갈색 계열 눈)에서 흰자·하이라이트·다크브라운 외곽선은 그대로 두고
+     홍채(따뜻한 갈색 계열) 픽셀만 렌즈 램프로 픽셀 팔레트 스왑한다. 도트가 뭉개지지 않는 100% 하드엣지 픽셀 교체. */
+  const EYE_PX = 160;
+  const eyeTintCache = {};   // "eyeId|lensId" -> dataURL | null(실패)
+
+  function isLensActiveColor(lensId) {
+    const lc = lensId ? LENS_COLOR_BY_ID[lensId] : null;
+    return Boolean(lc && lc.ramp);
+  }
+
+  // 렌즈 적용 대상=홍채 픽셀: 너무 어두운 외곽선(lum<20)과 너무 밝은 흰자·하이라이트(lum>=195, 옅은 눈썹 라인 포함)는 제외
+  function isLensIrisPixel(r, g, b) {
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    return lum >= 20 && lum < 195;
+  }
+
+  function lerpLensRamp(ramp, t) {
+    const tt = t < 0 ? 0 : t > 1 ? 1 : t;
+    const seg = tt * (ramp.length - 1);
+    const i0 = Math.min(ramp.length - 2, Math.floor(seg));
+    const k = seg - i0;
+    const c0 = ramp[i0], c1 = ramp[i0 + 1];
+    return [Math.round(c0[0] + (c1[0] - c0[0]) * k), Math.round(c0[1] + (c1[1] - c0[1]) * k), Math.round(c0[2] + (c1[2] - c0[2]) * k)];
+  }
+
+  function computeEyeTint(eyeId, lensId) {
+    const lc = LENS_COLOR_BY_ID[lensId];
+    if (!lc || !lc.ramp) return null;
+    const eimg = avatarImgCache[eyeId];
+    if (!eimg || !eimg.complete || !eimg.naturalWidth) return null;
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = EYE_PX; cv.height = EYE_PX;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.clearRect(0, 0, EYE_PX, EYE_PX);
+      cx.drawImage(eimg, 0, 0, EYE_PX, EYE_PX);
+      const id = cx.getImageData(0, 0, EYE_PX, EYE_PX);
+      const d = id.data;
+      const lumAt = (i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      // 왼쪽/오른쪽 눈 각각의 홍채 밝기 분포(5%~95%) — 오드아이도 눈마다 자연스럽게 농도가 퍼지도록
+      const lumsL = [], lumsR = [];
+      for (let y = 0; y < EYE_PX; y++) {
+        for (let x = 0; x < EYE_PX; x++) {
+          const i = (y * EYE_PX + x) * 4;
+          if (d[i + 3] === 0) continue;
+          if (!isLensIrisPixel(d[i], d[i + 1], d[i + 2])) continue;
+          (x < EYE_PX / 2 ? lumsL : lumsR).push(lumAt(i));
+        }
+      }
+      const rangeOf = (arr) => {
+        if (!arr.length) return null;
+        arr.sort((a, b) => a - b);
+        const lo = arr[Math.floor(arr.length * 0.05)];
+        const hi = arr[Math.max(0, Math.floor(arr.length * 0.95) - 1)];
+        return { lo: lo, span: Math.max(1, hi - lo), any: true };
+      };
+      const rangeL = rangeOf(lumsL), rangeR = rangeOf(lumsR);
+      const rL = rangeL || rangeR, rR = rangeR || rangeL;
+      if (!rL) return null;   // 홍채 픽셀이 없는 눈(감은 눈·깜짝눈 등)은 원본 그대로
+      // 밝기 변화가 거의 없는 그림(눈웃음 초승달처럼 어두운 선 두 줄뿐)은 홍채가 아니므로 리컬러하지 않는다
+      if ((!rangeL || rangeL.span < 24) && (!rangeR || rangeR.span < 24)) return null;
+      const rampL = lc.ramp;
+      const rampR = lc.ramp2 || lc.ramp;
+      for (let y = 0; y < EYE_PX; y++) {
+        for (let x = 0; x < EYE_PX; x++) {
+          const i = (y * EYE_PX + x) * 4;
+          if (d[i + 3] === 0) continue;
+          if (!isLensIrisPixel(d[i], d[i + 1], d[i + 2])) continue;
+          const rg = x < EYE_PX / 2 ? rL : rR;
+          const ramp = x < EYE_PX / 2 ? rampL : rampR;
+          const t = (lumAt(i) - rg.lo) / rg.span;
+          const c = lerpLensRamp(ramp, t);
+          d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+        }
+      }
+      cx.putImageData(id, 0, 0);
+      return cv.toDataURL("image/png");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 눈 레이어 img src: 렌즈가 기본(ec_brown)이면 원본 에셋, 아니면 캐시된 리컬러 dataURL.
+  function getEyeLayerSrc(eyeId, lensId) {
+    if (!isLensActiveColor(lensId)) return avatarAssetUrl(eyeId);
+    const key = eyeId + "|" + lensId;
+    if (key in eyeTintCache) return eyeTintCache[key] || avatarAssetUrl(eyeId);
+    const url = computeEyeTint(eyeId, lensId);
+    if (url) { eyeTintCache[key] = url; return url; }
+    return avatarAssetUrl(eyeId);
+  }
+
+  // 머리색·렌즈 리컬러가 준비되는 대로 다시 그린다 (이미지 로드 전에는 원본을 잠시 쓰고 대기)
+  // 렌더 직후 DOM에 아직 붙기 전(isConnected=false)인 요소도 잠시 기다렸다가 붙으면 다시 그린다.
+  let tintFlushTimer = null;
+  function scheduleTintFlush(ms) {
+    if (tintFlushTimer) return;
+    tintFlushTimer = setTimeout(() => { tintFlushTimer = null; flushPendingTints(); }, ms || 120);
+  }
+
   function flushPendingTints() {
     for (let i = pendingTintEls.length - 1; i >= 0; i--) {
       const el = pendingTintEls[i];
       const p = el && el.__minimePendingTint;
-      if (!el || !el.isConnected || !p) { pendingTintEls.splice(i, 1); continue; }
+      if (!el || !p) { pendingTintEls.splice(i, 1); continue; }
+      p.tries = (p.tries || 0) + 1;
+      if (p.tries > 220) { pendingTintEls.splice(i, 1); continue; }   // 오래 해결 안 되는 요소는 원본 상태로 확정
+      if (!el.isConnected) { if (p.tries > 6) pendingTintEls.splice(i, 1); continue; }   // 아직 DOM에 안 붙음 — 잠시 기다렸다가 다시 시도(끝내 안 붙으면 정리)
+      let stillPending = false;
+      // 1) 머리색 리컬러 대기
       const hairId = resolveAvatarLayerId("hair", p.eq.hair);
       const col = p.eq.hairColor || "hc_brown";
-      if (!hairId) { pendingTintEls.splice(i, 1); continue; }
-      const key = hairId + "|" + col;
-      if (hairTintCache[key]) { pendingTintEls.splice(i, 1); renderMinime(el, p.eq, p.opts); continue; }
-      if (hairMaskCache[hairId] === null) { pendingTintEls.splice(i, 1); continue; }
-      ensureHairMask(hairId);
-      const himg = avatarImgCache[hairId];
-      if (himg && himg.complete && himg.naturalWidth) {
-        const url = computeHairTint(hairId, col);
-        if (url) { hairTintCache[key] = url; }
-        pendingTintEls.splice(i, 1);
-        if (url) renderMinime(el, p.eq, p.opts);
-      } else if (himg && !himg.__tintHook) {
-        himg.__tintHook = true;
-        himg.addEventListener("load", () => flushPendingTints(), { once: true });
+      const hairWantsTint = Boolean(hairId && col !== "hc_brown" && HAIR_COLOR_BY_ID[col] && HAIR_COLOR_BY_ID[col].ramp);
+      const hairKey = hairId ? hairId + "|" + col : "";
+      if (hairWantsTint && !hairTintCache[hairKey] && hairMaskCache[hairId] !== null) {
+        ensureHairMask(hairId);
+        const himg = avatarImgCache[hairId];
+        if (himg && himg.complete && himg.naturalWidth) {
+          if (hairMaskCache[hairId]) {
+            const url = computeHairTint(hairId, col);
+            if (url) hairTintCache[hairKey] = url;
+          } else if (hairMaskCache[hairId] === undefined) {
+            stillPending = true;
+          }
+        } else if (!himg || !himg.complete) {
+          stillPending = true;
+          if (himg && !himg.__tintHook) {
+            himg.__tintHook = true;
+            himg.addEventListener("load", () => flushPendingTints(), { once: true });
+            himg.addEventListener("error", () => flushPendingTints(), { once: true });
+          }
+        }
       }
+      // 2) 컬러렌즈 리컬러 대기
+      const eyesId = resolveAvatarLayerId("eyes", p.eq.eyes);
+      const lensId = p.eq.eyeColor || "ec_brown";
+      if (eyesId && isLensActiveColor(lensId)) {
+        const eyeKey = eyesId + "|" + lensId;
+        if (!(eyeKey in eyeTintCache)) {
+          const eimg = avatarImgCache[eyesId];
+          if (eimg && eimg.complete && eimg.naturalWidth) {
+            const url = computeEyeTint(eyesId, lensId);
+            eyeTintCache[eyeKey] = url || null;
+          } else if (!eimg || !eimg.complete) {
+            stillPending = true;
+            if (eimg && !eimg.__tintHook) {
+              eimg.__tintHook = true;
+              eimg.addEventListener("load", () => flushPendingTints(), { once: true });
+              eimg.addEventListener("error", () => { eyeTintCache[eyeKey] = null; flushPendingTints(); }, { once: true });
+            }
+          } else {
+            eyeTintCache[eyeKey] = null;   // 이미지 로드 실패 — 원본 유지
+          }
+        }
+      }
+      if (stillPending) continue;
+      pendingTintEls.splice(i, 1);
+      renderMinime(el, p.eq, p.opts);
     }
+    if (pendingTintEls.length) scheduleTintFlush(140);
   }
 
   function resolveAvatarLayerId(cat, id) {
@@ -9433,7 +9599,7 @@
       if (cat === "hair") {
         const col = eq.hairColor || "hc_brown";
         const src = getHairLayerSrc(layerId, col);
-        if (col !== "hc_brown" && HAIR_COLOR_BY_ID[col] && HAIR_COLOR_BY_ID[col].ramp && src === avatarAssetUrl(layerId)) tintPending = true;
+        if (col !== "hc_brown" && HAIR_COLOR_BY_ID[col] && HAIR_COLOR_BY_ID[col].ramp && src === avatarAssetUrl(layerId) && hairMaskCache[layerId] !== null && !(avatarImgCache[layerId] && avatarImgCache[layerId].complete && !avatarImgCache[layerId].naturalWidth)) tintPending = true;
         addUrlLayer(layerId, src, cat);
         return;
       }
@@ -9445,6 +9611,14 @@
           return;
         }
       }
+      if (cat === "eyes") {
+        // 👁️ v17.3: 컬러렌즈 — 눈 모양 스프라이트의 홍채 픽셀만 렌즈 색으로 팔레트 스왑
+        const lensId = eq.eyeColor || "ec_brown";
+        const src = getEyeLayerSrc(layerId, lensId);
+        if (isLensActiveColor(lensId) && !((layerId + "|" + lensId) in eyeTintCache) && src === avatarAssetUrl(layerId) && !(avatarImgCache[layerId] && avatarImgCache[layerId].complete && !avatarImgCache[layerId].naturalWidth)) tintPending = true;
+        addUrlLayer(layerId, src, cat);
+        return;
+      }
       addUrlLayer(layerId, avatarAssetUrl(layerId), cat);
     };
 
@@ -9452,7 +9626,9 @@
     if (!bgOnly) {
       addLayer("outfit", eq.outfit);
       addLayer("hair", eq.hair);
-      if (isModularFace(eq)) {
+      // 👁️ v17.3: 기본 얼굴(표정 프리셋 아님)에 컬러렌즈를 끼면 모듈형 얼굴로 그려 클린 얼굴 위에 렌즈 입힌 눈을 올린다
+      const lensOnDefaultFace = isLensActiveColor(eq.eyeColor) && eq.face === "face_default";
+      if (isModularFace(eq) || lensOnDefaultFace) {
         // 기본 이목구비를 지운 클린 얼굴 위에 눈·입·코·볼터치를 겹친다
         addUrlLayer("face_clean", avatarAssetUrl("face_clean"), "face");
         MODULAR_FACE_CATS.forEach((cat) => addLayer(cat, eq[cat]));
@@ -9464,9 +9640,10 @@
     }
     el.appendChild(frag);
     if (tintPending) {
-      el.__minimePendingTint = { eq: eq, opts: o };
+      el.__minimePendingTint = { eq: eq, opts: o, tries: 0 };
       pendingTintEls.push(el);
-      flushPendingTints();
+      if (el.isConnected) flushPendingTints();
+      else scheduleTintFlush(50);
     } else {
       el.__minimePendingTint = null;
     }
@@ -9661,6 +9838,11 @@
   // 표정 프리셋(기본 미소 제외)을 쓰면 눈·입·코·볼터치는 기본값으로 돌아간다. — 한 번에 한 모드만 적용된다.
   function applyFacePrecedence(eq, cat, id) {
     if (!eq) return eq;
+    if (cat === "eyeColor") {
+      // 👁️ v17.3: 컬러렌즈는 기본 얼굴·믹스매치 눈에 보인다 — 표정 프리셋·다른 얼굴을 쓰고 있었다면 ‘기본 미소’로 바꿔 렌즈가 보이게
+      if (isLensActiveColor(id) && eq.face && eq.face !== "face_default") eq.face = "face_default";
+      return eq;
+    }
     if (MODULAR_FACE_CATS.indexOf(cat) !== -1) {
       if (id !== SHOP_FREE_DEFAULT[cat] && eq.face && eq.face !== "face_default") eq.face = "face_default";
     } else if (cat === "face" && id !== "face_default") {
@@ -9683,8 +9865,11 @@
     else combo[it.cat] = it.id;
     if (it.cat === "face") {
       MODULAR_FACE_CATS.forEach((c) => { delete combo[c]; });
+      if (it.id !== "face_default") delete combo.eyeColor;   // 👁️ v17.3: 표정 프리셋 미리보기 중엔 컬러렌즈 미리보기 제외
     } else if (MODULAR_FACE_CATS.indexOf(it.cat) !== -1) {
       delete combo.face;
+    } else if (it.cat === "eyeColor" && isLensActiveColor(it.id)) {
+      delete combo.face;   // 👁️ v17.3: 컬러렌즈는 기본 얼굴·믹스매치 눈에 보이므로 표정 프리셋 미리보기는 해제
     }
   }
 
@@ -9725,7 +9910,7 @@
       eq.mouth = SHOP_FREE_DEFAULT.mouth;
       eq.nose = SHOP_FREE_DEFAULT.nose;
       eq.blush = SHOP_FREE_DEFAULT.blush;
-    } else if (MODULAR_FACE_CATS.some((c) => pc[c])) {
+    } else if (MODULAR_FACE_CATS.some((c) => pc[c]) || isLensActiveColor(pc.eyeColor)) {
       if (eq.face && eq.face !== "face_default") eq.face = "face_default";
     }
     return eq;
@@ -12187,6 +12372,54 @@
     return wrap;
   }
 
+  // 👁️ v17.3: 컬러렌즈(눈동자 색) 스와치 선택 — 머리색 스와치와 같은 동작(누르면 코디 미리보기 조합에 담기고 바로 미리 착용)
+  function buildEyeColorSwatches(combo, memberId, onChange) {
+    const baseEq = getBaseEquipped(memberId);
+    const curId = (combo && combo.eyeColor) || baseEq.eyeColor || "ec_brown";
+    const cur = LENS_COLOR_BY_ID[curId] || LENS_COLORS[0];
+    const wrap = document.createElement("div");
+    wrap.className = "hc-box hc-box-lens";
+    wrap.id = "eyeColorSwatchBox";
+    const head = document.createElement("div");
+    head.className = "hc-head";
+    const lab = document.createElement("span");
+    lab.className = "hc-label";
+    lab.textContent = "👁️ 눈동자 색 (컬러렌즈)";
+    head.appendChild(lab);
+    const curEl = document.createElement("span");
+    curEl.className = "hc-cur";
+    const dot = document.createElement("span");
+    dot.className = "hc-dot";
+    dot.style.background = cur.swatch;
+    curEl.appendChild(dot);
+    const nm = document.createElement("b");
+    nm.textContent = cur.name;
+    curEl.appendChild(nm);
+    head.appendChild(curEl);
+    wrap.appendChild(head);
+    const row = document.createElement("div");
+    row.className = "hc-swatches";
+    LENS_COLORS.forEach((lc) => {
+      const item = SHOP_ITEM_BY_ID[lc.id];
+      const swNew = isNewItem(item);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hc-swatch" + (curId === lc.id ? " active" : "") + (swNew ? " is-new" : "");
+      b.dataset.lens = lc.id;
+      b.title = `${lc.name}${swNew ? " · 🆕 신상" : ""}${item && item.price ? ` · ${item.price}P` : " · 무료 기본"}`;
+      b.setAttribute("aria-label", `컬러렌즈 ${lc.name}${swNew ? " (신상)" : ""}`);
+      b.style.setProperty("--sw", lc.swatch);
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePreviewCombo(combo, lc.id, memberId);
+        if (typeof onChange === "function") onChange();
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+    return wrap;
+  }
+
   function buildFaceModeHintEl(category) {
     let text = "";
     if (category === "otherface") {
@@ -12197,6 +12430,8 @@
       text = "🧩 믹스매치 얼굴 모드예요. 눈·입·코·볼터치를 자유롭게 조합할 수 있고, 하나라도 바꾸면 표정 프리셋 대신 이 조합으로 보여요.";
     } else if (category === "hairColor") {
       text = "🎨 머리색은 지금 착용한 머리(모든 헤어 스타일)에 칠해져요. 스와치를 누르면 바로 미리 볼 수 있어요.";
+    } else if (category === "eyeColor") {
+      text = "👁️ 컬러렌즈는 흰자·하이라이트·외곽선은 그대로 두고 눈동자(홍채) 색만 바꿔요. 기본 얼굴·기본 눈·새 눈빛 4종·믹스매치 눈에 자연스럽게 적용되고, 표정 프리셋·다른 얼굴의 눈에는 적용되지 않아요. 스와치를 누르면 바로 미리 볼 수 있어요.";
     } else {
       return null;
     }
@@ -12469,6 +12704,7 @@
     body.appendChild(prevRow);
 
     body.appendChild(buildHairColorSwatches(avatarModalPreviewCombo, member.id, () => renderAvatarModalContent()));
+    body.appendChild(buildEyeColorSwatches(avatarModalPreviewCombo, member.id, () => renderAvatarModalContent()));
 
     const pendingBtnModal = buildPendingLevelButton(member, pts);
     if (pendingBtnModal) body.appendChild(pendingBtnModal);
@@ -12571,7 +12807,7 @@
       t.textContent = "🛍️ 로그인하고 내 미니미를 꾸며 보세요!";
       const s = document.createElement("div");
       s.className = "shop-login-gate-sub";
-      s.textContent = "인증으로 모은 포인트로 옷·머리·머리색·눈·입·코·볼터치·표정·다른 얼굴·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
+      s.textContent = "인증으로 모은 포인트로 옷·머리·머리색·눈·컬러렌즈·입·코·볼터치·표정·다른 얼굴·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
       gate.appendChild(t);
       gate.appendChild(s);
       const row = document.createElement("div");
@@ -12620,6 +12856,7 @@
       prevRow.appendChild(info);
       hero.appendChild(prevRow);
       hero.appendChild(buildHairColorSwatches(shopPreviewCombo, null, () => renderShop()));
+      hero.appendChild(buildEyeColorSwatches(shopPreviewCombo, null, () => renderShop()));
       return;
     }
 
@@ -12713,6 +12950,7 @@
     prevRow.appendChild(info);
     hero.appendChild(prevRow);
     hero.appendChild(buildHairColorSwatches(shopPreviewCombo, target.id, () => renderShop()));
+    hero.appendChild(buildEyeColorSwatches(shopPreviewCombo, target.id, () => renderShop()));
 
     const pendingBtnHero = buildPendingLevelButton(target, pts);
     if (pendingBtnHero) hero.appendChild(pendingBtnHero);
@@ -13212,6 +13450,7 @@
     { id: "outfit", label: "의상" },
     { id: "hair", label: "헤어" },
     { id: "hairColor", label: "머리색" },
+    { id: "eyeColor", label: "렌즈" },   // 👁️ v17.3: 보유한 컬러렌즈만 모아 보기
     { id: "faceparts", label: "표정·얼굴 파츠" },
     { id: "hat", label: "모자" },
     { id: "acc", label: "소품" },
@@ -13343,7 +13582,7 @@
       t.textContent = "🧥 내 옷장을 보려면 스터디원 로그인이 필요해요!";
       const s = document.createElement("div");
       s.className = "shop-login-gate-sub";
-      s.textContent = "내 4자리 비번(또는 👑 관리자 모드)으로 로그인하면 내가 가진 옷·헤어·머리색·표정·모자·소품·배경을 한눈에 보고 바로 갈아입거나 해제할 수 있어요.";
+      s.textContent = "내 4자리 비번(또는 👑 관리자 모드)으로 로그인하면 내가 가진 옷·헤어·머리색·컬러렌즈·표정·모자·소품·배경을 한눈에 보고 바로 갈아입거나 해제할 수 있어요.";
       const row = document.createElement("div");
       row.className = "shop-login-members";
       getMembersList().forEach((mem) => {
@@ -13668,6 +13907,8 @@
     // v8 추가 (읽기/검증용)
     HAIR_COLORS: HAIR_COLORS,
     MODULAR_FACE_CATS: MODULAR_FACE_CATS,
+    SHOP_EQUIP_CATS: SHOP_EQUIP_CATS,
+    SHOP_FREE_DEFAULT: SHOP_FREE_DEFAULT,
     isModularFace: isModularFace,
     getDisplayEquipped: getDisplayEquipped,
     togglePreviewCombo: togglePreviewCombo,
@@ -13721,6 +13962,19 @@
       masksLoaded: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k]).length,
       masksFailed: Object.keys(hairMaskCache).filter((k) => hairMaskCache[k] === null).length,
       tints: Object.keys(hairTintCache).length,
+      pendingEls: pendingTintEls.length
+    }),
+    // 👁️ v17.3 추가 (컬러렌즈·새 눈빛 검증용)
+    LENS_COLORS: LENS_COLORS,
+    LENS_COLOR_BY_ID: LENS_COLOR_BY_ID,
+    isLensActiveColor: isLensActiveColor,
+    isLensIrisPixel: isLensIrisPixel,
+    computeEyeTint: computeEyeTint,
+    getEyeLayerSrc: getEyeLayerSrc,
+    applyFacePrecedence: applyFacePrecedence,
+    getEyeTintState: () => ({
+      tints: Object.keys(eyeTintCache).filter((k) => eyeTintCache[k]).length,
+      failed: Object.keys(eyeTintCache).filter((k) => !eyeTintCache[k]).length,
       pendingEls: pendingTintEls.length
     }),
     // 🏠 v16 추가 (읽기/검증용)
