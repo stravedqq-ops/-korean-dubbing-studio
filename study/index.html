@@ -4029,6 +4029,13 @@
   .perf-card { gap: 8px; }
   .perf-card .penalty-body-inner > :first-child { margin-top: 2px; }
   .perf-card:not(.is-open) .penalty-body-inner > :first-child { margin-top: 0; }
+
+  /* 📋 v16.3: 인증표 상단 랭킹 카드 4개 접기/펼치기 (penalty-card 패턴 그대로 재사용 · 기본 펼침) */
+  .fold-card .penalty-toggle-title { min-width: 0; white-space: normal; line-height: 1.25; }
+  .fold-card .penalty-body-inner { gap: 6px; }
+  .fold-card .penalty-body-inner > :first-child { margin-top: 2px; }
+  .fold-card:not(.is-open) .penalty-body-inner > :first-child { margin-top: 0; }
+  .fold-card.is-open .penalty-body { grid-template-rows: 1fr; }
 </style>
 </head>
 <body>
@@ -4094,21 +4101,35 @@
   </nav>
 
   <div id="studyMainView" style="display:flex; flex-direction:column; gap:13px;">
-  <!-- Top Rankings: Today Order & Monthly Total -->
+  <!-- Top Rankings: Today Order & Monthly Total (v16.3: 접기/펼치기 — penalty-card와 같은 패턴, 기본 펼침) -->
   <section class="rank-grid" aria-label="오늘과 이달의 인증 순위">
-    <div class="rank-card">
-      <div class="rank-head">
-        <span>⚡ 오늘의 인증 순서</span>
-        <span class="rank-sub" id="todayRankDate"></span>
+    <div class="rank-card fold-card" id="todayOrderCard">
+      <button type="button" class="penalty-toggle" id="todayOrderToggleBtn" aria-expanded="true" aria-controls="todayOrderBody">
+        <span class="penalty-toggle-top">
+          <span class="penalty-toggle-title">⚡ 오늘의 인증 순서</span>
+          <span class="penalty-toggle-caret" id="todayOrderToggleCaret" aria-hidden="true">접기 ▴</span>
+        </span>
+        <span class="penalty-toggle-summary" id="todayOrderSummary"></span>
+      </button>
+      <div class="penalty-body" id="todayOrderBody">
+        <div class="penalty-body-inner">
+          <div class="rank-list" id="todayRankList"></div>
+        </div>
       </div>
-      <div class="rank-list" id="todayRankList"></div>
     </div>
-    <div class="rank-card">
-      <div class="rank-head">
-        <span>🏆 이달의 인증 순위</span>
-        <span class="rank-sub" id="monthRankLabel"></span>
+    <div class="rank-card fold-card" id="monthRankCard">
+      <button type="button" class="penalty-toggle" id="monthRankToggleBtn" aria-expanded="true" aria-controls="monthRankBody">
+        <span class="penalty-toggle-top">
+          <span class="penalty-toggle-title">🏆 이달의 인증 순위</span>
+          <span class="penalty-toggle-caret" id="monthRankToggleCaret" aria-hidden="true">접기 ▴</span>
+        </span>
+        <span class="penalty-toggle-summary" id="monthRankSummary"></span>
+      </button>
+      <div class="penalty-body" id="monthRankBody">
+        <div class="penalty-body-inner">
+          <div class="rank-list" id="monthRankList"></div>
+        </div>
       </div>
-      <div class="rank-list" id="monthRankList"></div>
     </div>
   </section>
 
@@ -4144,21 +4165,35 @@
     </div>
   </section>
 
-  <!-- Quiz Ranking & Hall of Fame on Study Tab -->
+  <!-- Quiz Ranking & Hall of Fame on Study Tab (v16.3: 접기/펼치기 — penalty-card와 같은 패턴, 기본 펼침) -->
   <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
-    <div class="rank-card">
-      <div class="rank-head">
-        <span>🧩 영어 문장 퀴즈 랭킹</span>
-        <span class="rank-sub" id="quizRankSubStudy">누적 정답 수</span>
+    <div class="rank-card fold-card" id="quizRankCard">
+      <button type="button" class="penalty-toggle" id="quizRankToggleBtn" aria-expanded="true" aria-controls="quizRankBody">
+        <span class="penalty-toggle-top">
+          <span class="penalty-toggle-title">🧩 영어 문장 퀴즈 랭킹</span>
+          <span class="penalty-toggle-caret" id="quizRankToggleCaret" aria-hidden="true">접기 ▴</span>
+        </span>
+        <span class="penalty-toggle-summary" id="quizRankSummary"></span>
+      </button>
+      <div class="penalty-body" id="quizRankBody">
+        <div class="penalty-body-inner">
+          <div class="rank-list" id="quizRankListStudy"></div>
+        </div>
       </div>
-      <div class="rank-list" id="quizRankListStudy"></div>
     </div>
-    <div class="rank-card">
-      <div class="rank-head">
-        <span>🏛️ 예문 기여 명예의 전당</span>
-        <span class="rank-sub">추가한 영어 글자 수</span>
+    <div class="rank-card fold-card" id="contribHallCard">
+      <button type="button" class="penalty-toggle" id="contribHallToggleBtn" aria-expanded="true" aria-controls="contribHallBody">
+        <span class="penalty-toggle-top">
+          <span class="penalty-toggle-title">🏛️ 예문 기여 명예의 전당</span>
+          <span class="penalty-toggle-caret" id="contribHallToggleCaret" aria-hidden="true">접기 ▴</span>
+        </span>
+        <span class="penalty-toggle-summary" id="contribHallSummary"></span>
+      </button>
+      <div class="penalty-body" id="contribHallBody">
+        <div class="penalty-body-inner">
+          <div class="rank-list" id="contribRankListStudy"></div>
+        </div>
       </div>
-      <div class="rank-list" id="contribRankListStudy"></div>
     </div>
   </section>
 
@@ -5490,8 +5525,6 @@
   function renderRankingsAndChart(members) {
     const now = new Date();
     const todayStr = getTodayStr();
-    document.getElementById("todayRankDate").textContent = `${now.getMonth() + 1}/${now.getDate()}`;
-    document.getElementById("monthRankLabel").textContent = `${now.getMonth() + 1}월 누적`;
     document.getElementById("monthChartSub").textContent = `${now.getMonth() + 1}월 전체 · ⛄ 목표 달성`;
 
     const todayEntries = [];
@@ -5507,6 +5540,16 @@
       if (b.ts === 0) return -1;
       return a.ts - b.ts;
     });
+
+    // 📋 v16.3: 접었을 때 한 줄 요약 (오늘의 인증 순서)
+    const todayHead = `${now.getMonth() + 1}/${now.getDate()}`;
+    if (todayEntries.length === 0) {
+      setFoldCardSummary("todayOrder", `${todayHead} · 아직 인증 없음`);
+    } else {
+      const todayFirst = todayEntries[0];
+      const todayFirstTime = todayFirst.ts > 0 ? ` ${formatTime(todayFirst.ts)}` : "";
+      setFoldCardSummary("todayOrder", `${todayHead} · 오늘 ${todayEntries.length}명 인증 · 1등 ${todayFirst.member.name}${todayFirstTime}`);
+    }
 
     const todayListEl = document.getElementById("todayRankList");
     todayListEl.textContent = "";
@@ -5549,6 +5592,13 @@
     const monthListEl = document.getElementById("monthRankList");
     monthListEl.textContent = "";
     const activeMonth = monthEntries.filter((e) => e.count > 0);
+    // 📋 v16.3: 접었을 때 한 줄 요약 (이달의 인증 순위)
+    const monthHead = `${now.getMonth() + 1}월 누적`;
+    if (activeMonth.length === 0) {
+      setFoldCardSummary("monthRank", `${monthHead} · 아직 인증 없음`);
+    } else {
+      setFoldCardSummary("monthRank", `${monthHead} · ${activeMonth.length}명 참여 · 1등 ${activeMonth[0].member.name} ${activeMonth[0].count}회`);
+    }
     if (activeMonth.length === 0) {
       const empty = document.createElement("span");
       empty.className = "rank-empty";
@@ -6025,6 +6075,11 @@
       .filter((x) => x.correct > 0)
       .sort((a, b) => b.correct - a.correct || b.bestStreak - a.bestStreak);
 
+    // 📋 v16.3: 접었을 때 한 줄 요약 (영어 문장 퀴즈 랭킹)
+    setFoldCardSummary("quizRank", ranked.length
+      ? `누적 정답 수 · ${ranked.length}명 참여 · 1등 ${ranked[0].member.name} ${ranked[0].correct}문제`
+      : "누적 정답 수 · 아직 정답 기록 없음");
+
     [document.getElementById("quizRankListStudy"), document.getElementById("quizRankList")].forEach((el) => {
       if (!el) return;
       el.innerHTML = "";
@@ -6061,6 +6116,11 @@
       .map((m) => ({ member: m, chars: charsByMember[m.id] || 0 }))
       .filter((x) => x.chars > 0)
       .sort((a, b) => b.chars - a.chars);
+
+    // 📋 v16.3: 접었을 때 한 줄 요약 (예문 기여 명예의 전당)
+    setFoldCardSummary("contribHall", contribRanked.length
+      ? `추가한 영어 글자 수 · ${contribRanked.length}명 · 1등 ${contribRanked[0].member.name} ${contribRanked[0].chars.toLocaleString()}자`
+      : "추가한 영어 글자 수 · 아직 등록된 예문 없음");
 
     [document.getElementById("contribRankListStudy"), document.getElementById("contribRankList")].forEach((el) => {
       if (!el) return;
@@ -9807,6 +9867,35 @@
     applyPerfBoardState(open);
   }
 
+  /* ---------- 📋 v16.3: 인증표 상단 랭킹 카드 4개 접기/펼치기 (기본 펼침 · localStorage 유지) ---------- */
+  const FOLD_CARD_KEYS = {
+    todayOrder: "study:todayOrderOpen",
+    monthRank: "study:monthRankOpen",
+    quizRank: "study:quizRankOpen",
+    contribHall: "study:contribHallOpen"
+  };
+  function isFoldCardOpen(name) {
+    try { return localStorage.getItem(FOLD_CARD_KEYS[name]) !== "0"; } catch (e) { return true; }
+  }
+  function applyFoldCardState(name, open) {
+    const on = Boolean(open);
+    const card = document.getElementById(name + "Card");
+    const btn = document.getElementById(name + "ToggleBtn");
+    const caret = document.getElementById(name + "ToggleCaret");
+    if (card) card.classList.toggle("is-open", on);
+    if (btn) btn.setAttribute("aria-expanded", on ? "true" : "false");
+    if (caret) caret.textContent = on ? "접기 ▴" : "펼치기 ▾";
+  }
+  function setFoldCardOpen(name, open) {
+    if (!(name in FOLD_CARD_KEYS)) return;
+    try { localStorage.setItem(FOLD_CARD_KEYS[name], open ? "1" : "0"); } catch (e) {}
+    applyFoldCardState(name, open);
+  }
+  function setFoldCardSummary(name, text) {
+    const el = document.getElementById(name + "Summary");
+    if (el) el.textContent = text;
+  }
+
   function isRoomItemOwned(room, item) {
     if (!item) return false;
     if (Number(item.price) === 0) return true;   // 기본 휑한 방(0P)은 누구나
@@ -13067,6 +13156,14 @@
   });
   applyPerfBoardState(isPerfBoardOpen());
 
+  // 📋 v16.3: 인증표 상단 랭킹 카드 4개 접기/펼치기 토글 (카드 헤더 버튼 전체가 토글 · localStorage 유지 · 기본 펼침)
+  Object.keys(FOLD_CARD_KEYS).forEach((name) => {
+    document.getElementById(name + "ToggleBtn")?.addEventListener("click", () => {
+      setFoldCardOpen(name, !isFoldCardOpen(name));
+    });
+    applyFoldCardState(name, isFoldCardOpen(name));
+  });
+
   // 🏠 v16: 마이룸 모달 · 구매 확인 모달
   document.getElementById("closeMyroomModalBtn")?.addEventListener("click", closeMyroomModal);
   document.getElementById("myroomModal")?.addEventListener("click", (e) => {
@@ -13207,7 +13304,11 @@
     isHideMyroom: isHideMyroom,
     setHideMyroom: setHideMyroom,
     isPerfBoardOpen: isPerfBoardOpen,
-    setPerfBoardOpen: setPerfBoardOpen
+    setPerfBoardOpen: setPerfBoardOpen,
+    // 📋 v16.3 추가 (읽기/검증용)
+    FOLD_CARD_KEYS: FOLD_CARD_KEYS,
+    isFoldCardOpen: isFoldCardOpen,
+    setFoldCardOpen: setFoldCardOpen
   };
 
   preloadAvatarAssets();
