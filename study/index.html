@@ -8939,7 +8939,8 @@
   ];
   const SHOP_EQUIP_CATS = ["hair", "outfit", "face", "hat", "acc", "bg", "eyes", "mouth", "nose", "blush", "hairColor", "eyeColor"];
   // v8: 모듈형 얼굴 파츠(눈·입·코·볼터치) · 머리색. 기존 Firebase 레코드에는 이 키들이 없으므로 기본값으로 폴백(100% 호환)
-  const MODULAR_FACE_CATS = ["eyes", "mouth", "nose", "blush"];
+  // 👁️ v17.5: 볼터치(blush)를 맨 먼저 그려 눈·입·코 위에 분홍이 덮이지 않게 한다 — 베이크 진짜 기본 얼굴처럼 볼터치가 눈 아래에 깔림
+  const MODULAR_FACE_CATS = ["blush", "eyes", "mouth", "nose"];
   const SHOP_FREE_DEFAULT = { hair: "hair_messy", outfit: "outfit_ragged", face: "face_default", hat: "hat_none", acc: "acc_none", bg: "bg_alley", eyes: "eyes_default", mouth: "mouth_default", nose: "nose_none", blush: "blush_default", hairColor: "hc_brown", eyeColor: "ec_brown" };
 
   const SHOP_ITEMS = [
@@ -9271,7 +9272,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v17.3-eye-color-gaze";   // 2027-01-01 v17.3: 컬러렌즈(눈동자 색) + 기본 눈 기반 눈빛 4종(시크·강아지·고양이·똑똑이) 에셋 추가 — 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v17.5-true-default-eyes";   // 2027-01-01 v17.5: 헤어에 베이크된 '진짜 기본 얼굴'의 작은 눈을 eyes_default 로 추출 + 홍채만 렌즈 리컬러 + 눈빛 4종 재작업
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -9434,6 +9435,26 @@
     return lum >= 20 && lum < 195;
   }
 
+  /* 👁️ v17.5: 진짜 기본 얼굴(헤어 베이크)에서 추출한 작은 기본 눈(eyes_default·눈빛 4종) 전용 홍채 마스크.
+     — IMG_6767 에서 사용자가 보라색으로 표시한 '눈동자 안쪽(홍채)' 범위 그대로. [y, x0, x1] (x<80 = 왼쪽 눈, x>=80 = 오른쪽 눈)
+     — 이 마스크 안의 픽셀 중 흰 하이라이트(lum>=195)만 빼고 렌즈 램프로 교체한다.
+       속눈썹·아이라인 꼬리·흰자·눈꼬리 라인·피부는 마스크 밖이라 100% 원본 그대로. */
+  const SMALL_EYE_IRIS_SPANS = [
+    // 왼쪽 눈 (x 66~72)
+    [61, 68, 71], [62, 67, 72], [63, 66, 72], [64, 66, 72], [65, 66, 72], [66, 66, 72], [67, 66, 72], [68, 67, 72], [69, 68, 71],
+    // 오른쪽 눈 (x 88~93)
+    [61, 88, 91], [62, 88, 92], [63, 90, 93], [64, 88, 93], [65, 88, 93], [66, 88, 93], [67, 88, 93], [68, 88, 92], [69, 89, 91]
+  ];
+  const SMALL_EYE_IRIS_MASK = (() => {
+    const m = new Uint8Array(EYE_PX * EYE_PX);
+    SMALL_EYE_IRIS_SPANS.forEach((s) => {
+      for (let x = s[1]; x <= s[2]; x++) m[s[0] * EYE_PX + x] = 1;
+    });
+    return m;
+  })();
+  const SMALL_EYE_SPRITE_IDS = { eyes_default: true, eyes_gaze_chic: true, eyes_gaze_puppy: true, eyes_gaze_cat: true, eyes_gaze_smart: true };
+  function isSmallEyeSprite(eyeId) { return Boolean(SMALL_EYE_SPRITE_IDS[eyeId]); }
+
   function lerpLensRamp(ramp, t) {
     const tt = t < 0 ? 0 : t > 1 ? 1 : t;
     const seg = tt * (ramp.length - 1);
@@ -9457,13 +9478,19 @@
       const id = cx.getImageData(0, 0, EYE_PX, EYE_PX);
       const d = id.data;
       const lumAt = (i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      // 👁️ v17.5: 작은 기본 눈(eyes_default·눈빛 4종)은 명시적인 홍채 마스크 안쪽만, 기존 갈색 눈은 밝기 필터로
+      const smallEye = isSmallEyeSprite(eyeId);
+      const inIris = (x, y, i) => {
+        if (d[i + 3] === 0) return false;
+        if (smallEye) return SMALL_EYE_IRIS_MASK[y * EYE_PX + x] === 1 && lumAt(i) < 195;
+        return isLensIrisPixel(d[i], d[i + 1], d[i + 2]);
+      };
       // 왼쪽/오른쪽 눈 각각의 홍채 밝기 분포(5%~95%) — 오드아이도 눈마다 자연스럽게 농도가 퍼지도록
       const lumsL = [], lumsR = [];
       for (let y = 0; y < EYE_PX; y++) {
         for (let x = 0; x < EYE_PX; x++) {
           const i = (y * EYE_PX + x) * 4;
-          if (d[i + 3] === 0) continue;
-          if (!isLensIrisPixel(d[i], d[i + 1], d[i + 2])) continue;
+          if (!inIris(x, y, i)) continue;
           (x < EYE_PX / 2 ? lumsL : lumsR).push(lumAt(i));
         }
       }
@@ -9477,15 +9504,14 @@
       const rangeL = rangeOf(lumsL), rangeR = rangeOf(lumsR);
       const rL = rangeL || rangeR, rR = rangeR || rangeL;
       if (!rL) return null;   // 홍채 픽셀이 없는 눈(감은 눈·깜짝눈 등)은 원본 그대로
-      // 밝기 변화가 거의 없는 그림(눈웃음 초승달처럼 어두운 선 두 줄뿐)은 홍채가 아니므로 리컬러하지 않는다
-      if ((!rangeL || rangeL.span < 24) && (!rangeR || rangeR.span < 24)) return null;
+      // 밝기 변화가 거의 없는 그림(눈웃음 초승달처럼 어두운 선 두 줄뿐)은 홍채가 아니므로 리컬러하지 않는다 (기존 갈색 눈만)
+      if (!smallEye && (!rangeL || rangeL.span < 24) && (!rangeR || rangeR.span < 24)) return null;
       const rampL = lc.ramp;
       const rampR = lc.ramp2 || lc.ramp;
       for (let y = 0; y < EYE_PX; y++) {
         for (let x = 0; x < EYE_PX; x++) {
           const i = (y * EYE_PX + x) * 4;
-          if (d[i + 3] === 0) continue;
-          if (!isLensIrisPixel(d[i], d[i + 1], d[i + 2])) continue;
+          if (!inIris(x, y, i)) continue;
           const rg = x < EYE_PX / 2 ? rL : rR;
           const ramp = x < EYE_PX / 2 ? rampL : rampR;
           const t = (lumAt(i) - rg.lo) / rg.span;
@@ -9665,9 +9691,12 @@
     if (!bgOnly) {
       addLayer("outfit", eq.outfit);
       addLayer("hair", eq.hair);
-      // 👁️ v17.3: 기본 얼굴(표정 프리셋 아님)에 컬러렌즈를 끼면 모듈형 얼굴로 그려 클린 얼굴 위에 렌즈 입힌 눈을 올린다
+      // 👁️ v17.5: 진짜 기본 얼굴(헤어 베이크)에 컬러렌즈만 낀 상태 — 클린 얼굴로 갈아끼우지 않고
+      // 베이크된 진짜 기본 얼굴 위에 새 eyes_default(홍채만 리컬러)만 겹쳐, 눈 크기·외곽선·속눈썹·흰자·입·볼터치는 그대로 두고 홍채 색만 바뀐다.
       const lensOnDefaultFace = isLensActiveColor(eq.eyeColor) && eq.face === "face_default";
-      if (isModularFace(eq) || lensOnDefaultFace) {
+      if (lensOnDefaultFace && !isModularFace(eq)) {
+        addLayer("eyes", eq.eyes);
+      } else if (isModularFace(eq) || lensOnDefaultFace) {
         // 기본 이목구비를 지운 클린 얼굴 위에 눈·입·코·볼터치를 겹친다
         addUrlLayer("face_clean", avatarAssetUrl("face_clean"), "face");
         MODULAR_FACE_CATS.forEach((cat) => addLayer(cat, eq[cat]));
