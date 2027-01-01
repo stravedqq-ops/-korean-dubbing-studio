@@ -9166,7 +9166,7 @@
      에셋은 study/assets/myroom/*.webp — 방은 320×160 도트 그리드, 가구는 그 그리드에
      1:1로 얹히는 크기(w×h)의 투명 도트 WebP라 배치할 때 도트가 그대로 맞아떨어져요. */
   const MYROOM_ASSET_DIR = "assets/myroom/";
-  const MYROOM_ASSET_VERSION = "v17.6-iso-rooms";
+  const MYROOM_ASSET_VERSION = "v17.7-iso-furniture";
   const ROOM_GRID_W = 320, ROOM_GRID_H = 160;
   const ROOM_DEFAULT_BG = "room_empty";
   const ROOM_MAX_DECOR = 16;   // v17: 가구 39종으로 늘어나 방당 16개까지 배치(기존 12 → 16)
@@ -9230,10 +9230,26 @@
     { id: "furn_street_can", cat: "furniture", name: "구걸 깡통(동전 몇 개)", price: 40, w: 20, h: 16, addedAt: "2027-01-01", desc: "찌그러진 은색 깡통 + 반짝이는 동전 두어 개" },
     { id: "furn_street_news", cat: "furniture", name: "신문지 이불", price: 45, w: 62, h: 22, addedAt: "2027-01-01", floor: true, desc: "바닥에 반듯하게 펼친/살짝 구겨진 신문지 잠자리 (바닥 레이어)" },
     { id: "furn_street_stool", cat: "furniture", name: "빨간 플라스틱 목욕의자", price: 40, w: 22, h: 26, addedAt: "2027-01-01", desc: "전설의 분식집·골목 빨간 사각 의자" },
-    { id: "furn_street_ramen", cat: "furniture", name: "빈 컵라면 & 생수병", price: 35, w: 24, h: 20, addedAt: "2027-01-01", desc: "소소한 길바닥 감성 소품" }
+    { id: "furn_street_ramen", cat: "furniture", name: "빈 컵라면 & 생수병", price: 35, w: 24, h: 20, addedAt: "2027-01-01", desc: "소소한 길바닥 감성 소품" },
+    // v17.7 (2027-01-02) 🛋️ 아이소메트릭(2:1 도트) 가구·소품 12종 — v17.6 아이소 ㄱ자 코너 방에 어울리는 심플·내추럴·우드·코지 세트
+    { id: "furn_iso_sofa", cat: "furniture", name: "아이소 패브릭 소파", price: 130, w: 67, h: 59, addedAt: "2027-01-02", desc: "아이보리 2인 패브릭 소파 + 버터·스카이 쿠션 2개 · 오른쪽 벽 쪽에 등지고 놓으면 찰떡 (2:1 아이소)" },
+    { id: "furn_iso_bed", cat: "furniture", name: "아이소 원목 침대", price: 150, w: 66, h: 58, addedAt: "2027-01-02", desc: "오크 프레임 + 화이트/베이지 리넨 침대 + 베개 2개 · 머리맡을 왼쪽 위 코너 쪽에 두면 자연스러워요 (2:1 아이소)" },
+    { id: "furn_iso_desk", cat: "furniture", name: "아이소 우드 책상", price: 120, w: 66, h: 54, addedAt: "2027-01-02", desc: "내추럴 오크 책상 + 열린 노트북·머그·책 2권 · 오른쪽 벽 쪽이나 창가 아래에 (2:1 아이소)" },
+    { id: "furn_iso_bookshelf", cat: "furniture", name: "아이소 오픈 책장", price: 120, w: 34, h: 62, addedAt: "2027-01-02", desc: "사선 원목 3단 오픈 책장 + 파스텔 책들 · 오른쪽 벽에 붙여 세우면 딱 맞아요 (2:1 아이소)" },
+    { id: "furn_iso_chair", cat: "furniture", name: "아이소 원목 체어", price: 70, w: 22, h: 36, addedAt: "2027-01-02", desc: "책상과 세트로 놓기 좋은 아담한 원목 의자 + 크림 쿠션 (2:1 아이소)" },
+    { id: "furn_iso_table", cat: "furniture", name: "아이소 라운드 테이블", price: 90, w: 42, h: 28, addedAt: "2027-01-02", desc: "화이트 상판 + 우드 다리 카페 티테이블 + 머그컵 · 러그 가운데에 (2:1 아이소)" },
+    { id: "furn_iso_window", cat: "furniture", name: "아이소 창문(햇살)", price: 100, w: 56, h: 62, addedAt: "2027-01-02", wall: true, flipRight: true, desc: "2:1 사선 창문 — 왼쪽 벽 사선에 딱 맞고, 오른쪽 벽에 놓으면 저절로 좌우 반전돼요 · 맑은 하늘·흰 커튼·햇살 (벽걸이)" },
+    { id: "furn_iso_frame", cat: "furniture", name: "아이소 액자 세트", price: 60, w: 40, h: 44, addedAt: "2027-01-02", wall: true, flipRight: true, desc: "2:1 사선 보태니컬 액자 2개 세트 — 왼쪽·오른쪽 벽 사선에 나란히, 벽 반대쪽에 놓으면 저절로 좌우 반전 (벽걸이)" },
+    { id: "furn_iso_rug", cat: "furniture", name: "아이소 다이아 러그", price: 70, w: 86, h: 44, addedAt: "2027-01-02", floor: true, desc: "2:1 아이소 마름모꼴 크림·베이지 짜임 러그 + 테라코타 중앙 무늬 (바닥 맨 뒤 레이어)" },
+    { id: "furn_iso_plant", cat: "furniture", name: "아이소 몬스테라 화분", price: 65, w: 32, h: 49, addedAt: "2027-01-02", desc: "테라코타 화분에 담긴 싱그러운 몬스테라 관엽 식물 (2:1 아이소)" },
+    { id: "furn_iso_lamp", cat: "furniture", name: "아이소 단스탠드 조명", price: 75, w: 24, h: 62, addedAt: "2027-01-02", desc: "크림 갓 플로어 램프 + 따뜻한 전구빛 · 소파·침대 옆에 (2:1 아이소)" },
+    { id: "furn_iso_cabinet", cat: "furniture", name: "아이소 수납 협탁", price: 95, w: 32, h: 46, addedAt: "2027-01-02", desc: "2단 우드 서랍 협탁 + 작은 화병·캔들 오브제 · 침대 옆이나 소파 옆에 (2:1 아이소)" }
   ];
   const ROOM_ITEM_BY_ID = {};
   ROOM_BG_ITEMS.concat(ROOM_DECOR_ITEMS).forEach((it) => { ROOM_ITEM_BY_ID[it.id] = it; });
+  function myroomFurniTransform(def, x) {   // v17.7: 벽걸이 아이소 아이템(창문·액자)은 오른쪽 벽(x>0.5)에 놓이면 좌우 반전해 벽 사선에 맞춘다
+    return (def && def.flipRight && Number(x) > 0.5) ? "translateX(-50%) scaleX(-1)" : "translateX(-50%)";
+  }
   function isRoomFloorItem(id) {   // v17: 러그·신문지 이불처럼 바닥에 깔리는 아이템은 방 안 맨 뒤에 그린다
     const def = ROOM_ITEM_BY_ID[id];
     return Boolean(def && def.floor);
@@ -10331,6 +10347,7 @@
       img.style.left = (it.x * 100) + "%";
       img.style.bottom = (it.y * 100) + "%";
       img.style.width = (def.w / ROOM_GRID_W * 100) + "%";
+      img.style.transform = myroomFurniTransform(def, it.x);
       if (o.editable) img.style.pointerEvents = "auto";
       // v17.2: 바닥 아이템은 맨 뒤 레이어(z-index 1), 입체 가구는 미니미(z-index 3) 뒤 — 클래스로 둬서 드래그 중 z-index 승격이 먹는다
       if (isRoomFloorItem(def.id)) img.classList.add("is-floor-item");
@@ -10555,6 +10572,7 @@
           it.y = clampRoomY(1 - (ev.clientY - r.top) / r.height);
           img.style.left = (it.x * 100) + "%";
           img.style.bottom = (it.y * 100) + "%";
+          img.style.transform = myroomFurniTransform(ROOM_ITEM_BY_ID[id], it.x);
         };
         const onUp = () => {
           img.removeEventListener("pointermove", onMove);
@@ -11032,6 +11050,7 @@
     if (img) {
       img.style.left = (myroomPreview.x * 100) + "%";
       img.style.bottom = (myroomPreview.y * 100) + "%";
+      img.style.transform = myroomFurniTransform(item, myroomPreview.x);
       img.dataset.x = String(myroomPreview.x);
       img.dataset.y = String(myroomPreview.y);
     }
@@ -14141,7 +14160,9 @@
     nudgeMyroomPreview: nudgeMyroomPreview,
     resetMyroomPreviewPos: resetMyroomPreviewPos,
     // 👀 v17.4 추가 (마이룸 꾸미기 카드·구매 확인 모달 미리보기 검증용)
-    previewFromMyroomBuyConfirm: previewFromMyroomBuyConfirm
+    previewFromMyroomBuyConfirm: previewFromMyroomBuyConfirm,
+    // 🛋️ v17.7 추가 (벽걸이 아이소 아이템 좌우 반전 검증용)
+    myroomFurniTransform: myroomFurniTransform
   };
 
   preloadAvatarAssets();
