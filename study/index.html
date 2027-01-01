@@ -4018,6 +4018,30 @@
   .myroom-buy-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
   .myroom-buy-thumb.is-fur img { object-fit: contain; width: auto; height: auto; max-width: 84%; max-height: 84%; }
 
+  /* 👀 v17: 마이룸 미리보기 모달 · 상점 '미리보기' 버튼 */
+  #myroomPreviewModal .modal { max-width: 480px; max-height: 92vh; overflow-y: auto; }
+  .room-preview-btn { background: #fff7e6; color: #7a5200; border-color: #e5bf6c; }
+  .room-preview-btn:active { transform: scale(0.98); }
+  .myroom-preview-ribbon {
+    position: absolute; left: 6px; top: 6px; z-index: 3; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255, 159, 28, 0.95); color: #fff; font-size: 9.5px; font-weight: 800;
+    pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); white-space: nowrap; max-width: 88%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .myroom-stage.is-preview { cursor: default; }
+  .myroom-stage.is-preview .myroom-furni.is-preview-glow { outline: 2px dashed #ff9f1c; outline-offset: 1px; border-radius: 3px; filter: drop-shadow(0 0 4px rgba(255, 170, 40, 0.95)); }
+  .myroom-stage.is-preview-bg { border-color: #ff9f1c; box-shadow: inset 0 0 0 2px rgba(255, 159, 28, 0.55), 0 3px 12px rgba(96, 64, 32, 0.2); }
+  .myroom-preview-name { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .myroom-preview-desc { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.45; }
+  .myroom-preview-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; border-radius: 12px; background: #fff7e6; border: 1.5px solid #f0d9a8;
+  }
+  .myroom-preview-price { font-size: 12.5px; font-weight: 800; color: #8a5300; }
+  .myroom-preview-price.free { color: #24624a; }
+  .myroom-preview-bal { font-size: 11.5px; font-weight: 800; color: var(--ink); }
+  .myroom-preview-bal b { color: #24624a; }
+  .myroom-preview-note { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.4; }
+
   /* 상점 마이룸 탭 카드 */
   .room-shop-item { cursor: default; }
   .room-shop-item .shop-item-thumb-wrap.is-roombg { aspect-ratio: 2 / 1; }
@@ -4783,6 +4807,16 @@
       <button type="button" class="buy-cancel-btn" id="myroomBuyCancelBtn">취소</button>
       <button type="button" class="buy-ok-btn" id="myroomBuyOkBtn">구매하기</button>
     </div>
+  </div>
+</div>
+<!-- 👀 v17: 마이룸 미리보기 모달 -->
+<div class="modal-backdrop" id="myroomPreviewModal" aria-hidden="true">
+  <div class="modal myroom-preview-modal" role="dialog" aria-modal="true" aria-labelledby="myroomPreviewTitle">
+    <div class="avatar-modal-head">
+      <h3 id="myroomPreviewTitle">👀 마이룸 미리보기</h3>
+      <button class="btn-ghost" id="closeMyroomPreviewBtn" type="button" style="padding:5px 10px;">✕</button>
+    </div>
+    <div id="myroomPreviewBody" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 </div>
 <div class="shop-toast" id="shopToast" role="status" aria-live="polite"></div>
@@ -9051,16 +9085,26 @@
      에셋은 study/assets/myroom/*.webp — 방은 320×160 도트 그리드, 가구는 그 그리드에
      1:1로 얹히는 크기(w×h)의 투명 도트 WebP라 배치할 때 도트가 그대로 맞아떨어져요. */
   const MYROOM_ASSET_DIR = "assets/myroom/";
-  const MYROOM_ASSET_VERSION = "v16-myroom-hp";
+  const MYROOM_ASSET_VERSION = "v17-myroom-mega";
   const ROOM_GRID_W = 320, ROOM_GRID_H = 160;
   const ROOM_DEFAULT_BG = "room_empty";
-  const ROOM_MAX_DECOR = 12;
+  const ROOM_MAX_DECOR = 16;   // v17: 가구 39종으로 늘어나 방당 16개까지 배치(기존 12 → 16)
   const ROOM_BG_ITEMS = [
     { id: "room_empty", cat: "roombg", name: "기본 휑한 방", price: 0, desc: "연한 미색 벽 + 원목 바닥 + 작은 창문 하나, 소박한 시작 방" },
+    { id: "room_bliss", cat: "roombg", name: "윈도우 초원 들판", price: 0, addedAt: "2027-01-01", desc: "🎁 전 멤버 무료 선물 · 파란 하늘과 뭉게구름, 싱그러운 초록 언덕 (윈도우 XP Bliss 오마주)" },
     { id: "room_gryffindor", cat: "roombg", name: "그리핀도르 기숙사 방", price: 180, addedAt: "2027-01-01", desc: "딥 크림슨 & 골드 · 벽난로 · 벨벳 커튼" },
     { id: "room_slytherin", cat: "roombg", name: "슬리데린 기숙사 방", price: 190, addedAt: "2027-01-01", desc: "딥 에메랄드 & 실버 석조 아치 · 호수 빛 창문" },
     { id: "room_ravenclaw", cat: "roombg", name: "래번클로 기숙사 방", price: 200, addedAt: "2027-01-01", desc: "미드나잇 블루 & 브론즈 · 별빛 창문 · 책장 · 망원경" },
-    { id: "room_hufflepuff", cat: "roombg", name: "후플푸프 기숙사 방", price: 170, addedAt: "2027-01-01", desc: "허니 옐로우 & 오크 · 둥근 햇살 창문 · 화분 · 러그" }
+    { id: "room_hufflepuff", cat: "roombg", name: "후플푸프 기숙사 방", price: 170, addedAt: "2027-01-01", desc: "허니 옐로우 & 오크 · 둥근 햇살 창문 · 화분 · 러그" },
+    // v17 (2027-01-01) 깔끔·심플 벽지 & 실내 방 6종 · 테마 야외 2종
+    { id: "room_white_minimal", cat: "roombg", name: "화이트 미니멀 방", price: 70, addedAt: "2027-01-01", desc: "깨끗한 화이트 벽 + 밝은 오크 마루 + 미니 걸레받이" },
+    { id: "room_warm_beige", cat: "roombg", name: "웜베이지 코지 방", price: 80, addedAt: "2027-01-01", desc: "따뜻한 베이지 린넨 벽지 + 내추럴 우드 마루" },
+    { id: "room_butter_cream", cat: "roombg", name: "버터 크림 방", price: 80, addedAt: "2027-01-01", desc: "은은한 파스텔 버터크림 벽 + 밝은 원목 바닥" },
+    { id: "room_sage_green", cat: "roombg", name: "세이지 그린 방", price: 90, addedAt: "2027-01-01", desc: "차분한 세이지 그린 벽 + 밝은 자작나무 바닥" },
+    { id: "room_sky_linen", cat: "roombg", name: "스카이 린넨 방", price: 90, addedAt: "2027-01-01", desc: "맑은 연하늘 파스텔 벽 + 화이트워시 마루" },
+    { id: "room_terracotta_mid", cat: "roombg", name: "미드센츄리 우드 벽", price: 130, addedAt: "2027-01-01", desc: "월넛 우드 패널링 반벽 + 크림 상단 벽 + 테라코타 아치 포인트" },
+    { id: "room_camping", cat: "roombg", name: "캠핑장 들판", price: 150, addedAt: "2027-01-01", desc: "노을빛 산 능선과 소나무 실루엣, 잔디밭과 흙길 — 텐트·모닥불 놓기 딱 좋아요" },
+    { id: "room_street", cat: "roombg", name: "길바닥 골목", price: 100, addedAt: "2027-01-01", desc: "회색 보도블록 + 낡은 벽돌 담장과 셔터 + 가로등 은은한 불빛" }
   ];
   const ROOM_DECOR_ITEMS = [
     { id: "fur_armchair", cat: "furniture", name: "빨간 벨벳 암체어", price: 80, w: 46, h: 50, addedAt: "2027-01-01" },
@@ -9076,10 +9120,43 @@
     { id: "fur_desk", cat: "furniture", name: "둥근 책상 + 촛불", price: 130, w: 58, h: 54, addedAt: "2027-01-01" },
     { id: "fur_trophy", cat: "furniture", name: "황금 트로피", price: 140, w: 40, h: 44, addedAt: "2027-01-01" },
     { id: "fur_fireplace", cat: "furniture", name: "미니 벽난로", price: 150, w: 64, h: 56, addedAt: "2027-01-01" },
-    { id: "fur_bed", cat: "furniture", name: "푹신한 기숙사 침대", price: 160, w: 67, h: 60, addedAt: "2027-01-01" }
+    { id: "fur_bed", cat: "furniture", name: "푹신한 기숙사 침대", price: 160, w: 67, h: 60, addedAt: "2027-01-01" },
+    // v17 (2027-01-01) 🛋️ IKEA풍 깔끔·실용 가구 8종
+    { id: "furn_ikea_kallax", cat: "furniture", name: "화이트 큐브 선반(칼락스)", price: 80, w: 46, h: 46, addedAt: "2027-01-01", desc: "2×2 화이트 격자 선반 + 라탄 바구니·책" },
+    { id: "furn_ikea_billy", cat: "furniture", name: "화이트 키큰 책장(빌리)", price: 90, w: 34, h: 66, addedAt: "2027-01-01", desc: "심플한 화이트 책장 + 파스텔 책들" },
+    { id: "furn_ikea_sofa", cat: "furniture", name: "패브릭 2인 소파(클리판)", price: 110, w: 66, h: 40, addedAt: "2027-01-01", desc: "밝은 오트밀 북유럽 소파 + 쿠션" },
+    { id: "furn_ikea_desk", cat: "furniture", name: "자작나무 책상 & 스탠드", price: 95, w: 60, h: 48, addedAt: "2027-01-01", desc: "화이트 상판 + 자작나무 다리 책상, 노트북·스탠드·머그" },
+    { id: "furn_ikea_rug", cat: "furniture", name: "북유럽 원형 러그", price: 50, w: 90, h: 40, addedAt: "2027-01-01", floor: true, desc: "크림·베이지 줄무늬 패브릭 러그 (바닥 레이어)" },
+    { id: "furn_ikea_plant", cat: "furniture", name: "몬스테라 화분", price: 60, w: 34, h: 50, addedAt: "2027-01-01", desc: "화이트 원통 화분 + 풍성한 몬스테라 잎" },
+    { id: "furn_ikea_lamp", cat: "furniture", name: "아치형 플로어 스탠드", price: 70, w: 34, h: 62, addedAt: "2027-01-01", desc: "슬림한 아치 램프 + 은은한 전구빛" },
+    { id: "furn_ikea_bed", cat: "furniture", name: "심플 원목 침대", price: 120, w: 70, h: 48, addedAt: "2027-01-01", desc: "밝은 자작나무 프레임 + 화이트 스트라이프 이불" },
+    // v17 미드센츄리 모던풍 가구 6종
+    { id: "furn_mcm_chair", cat: "furniture", name: "미드센츄리 라운지 체어", price: 130, w: 40, h: 44, addedAt: "2027-01-01", desc: "월넛 곡목 프레임 + 오렌지 가죽 시트" },
+    { id: "furn_mcm_sideboard", cat: "furniture", name: "월넛 사이드보드 장식장", price: 140, w: 66, h: 38, addedAt: "2027-01-01", desc: "슬림 월넛 수납장 + 캐인 도어 + LP·화병" },
+    { id: "furn_mcm_lamp", cat: "furniture", name: "버섯 무드등(네시노풍)", price: 85, w: 26, h: 34, addedAt: "2027-01-01", desc: "아이코닉 오렌지 버섯 돔 테이블 램프" },
+    { id: "furn_mcm_table", cat: "furniture", name: "라운드 커피 테이블", price: 95, w: 52, h: 28, addedAt: "2027-01-01", desc: "둥근 월넛 소파 테이블" },
+    { id: "furn_mcm_poster", cat: "furniture", name: "기하학 추상 액자", price: 65, w: 28, h: 36, addedAt: "2027-01-01", desc: "테라코타·머스타드·네이비 도형 미니멀 아트 포스터" },
+    { id: "furn_mcm_clock", cat: "furniture", name: "선버스트 벽시계", price: 75, w: 32, h: 32, addedAt: "2027-01-01", desc: "월넛·황동 방사형 빈티지 벽시계" },
+    // v17 캠핑 용품 6종
+    { id: "furn_camp_tent", cat: "furniture", name: "돔 캠핑 텐트", price: 140, w: 78, h: 50, addedAt: "2027-01-01", desc: "아늑한 베이지 돔 텐트 (입구 살짝 열림)" },
+    { id: "furn_camp_fire", cat: "furniture", name: "모닥불(화로대)", price: 90, w: 34, h: 30, addedAt: "2027-01-01", desc: "장작 + 따뜻한 주황·노랑 불꽃" },
+    { id: "furn_camp_chair", cat: "furniture", name: "우드 릴렉스 캠핑의자", price: 75, w: 28, h: 38, addedAt: "2027-01-01", desc: "베이지 캔버스 + 우드 접이식 의자" },
+    { id: "furn_camp_table", cat: "furniture", name: "캠핑 롤 테이블", price: 80, w: 44, h: 30, addedAt: "2027-01-01", desc: "접이식 우드 상판 + 법랑 머그컵·랜턴" },
+    { id: "furn_camp_lantern", cat: "furniture", name: "빈티지 가스 랜턴", price: 65, w: 20, h: 34, addedAt: "2027-01-01", desc: "은은하게 빛나는 올리브·골드 랜턴" },
+    { id: "furn_camp_cooler", cat: "furniture", name: "레트로 아이스박스", price: 70, w: 34, h: 28, addedAt: "2027-01-01", desc: "민트빛 빈티지 쿨러 박스" },
+    // v17 길바닥 세트 5종
+    { id: "furn_street_hut", cat: "furniture", name: "골판지 박스 움막", price: 80, w: 66, h: 50, addedAt: "2027-01-01", desc: "테이프 붙은 갈색 종이박스 아지트 (안쪽 살짝 보임)" },
+    { id: "furn_street_can", cat: "furniture", name: "구걸 깡통(동전 몇 개)", price: 40, w: 20, h: 16, addedAt: "2027-01-01", desc: "찌그러진 은색 깡통 + 반짝이는 동전 두어 개" },
+    { id: "furn_street_news", cat: "furniture", name: "신문지 이불", price: 45, w: 62, h: 22, addedAt: "2027-01-01", floor: true, desc: "바닥에 반듯하게 펼친/살짝 구겨진 신문지 잠자리 (바닥 레이어)" },
+    { id: "furn_street_stool", cat: "furniture", name: "빨간 플라스틱 목욕의자", price: 40, w: 22, h: 26, addedAt: "2027-01-01", desc: "전설의 분식집·골목 빨간 사각 의자" },
+    { id: "furn_street_ramen", cat: "furniture", name: "빈 컵라면 & 생수병", price: 35, w: 24, h: 20, addedAt: "2027-01-01", desc: "소소한 길바닥 감성 소품" }
   ];
   const ROOM_ITEM_BY_ID = {};
   ROOM_BG_ITEMS.concat(ROOM_DECOR_ITEMS).forEach((it) => { ROOM_ITEM_BY_ID[it.id] = it; });
+  function isRoomFloorItem(id) {   // v17: 러그·신문지 이불처럼 바닥에 깔리는 아이템은 방 안 맨 뒤에 그린다
+    const def = ROOM_ITEM_BY_ID[id];
+    return Boolean(def && def.floor);
+  }
   function myroomAssetUrl(id) {
     return MYROOM_ASSET_DIR + encodeURIComponent(id) + ".webp?v=" + MYROOM_ASSET_VERSION;
   }
@@ -9973,7 +10050,8 @@
     bgImg.draggable = false;
     bgImg.dataset.myroomBg = bgDef.id;
     stageEl.appendChild(bgImg);
-    rm.items.forEach((it) => {
+    // v17: 바닥 아이템(러그·신문지 이불)을 먼저 그려 다른 가구·미니미 아래에 깔리게 한다 (저장 데이터는 그대로)
+    rm.items.slice().sort((a, b) => (isRoomFloorItem(a.id) ? 0 : 1) - (isRoomFloorItem(b.id) ? 0 : 1)).forEach((it) => {
       const def = ROOM_ITEM_BY_ID[it.id];
       if (!def) return;
       const img = document.createElement("img");
@@ -10548,6 +10626,174 @@
     return ok;
   }
 
+  /* ---------- 👀 v17: 마이룸 미리보기 모달 (읽기 전용 · Firebase 쓰기 0회 · 실제 방 상태 불변) ---------- */
+  let myroomPreview = null;   // { itemId, memberId|null }
+  function getMyroomPreviewState() {
+    if (!myroomPreview) return null;
+    return { itemId: myroomPreview.itemId, memberId: myroomPreview.memberId || null };
+  }
+  // 내 실제 방(배경·가구)은 그대로 두고, 선택한 상품만 바꿔 얹은 '미리보기용 방'을 만든다 (원본 불변)
+  function buildMyroomPreviewRoom(item, memberId) {
+    const base = cloneMyroomState(getMyroomState(memberId || null));
+    if (item.cat === "roombg") {
+      base.bg = item.id;
+      return base;
+    }
+    base.items = base.items.filter((it) => it.id !== item.id);
+    base.items.push({ id: item.id, x: 0.5, y: item.floor ? 0.02 : 0.10 });
+    return base;
+  }
+  function openMyroomPreview(item, memberId) {
+    if (!item) return false;
+    myroomPreview = { itemId: item.id, memberId: memberId || null };
+    renderMyroomPreviewContent();
+    const modal = document.getElementById("myroomPreviewModal");
+    if (modal) { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
+    const modalEl = modal ? modal.querySelector(".modal") : null;
+    if (modalEl) modalEl.scrollTop = 0;
+    return true;
+  }
+  function closeMyroomPreview() {
+    myroomPreview = null;
+    const modal = document.getElementById("myroomPreviewModal");
+    if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
+  }
+  function renderMyroomPreviewContent() {
+    const body = document.getElementById("myroomPreviewBody");
+    if (!body) return;
+    if (!myroomPreview) { body.textContent = ""; return; }
+    const item = ROOM_ITEM_BY_ID[myroomPreview.itemId];
+    if (!item) { closeMyroomPreview(); return; }
+    const memberId = myroomPreview.memberId;
+    const member = memberId ? getMembersList().find((m) => m.id === memberId) : null;
+    const pts = member ? computeMemberPoints(member) : null;
+    const room = member ? getMyroomState(member.id) : null;
+    const owned = member ? isRoomItemOwned(room, item) : Number(item.price) === 0;
+    const isBg = item.cat === "roombg";
+    const isFree = Number(item.price) === 0;
+    const editable = Boolean(member && canEditAvatar(member.id));
+    const titleEl = document.getElementById("myroomPreviewTitle");
+    if (titleEl) titleEl.textContent = `👀 미리보기 · ${item.name}`;
+    body.textContent = "";
+
+    // 1) 320×160 실제 마이룸 미리보기 무대 (내 미니미 + 내 방 배경/가구 그대로, 선택 상품만 교체)
+    const stage = document.createElement("div");
+    stage.className = "myroom-stage is-preview" + (isBg ? " is-preview-bg" : "");
+    stage.id = "myroomPreviewStage";
+    stage.dataset.previewItem = item.id;
+    stage.dataset.previewKind = isBg ? "roombg" : "furniture";
+    const previewRoom = buildMyroomPreviewRoom(item, member ? member.id : null);
+    renderMyroomStage(stage, member ? member.id : null, previewRoom);
+    if (!isBg) {
+      const sel = stage.querySelector('.myroom-furni[data-decor-id="' + item.id + '"]');
+      if (sel) {
+        sel.classList.add("is-preview-glow"); sel.dataset.previewHighlight = "1";
+        // 바닥 아이템(러그·신문지)은 깔린 채로 두고, 입체 가구는 미니미에 가리지 않게 맨 앞에 살짝 올려 보여 준다
+        if (!item.floor) stage.appendChild(sel);
+      }
+    }
+    const ribbon = document.createElement("span");
+    ribbon.className = "myroom-preview-ribbon";
+    ribbon.textContent = isBg ? `${item.name} 배경 미리보기` : `${item.name} 배치 미리보기`;
+    stage.appendChild(ribbon);
+    body.appendChild(stage);
+
+    // 2) 상품 이름 · 설명
+    const nameEl = document.createElement("div");
+    nameEl.className = "myroom-preview-name";
+    nameEl.id = "myroomPreviewName";
+    nameEl.textContent = `${isBg ? "🏠" : "🛋️"} ${item.name}`;
+    body.appendChild(nameEl);
+    if (item.desc) {
+      const d = document.createElement("div");
+      d.className = "myroom-preview-desc";
+      d.textContent = item.desc;
+      body.appendChild(d);
+    }
+
+    // 3) 가격 · 내 잔액
+    const meta = document.createElement("div");
+    meta.className = "myroom-preview-meta";
+    const pr = document.createElement("span");
+    pr.className = "myroom-preview-price" + (isFree ? " free" : "");
+    pr.id = "myroomPreviewPrice";
+    pr.textContent = isFree ? "🎁 무료 기본 선물 · 0P" : (owned ? `보유 ✓ (${item.price}P)` : `💰 ${item.price} P`);
+    meta.appendChild(pr);
+    const bal = document.createElement("span");
+    bal.className = "myroom-preview-bal";
+    bal.id = "myroomPreviewBalance";
+    if (member && pts) {
+      bal.appendChild(document.createTextNode(`${member.emoji || "🥒"} ${member.name} 님 잔액 `));
+      const b = document.createElement("b");
+      b.textContent = `${pts.balance}P`;
+      bal.appendChild(b);
+    } else {
+      bal.textContent = "🔐 로그인하면 내 미니미·내 방으로 미리 볼 수 있어요";
+    }
+    meta.appendChild(bal);
+    body.appendChild(meta);
+
+    // 4) 안내 문구
+    const note = document.createElement("div");
+    note.className = "myroom-preview-note";
+    note.id = "myroomPreviewNote";
+    if (!member) {
+      note.textContent = isFree
+        ? "미리보기예요 — 이 배경은 무료 기본 선물이라 로그인하면 바로 적용할 수 있어요. 실제 마이룸은 아직 바뀌지 않았어요."
+        : "미리보기예요 — 실제 마이룸은 바뀌지 않았어요. 로그인(4자리 비번)하면 내 미니미·내 방으로 미리 보고 구매할 수 있어요.";
+    } else if (owned) {
+      note.textContent = "미리보기예요 — 이미 보유한 아이템이에요. 적용/배치해야 내 방에 반영돼요.";
+    } else if (!isFree && pts && pts.balance < item.price) {
+      note.textContent = `미리보기예요 — 포인트가 ${item.price - pts.balance}P 부족해요 (잔액 ${pts.balance}P / ${item.price}P). 실제 마이룸은 바뀌지 않았어요.`;
+    } else {
+      note.textContent = "미리보기예요 — 실제 마이룸은 아직 바뀌지 않았어요. 구매해야 내 방에 반영돼요.";
+    }
+    body.appendChild(note);
+
+    // 5) 버튼: 닫기 (+ 바로 구매 / 적용·배치)
+    const actions = document.createElement("div");
+    actions.className = "buy-confirm-actions";
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "buy-cancel-btn";
+    closeBtn.id = "myroomPreviewCloseBtn";
+    closeBtn.textContent = "닫기";
+    closeBtn.addEventListener("click", closeMyroomPreview);
+    actions.appendChild(closeBtn);
+    if (member && editable && !owned && !isFree && pts && pts.balance >= item.price) {
+      const buyBtn = document.createElement("button");
+      buyBtn.type = "button";
+      buyBtn.className = "buy-ok-btn";
+      buyBtn.id = "myroomPreviewBuyBtn";
+      buyBtn.textContent = `바로 구매 · ${item.price}P`;
+      buyBtn.addEventListener("click", () => {
+        const mid = member.id;
+        closeMyroomPreview();
+        openMyroomBuyConfirm(item, mid);
+      });
+      actions.appendChild(buyBtn);
+    } else if (member && editable && owned) {
+      const useBtn = document.createElement("button");
+      useBtn.type = "button";
+      useBtn.className = "buy-ok-btn";
+      useBtn.id = "myroomPreviewUseBtn";
+      if (isBg) {
+        if (room && room.bg === item.id) {
+          useBtn.textContent = "지금 이 배경이에요 ✓";
+          useBtn.disabled = true;
+        } else {
+          useBtn.textContent = "🏠 이 배경 적용하기";
+          useBtn.addEventListener("click", async () => { closeMyroomPreview(); await applyMyroomBg(member.id, item.id); });
+        }
+      } else {
+        useBtn.textContent = "🛋️ 마이룸에서 배치하기";
+        useBtn.addEventListener("click", () => { closeMyroomPreview(); openMyroomModal(member.id, { selectDecor: item.id }); });
+      }
+      actions.appendChild(useBtn);
+    }
+    body.appendChild(actions);
+  }
+
   /* ---------- 🏠 상점 '마이룸' / '가구·소품' 탭 카드 ---------- */
   function buildRoomShopCard(item, target, pts) {
     const memberId = target ? target.id : null;
@@ -10631,6 +10877,15 @@
       btn.addEventListener("click", (e) => { e.stopPropagation(); openMyroomBuyConfirm(item, memberId); });
     }
     card.appendChild(btn);
+    // 👀 v17: 아직 안 산 상품도 내 방·내 미니미로 미리 볼 수 있는 버튼 (읽기 전용 · 로그인 전에도 가능)
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "shop-item-btn room-preview-btn";
+    prevBtn.id = "roomPreviewBtn_" + item.id;
+    prevBtn.dataset.previewRoomItem = item.id;
+    prevBtn.textContent = "👀 미리보기";
+    prevBtn.addEventListener("click", (e) => { e.stopPropagation(); openMyroomPreview(item, memberId); });
+    card.appendChild(prevBtn);
     return card;
   }
 
@@ -13127,6 +13382,8 @@
     if (lvOv && lvOv.classList.contains("open")) { closeLevelUpOverlay(); return; }
     if (buyOv && buyOv.classList.contains("open")) { cancelPendingPurchase(); return; }
     if (zoomOv && zoomOv.classList.contains("open")) { closeFitZoom(); return; }
+    const myroomPreviewOv = document.getElementById("myroomPreviewModal");
+    if (myroomPreviewOv && myroomPreviewOv.classList.contains("open")) { closeMyroomPreview(); return; }
     const myroomBuyOv = document.getElementById("myroomBuyModal");
     if (myroomBuyOv && myroomBuyOv.classList.contains("open")) { cancelMyroomBuy(); return; }
     if (document.getElementById("myroomModal")?.classList.contains("open")) { closeMyroomModal(); return; }
@@ -13173,6 +13430,11 @@
   document.getElementById("myroomBuyOkBtn")?.addEventListener("click", confirmMyroomBuy);
   document.getElementById("myroomBuyModal")?.addEventListener("click", (e) => {
     if (e.target.id === "myroomBuyModal") cancelMyroomBuy();
+  });
+  // 👀 v17: 마이룸 미리보기 모달 (닫기는 Firebase 쓰기 없음)
+  document.getElementById("closeMyroomPreviewBtn")?.addEventListener("click", closeMyroomPreview);
+  document.getElementById("myroomPreviewModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "myroomPreviewModal") closeMyroomPreview();
   });
 
   document.getElementById("shopSubtabs")?.addEventListener("click", (e) => {
@@ -13308,7 +13570,14 @@
     // 📋 v16.3 추가 (읽기/검증용)
     FOLD_CARD_KEYS: FOLD_CARD_KEYS,
     isFoldCardOpen: isFoldCardOpen,
-    setFoldCardOpen: setFoldCardOpen
+    setFoldCardOpen: setFoldCardOpen,
+    // 👀 v17 추가 (읽기/검증용)
+    isRoomFloorItem: isRoomFloorItem,
+    buildMyroomPreviewRoom: buildMyroomPreviewRoom,
+    openMyroomPreview: openMyroomPreview,
+    closeMyroomPreview: closeMyroomPreview,
+    getMyroomPreviewState: getMyroomPreviewState,
+    renderMyroomStage: renderMyroomStage
   };
 
   preloadAvatarAssets();
