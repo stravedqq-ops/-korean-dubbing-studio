@@ -3968,11 +3968,13 @@
   .myroom-stage.is-edit { border-color: #c9a86b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 3px 12px rgba(96, 64, 32, 0.2); }
   .myroom-stage.is-placing { cursor: crosshair; }
   .myroom-stage img { image-rendering: pixelated; -webkit-user-drag: none; user-select: none; }
-  .myroom-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  .myroom-furni { position: absolute; transform: translateX(-50%); display: block; height: auto; pointer-events: none; }
+  .myroom-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; z-index: 0; }
+  /* v17.2: 레이어 순서 — 배경(0) → 바닥 아이템(1) → 입체 가구(2) → 미니미(3) → 강조/드래그 중인 미리보기 가구(5) → 리본(6) */
+  .myroom-furni { position: absolute; transform: translateX(-50%); display: block; height: auto; pointer-events: none; z-index: 2; }
+  .myroom-furni.is-floor-item { z-index: 1; }   /* v17.2: 바닥 아이템(러그·신문지)은 맨 뒤 레이어 */
   .myroom-stage.is-edit .myroom-furni { cursor: grab; touch-action: none; }
   .myroom-furni.is-selected { outline: 2px dashed #ff9f1c; outline-offset: 1px; border-radius: 3px; filter: drop-shadow(0 0 3px rgba(255, 190, 60, 0.9)); }
-  .myroom-minime { position: absolute; left: 50%; bottom: 6.25%; height: 70%; aspect-ratio: 1 / 1; transform: translateX(-50%); pointer-events: none; }
+  .myroom-minime { position: absolute; left: 50%; bottom: 6.25%; height: 70%; aspect-ratio: 1 / 1; transform: translateX(-50%); pointer-events: none; z-index: 3; }
   .myroom-minime > .minime-stack { width: 100%; height: 100%; overflow: visible; }
 
   /* 마이룸 꾸미기 모달 */
@@ -4023,12 +4025,23 @@
   .room-preview-btn { background: #fff7e6; color: #7a5200; border-color: #e5bf6c; }
   .room-preview-btn:active { transform: scale(0.98); }
   .myroom-preview-ribbon {
-    position: absolute; left: 6px; top: 6px; z-index: 3; padding: 2px 8px; border-radius: 999px;
+    position: absolute; left: 6px; top: 6px; z-index: 6; padding: 2px 8px; border-radius: 999px;
     background: rgba(255, 159, 28, 0.95); color: #fff; font-size: 9.5px; font-weight: 800;
     pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); white-space: nowrap; max-width: 88%; overflow: hidden; text-overflow: ellipsis;
   }
   .myroom-stage.is-preview { cursor: default; }
-  .myroom-stage.is-preview .myroom-furni.is-preview-glow { outline: 2px dashed #ff9f1c; outline-offset: 1px; border-radius: 3px; filter: drop-shadow(0 0 4px rgba(255, 170, 40, 0.95)); }
+  /* v17.2: 미리보기 가구 드래그 — 무대 안에서 손가락/마우스로 잡고 끌 수 있다 */
+  .myroom-stage.is-preview.is-preview-furni { touch-action: none; }
+  .myroom-stage.is-preview .myroom-furni.is-preview-glow { outline: 2px dashed #ff9f1c; outline-offset: 1px; border-radius: 3px; filter: drop-shadow(0 0 4px rgba(255, 170, 40, 0.95)); pointer-events: auto; touch-action: none; cursor: grab; }
+  .myroom-stage.is-preview .myroom-furni.is-preview-glow.is-dragging { cursor: grabbing; z-index: 5; outline: 2px solid #ff8a00; filter: drop-shadow(0 0 6px rgba(255, 150, 20, 1)); }
+  .myroom-preview-move { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .myroom-preview-move-btn {
+    min-width: 40px; height: 34px; padding: 0 8px; border-radius: 10px; border: 1.5px solid #e2c48c; background: #fff;
+    color: #6b4a00; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer; touch-action: manipulation; line-height: 1;
+  }
+  .myroom-preview-move-btn:active { background: #fff3d6; transform: scale(0.95); }
+  .myroom-preview-reset-btn { border-color: #d8c4a0; background: #faf4e8; font-size: 11.5px; padding: 0 10px; }
+  .myroom-preview-tip { font-size: 10.5px; font-weight: 700; color: #8a6100; text-align: center; line-height: 1.35; }
   .myroom-stage.is-preview-bg { border-color: #ff9f1c; box-shadow: inset 0 0 0 2px rgba(255, 159, 28, 0.55), 0 3px 12px rgba(96, 64, 32, 0.2); }
   .myroom-preview-name { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.3; }
   .myroom-preview-desc { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.45; }
@@ -9135,8 +9148,8 @@
     { id: "furn_mcm_sideboard", cat: "furniture", name: "월넛 사이드보드 장식장", price: 140, w: 66, h: 38, addedAt: "2027-01-01", desc: "슬림 월넛 수납장 + 캐인 도어 + LP·화병" },
     { id: "furn_mcm_lamp", cat: "furniture", name: "버섯 무드등(네시노풍)", price: 85, w: 26, h: 34, addedAt: "2027-01-01", desc: "아이코닉 오렌지 버섯 돔 테이블 램프" },
     { id: "furn_mcm_table", cat: "furniture", name: "라운드 커피 테이블", price: 95, w: 52, h: 28, addedAt: "2027-01-01", desc: "둥근 월넛 소파 테이블" },
-    { id: "furn_mcm_poster", cat: "furniture", name: "기하학 추상 액자", price: 65, w: 28, h: 36, addedAt: "2027-01-01", desc: "테라코타·머스타드·네이비 도형 미니멀 아트 포스터" },
-    { id: "furn_mcm_clock", cat: "furniture", name: "선버스트 벽시계", price: 75, w: 32, h: 32, addedAt: "2027-01-01", desc: "월넛·황동 방사형 빈티지 벽시계" },
+    { id: "furn_mcm_poster", cat: "furniture", name: "기하학 추상 액자", price: 65, w: 28, h: 36, addedAt: "2027-01-01", wall: true, desc: "테라코타·머스타드·네이비 도형 미니멀 아트 포스터" },
+    { id: "furn_mcm_clock", cat: "furniture", name: "선버스트 벽시계", price: 75, w: 32, h: 32, addedAt: "2027-01-01", wall: true, desc: "월넛·황동 방사형 빈티지 벽시계" },
     // v17 캠핑 용품 6종
     { id: "furn_camp_tent", cat: "furniture", name: "돔 캠핑 텐트", price: 140, w: 78, h: 50, addedAt: "2027-01-01", desc: "아늑한 베이지 돔 텐트 (입구 살짝 열림)" },
     { id: "furn_camp_fire", cat: "furniture", name: "모닥불(화로대)", price: 90, w: 34, h: 30, addedAt: "2027-01-01", desc: "장작 + 따뜻한 주황·노랑 불꽃" },
@@ -9191,7 +9204,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v17.1-cute-faces";   // 2027-01-01 v17.1: '다른 얼굴' 11종(오이·강아지·유령·고양이·순정·시크·봉제인형·외계인·복면·호랑이·로봇) 귀엽게 전면 리디자인(face_worker는 v16.2 유지) — 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v17.2-small-eyes";   // 2027-01-01 v17.2: '다른 얼굴' 11종 눈 대폭 축소(아담·귀여운 콩눈/구슬눈/단추눈/LED 하트눈) — face_worker(v16.2) 그대로 유지, 캐시 버스팅
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -10066,6 +10079,8 @@
       img.style.bottom = (it.y * 100) + "%";
       img.style.width = (def.w / ROOM_GRID_W * 100) + "%";
       if (o.editable) img.style.pointerEvents = "auto";
+      // v17.2: 바닥 아이템은 맨 뒤 레이어(z-index 1), 입체 가구는 미니미(z-index 3) 뒤 — 클래스로 둬서 드래그 중 z-index 승격이 먹는다
+      if (isRoomFloorItem(def.id)) img.classList.add("is-floor-item");
       stageEl.appendChild(img);
     });
     const member = getMembersList().find((m) => m.id === memberId);
@@ -10626,11 +10641,44 @@
     return ok;
   }
 
-  /* ---------- 👀 v17: 마이룸 미리보기 모달 (읽기 전용 · Firebase 쓰기 0회 · 실제 방 상태 불변) ---------- */
-  let myroomPreview = null;   // { itemId, memberId|null }
+  /* ---------- 👀 v17: 마이룸 미리보기 모달 (읽기 전용 · Firebase 쓰기 0회 · 실제 방 상태 불변) ----------
+     v17.2: 미리보기 가구를 무대 안에서 손가락/마우스로 드래그해 옮길 수 있고, 처음 열 때는 미니미 정면(50%)이
+     아니라 옆 빈자리(22% / 78% 중 기존 가구와 덜 겹치는 쪽)에 놓인다. 바닥 아이템은 바닥 중앙(50%, 2%) 맨 뒤 레이어,
+     벽걸이(액자·벽시계)는 벽 높이(44%). 옮긴 위치는 미리보기 안에서만 쓰고 저장(Firebase 쓰기)은 하지 않는다. */
+  let myroomPreview = null;   // { itemId, memberId|null, x, y, defX, defY }
   function getMyroomPreviewState() {
     if (!myroomPreview) return null;
-    return { itemId: myroomPreview.itemId, memberId: myroomPreview.memberId || null };
+    return {
+      itemId: myroomPreview.itemId, memberId: myroomPreview.memberId || null,
+      x: myroomPreview.x, y: myroomPreview.y, defX: myroomPreview.defX, defY: myroomPreview.defY
+    };
+  }
+  // 미리보기 가구의 첫 자리: 바닥 아이템은 바닥 중앙, 벽걸이는 벽 높이, 나머지는 옆 빈자리(왼 22% / 오른 78%) 중
+  // 방에 이미 놓인 가구들과 덜 겹치는 쪽 (겹침 면적이 같으면 왼쪽).
+  function getMyroomPreviewDefaultPos(item, room) {
+    if (!item) return { x: 0.5, y: 0.10 };
+    if (item.floor) return { x: 0.5, y: 0.02 };
+    const y = item.wall ? 0.44 : 0.10;
+    const hw = (Number(item.w) || 30) / (ROOM_GRID_W * 2);
+    const hh = (Number(item.h) || 30) / ROOM_GRID_H;
+    const others = ((room && room.items) || []).filter((it) => it && it.id !== item.id && ROOM_ITEM_BY_ID[it.id]).map((it) => {
+      const d = ROOM_ITEM_BY_ID[it.id];
+      const ox = Number(it.x) || 0, oy = Number(it.y) || 0;
+      const ow = (Number(d.w) || 30) / (ROOM_GRID_W * 2), oh = (Number(d.h) || 30) / ROOM_GRID_H;
+      return { x0: ox - ow, x1: ox + ow, y0: oy, y1: oy + oh };
+    });
+    const overlapAt = (cx) => {
+      let sum = 0;
+      for (const o of others) {
+        const w = Math.min(cx + hw, o.x1) - Math.max(cx - hw, o.x0);
+        const h = Math.min(y + hh, o.y1) - Math.max(y, o.y0);
+        if (w > 0 && h > 0) sum += w * h;
+      }
+      return sum;
+    };
+    const left = overlapAt(0.22);
+    const right = overlapAt(0.78);
+    return { x: right < left - 1e-9 ? 0.78 : 0.22, y };
   }
   // 내 실제 방(배경·가구)은 그대로 두고, 선택한 상품만 바꿔 얹은 '미리보기용 방'을 만든다 (원본 불변)
   function buildMyroomPreviewRoom(item, memberId) {
@@ -10640,12 +10688,17 @@
       return base;
     }
     base.items = base.items.filter((it) => it.id !== item.id);
-    base.items.push({ id: item.id, x: 0.5, y: item.floor ? 0.02 : 0.10 });
+    const pos = getMyroomPreviewDefaultPos(item, base);
+    if (myroomPreview && myroomPreview.itemId === item.id) {
+      myroomPreview.defX = pos.x; myroomPreview.defY = pos.y;
+      myroomPreview.x = pos.x; myroomPreview.y = pos.y;
+    }
+    base.items.push({ id: item.id, x: pos.x, y: pos.y });
     return base;
   }
   function openMyroomPreview(item, memberId) {
     if (!item) return false;
-    myroomPreview = { itemId: item.id, memberId: memberId || null };
+    myroomPreview = { itemId: item.id, memberId: memberId || null, x: 0.5, y: 0.10, defX: 0.5, defY: 0.10 };
     renderMyroomPreviewContent();
     const modal = document.getElementById("myroomPreviewModal");
     if (modal) { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
@@ -10657,6 +10710,90 @@
     myroomPreview = null;
     const modal = document.getElementById("myroomPreviewModal");
     if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
+  }
+  function getMyroomPreviewTargetEl() {
+    const stage = document.getElementById("myroomPreviewStage");
+    if (!stage) return null;
+    return stage.querySelector('.myroom-furni[data-preview-highlight="1"]');
+  }
+  // 미리보기 가구를 지정한 자리로 옮긴다 (무대 기준 정규화 좌표: x = 왼쪽부터 0~1, y = 바닥부터 0~1). 화면 표시만 바뀌고 저장하지 않는다.
+  function setMyroomPreviewPos(x, y) {
+    if (!myroomPreview) return null;
+    const item = ROOM_ITEM_BY_ID[myroomPreview.itemId];
+    if (!item || item.cat === "roombg") return null;
+    myroomPreview.x = clampRoomX(x);
+    myroomPreview.y = clampRoomY(y);
+    const img = getMyroomPreviewTargetEl();
+    if (img) {
+      img.style.left = (myroomPreview.x * 100) + "%";
+      img.style.bottom = (myroomPreview.y * 100) + "%";
+      img.dataset.x = String(myroomPreview.x);
+      img.dataset.y = String(myroomPreview.y);
+    }
+    return { x: myroomPreview.x, y: myroomPreview.y };
+  }
+  function nudgeMyroomPreview(dx, dy) {
+    if (!myroomPreview) return null;
+    return setMyroomPreviewPos(Number(myroomPreview.x) + (Number(dx) || 0), Number(myroomPreview.y) + (Number(dy) || 0));
+  }
+  function resetMyroomPreviewPos() {
+    if (!myroomPreview) return null;
+    return setMyroomPreviewPos(myroomPreview.defX, myroomPreview.defY);
+  }
+  // v17.2: 미리보기 가구 드래그(터치 + 마우스 Pointer Events). setPointerCapture 로 스크롤과 부딪히지 않고 잡고 끈다.
+  function attachMyroomPreviewDrag(stage, img) {
+    let drag = null;
+    const begin = (e) => {
+      if (!myroomPreview || !e || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      drag = {
+        pointerId: e.pointerId,
+        px: (e.clientX - r.left) / r.width,
+        py: 1 - (e.clientY - r.top) / r.height,
+        ox: Number(myroomPreview.x), oy: Number(myroomPreview.y),
+        moved: false
+      };
+      try { img.setPointerCapture(e.pointerId); } catch (err) {}
+      img.classList.add("is-dragging");
+      if (e.cancelable) e.preventDefault();
+    };
+    const onMove = (e) => {
+      if (!drag || e.pointerId !== drag.pointerId || !myroomPreview) return;
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = (e.clientX - r.left) / r.width;
+      const py = 1 - (e.clientY - r.top) / r.height;
+      const nx = drag.ox + (px - drag.px);
+      const ny = drag.oy + (py - drag.py);
+      if (!drag.moved && Math.abs(nx - drag.ox) < 0.006 && Math.abs(ny - drag.oy) < 0.006) return;
+      drag.moved = true;
+      setMyroomPreviewPos(nx, ny);
+    };
+    const end = (e) => {
+      if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+      try { img.releasePointerCapture(drag.pointerId); } catch (err) {}
+      drag = null;
+      img.classList.remove("is-dragging");
+    };
+    img.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      begin(e);
+    });
+    img.addEventListener("pointermove", onMove);
+    img.addEventListener("pointerup", end);
+    img.addEventListener("pointercancel", end);
+    img.addEventListener("lostpointercapture", end);
+    // 작은 소품(깡통·랜턴 등)도 손가락으로 쉽게 잡히게 가구 주변 44px 안을 눌러도 같은 드래그가 시작된다
+    stage.addEventListener("pointerdown", (e) => {
+      if (drag || e.target === img) return;
+      const ir = img.getBoundingClientRect();
+      const padX = Math.max(0, (44 - ir.width) / 2);
+      const padY = Math.max(0, (44 - ir.height) / 2);
+      if (e.clientX < ir.left - padX || e.clientX > ir.right + padX || e.clientY < ir.top - padY || e.clientY > ir.bottom + padY) return;
+      e.stopPropagation();
+      begin(e);
+    });
   }
   function renderMyroomPreviewContent() {
     const body = document.getElementById("myroomPreviewBody");
@@ -10678,7 +10815,7 @@
 
     // 1) 320×160 실제 마이룸 미리보기 무대 (내 미니미 + 내 방 배경/가구 그대로, 선택 상품만 교체)
     const stage = document.createElement("div");
-    stage.className = "myroom-stage is-preview" + (isBg ? " is-preview-bg" : "");
+    stage.className = "myroom-stage is-preview" + (isBg ? " is-preview-bg" : " is-preview-furni");
     stage.id = "myroomPreviewStage";
     stage.dataset.previewItem = item.id;
     stage.dataset.previewKind = isBg ? "roombg" : "furniture";
@@ -10688,8 +10825,12 @@
       const sel = stage.querySelector('.myroom-furni[data-decor-id="' + item.id + '"]');
       if (sel) {
         sel.classList.add("is-preview-glow"); sel.dataset.previewHighlight = "1";
-        // 바닥 아이템(러그·신문지)은 깔린 채로 두고, 입체 가구는 미니미에 가리지 않게 맨 앞에 살짝 올려 보여 준다
-        if (!item.floor) stage.appendChild(sel);
+        // v17.2: 미리보기 가구는 실제 방과 같은 레이어 순서(바닥 아이템 = 맨 뒤, 입체 가구 = 미니미 뒤)로 두고,
+        //        손가락/마우스로 드래그하는 동안에만 z-index 를 올려 미니미 위에서도 잘 보이게 한다.
+        sel.style.pointerEvents = "auto";
+        sel.style.touchAction = "none";
+        sel.style.cursor = "grab";
+        attachMyroomPreviewDrag(stage, sel);
       }
     }
     const ribbon = document.createElement("span");
@@ -10697,6 +10838,45 @@
     ribbon.textContent = isBg ? `${item.name} 배경 미리보기` : `${item.name} 배치 미리보기`;
     stage.appendChild(ribbon);
     body.appendChild(stage);
+
+    // 1-2) v17.2: 가구 미리보기 — 무대 아래 미세 이동 화살표(← ↑ ↓ →) + 위치 초기화 + 드래그 안내 한 줄
+    if (!isBg) {
+      const moveRow = document.createElement("div");
+      moveRow.className = "myroom-preview-move";
+      moveRow.id = "myroomPreviewMove";
+      [
+        { key: "left", label: "←", dx: -0.03, dy: 0, title: "왼쪽으로" },
+        { key: "up", label: "↑", dx: 0, dy: 0.04, title: "위로" },
+        { key: "down", label: "↓", dx: 0, dy: -0.04, title: "아래로" },
+        { key: "right", label: "→", dx: 0.03, dy: 0, title: "오른쪽으로" }
+      ].forEach((n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "myroom-preview-move-btn";
+        b.id = "myroomPreviewMove" + n.key.charAt(0).toUpperCase() + n.key.slice(1);
+        b.dataset.move = n.key;
+        b.textContent = n.label;
+        b.title = `${item.name} ${n.title}`;
+        b.setAttribute("aria-label", `${item.name} ${n.title}`);
+        b.addEventListener("click", (e) => { e.stopPropagation(); nudgeMyroomPreview(n.dx, n.dy); });
+        moveRow.appendChild(b);
+      });
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "myroom-preview-move-btn myroom-preview-reset-btn";
+      resetBtn.id = "myroomPreviewResetBtn";
+      resetBtn.textContent = "↺ 위치 초기화";
+      resetBtn.title = `${item.name}를 처음 자리로`;
+      resetBtn.setAttribute("aria-label", `${item.name} 위치 초기화`);
+      resetBtn.addEventListener("click", (e) => { e.stopPropagation(); resetMyroomPreviewPos(); });
+      moveRow.appendChild(resetBtn);
+      body.appendChild(moveRow);
+      const tip = document.createElement("div");
+      tip.className = "myroom-preview-tip";
+      tip.id = "myroomPreviewTip";
+      tip.textContent = "👆 미리보기 가구를 손가락으로 드래그해서 옮겨 볼 수 있어요";
+      body.appendChild(tip);
+    }
 
     // 2) 상품 이름 · 설명
     const nameEl = document.createElement("div");
@@ -13577,7 +13757,13 @@
     openMyroomPreview: openMyroomPreview,
     closeMyroomPreview: closeMyroomPreview,
     getMyroomPreviewState: getMyroomPreviewState,
-    renderMyroomStage: renderMyroomStage
+    renderMyroomStage: renderMyroomStage,
+    // 👀 v17.2 추가 (가구 미리보기 드래그·기본 배치 검증용)
+    AVATAR_ASSET_VERSION: AVATAR_ASSET_VERSION,
+    getMyroomPreviewDefaultPos: getMyroomPreviewDefaultPos,
+    setMyroomPreviewPos: setMyroomPreviewPos,
+    nudgeMyroomPreview: nudgeMyroomPreview,
+    resetMyroomPreviewPos: resetMyroomPreviewPos
   };
 
   preloadAvatarAssets();
