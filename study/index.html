@@ -8634,6 +8634,7 @@
     { id: "mouth", label: "입" },
     { id: "nose", label: "코" },
     { id: "blush", label: "볼터치" },
+    { id: "otherface", label: "🎭 다른 얼굴" },
     { id: "face", label: "표정" },
     { id: "hat", label: "모자·안경" },
     { id: "acc", label: "소품·펫" },
@@ -8673,6 +8674,21 @@
     { id: "face_pout", cat: "face", name: "삐짐 볼빵빵", price: 25 },
     { id: "face_laugh", cat: "face", name: "활짝 웃음", price: 30 },
     { id: "face_sparkle", cat: "face", name: "열공 반짝눈", price: 35 },
+    // 🎭 다른 얼굴 — 아예 다른 얼굴 풀페이스 12종 (2027-01-01 v15)
+    //   cat은 "face"(표정 프리셋과 같은 슬롯·기존 저장 데이터 100% 호환)이지만 otherFace:true 로 표시해
+    //   상점의 "🎭 다른 얼굴" 탭에 모아 보여 주고, 렌더링 때 현재 헤어의 얼굴 영역(facemask_hair_*)으로 클립한다.
+    { id: "face_cucumber", cat: "face", otherFace: true, name: "초록 오이 얼굴", price: 120, addedAt: "2027-01-01" },
+    { id: "face_worker", cat: "face", otherFace: true, name: "졸림 직장인 얼굴", price: 140, addedAt: "2027-01-01" },
+    { id: "face_puppy", cat: "face", otherFace: true, name: "순둥 강아지 얼굴", price: 150, addedAt: "2027-01-01" },
+    { id: "face_ghost", cat: "face", otherFace: true, name: "꼬마 유령 얼굴", price: 150, addedAt: "2027-01-01" },
+    { id: "face_cat", cat: "face", otherFace: true, name: "냐옹 고양이 얼굴", price: 160, addedAt: "2027-01-01" },
+    { id: "face_shoujo", cat: "face", otherFace: true, name: "반짝 순정 얼굴", price: 160, addedAt: "2027-01-01" },
+    { id: "face_chic", cat: "face", otherFace: true, name: "시크 냉미녀 얼굴", price: 180, addedAt: "2027-01-01" },
+    { id: "face_ragdoll", cat: "face", otherFace: true, name: "단추눈 봉제인형 얼굴", price: 190, addedAt: "2027-01-01" },
+    { id: "face_alien", cat: "face", otherFace: true, name: "우주 외계인 얼굴", price: 190, addedAt: "2027-01-01" },
+    { id: "face_mask", cat: "face", otherFace: true, name: "비밀 복면 얼굴", price: 200, addedAt: "2027-01-01" },
+    { id: "face_tiger", cat: "face", otherFace: true, name: "호랑이 얼굴", price: 210, addedAt: "2027-01-01" },
+    { id: "face_robot", cat: "face", otherFace: true, name: "사이버 로봇 얼굴", price: 220, addedAt: "2027-01-01" },
     // 눈 (모듈형 얼굴 파츠 · 2026-12-29 v8)
     { id: "eyes_default", cat: "eyes", name: "기본 눈", price: 0 },
     { id: "eyes_star", cat: "eyes", name: "반짝별눈", price: 25, addedAt: "2026-12-29" },
@@ -8686,14 +8702,12 @@
     { id: "eyes_smile", cat: "eyes", name: "눈웃음 초승달", price: 20, addedAt: "2026-12-29" },
     // 입 (모듈형 얼굴 파츠 · v8)
     { id: "mouth_default", cat: "mouth", name: "기본 미소", price: 0 },
-    { id: "mouth_smile", cat: "mouth", name: "활짝웃음", price: 20, addedAt: "2026-12-29" },
     { id: "mouth_smirk", cat: "mouth", name: "앙다문미소", price: 15, addedAt: "2026-12-29" },
     { id: "mouth_chew", cat: "mouth", name: "오물오물입", price: 15, addedAt: "2026-12-29" },
     { id: "mouth_pout", cat: "mouth", name: "뾰루퉁입", price: 15, addedAt: "2026-12-29" },
     { id: "mouth_cat", cat: "mouth", name: "고양이 ω입", price: 20, addedAt: "2026-12-29" },
     { id: "mouth_o", cat: "mouth", name: "깜짝 O입", price: 15, addedAt: "2026-12-29" },
     { id: "mouth_grin", cat: "mouth", name: "씩웃음", price: 20, addedAt: "2026-12-29" },
-    { id: "mouth_tongue", cat: "mouth", name: "혀메롱입", price: 20, addedAt: "2026-12-29" },
     // 코 (모듈형 얼굴 파츠 · v8)
     { id: "nose_none", cat: "nose", name: "없음", price: 0 },
     { id: "nose_dot", cat: "nose", name: "미니 점코", price: 10, addedAt: "2026-12-29" },
@@ -8835,7 +8849,7 @@
   // 모든 레이어는 160×160 도트 그리드 그대로(1도트 = 1px)의 무손실 WebP(160×160)에 담아 두었다.
   // 브라우저에서는 CSS image-rendering: pixelated 로 도트를 반짝이게(바삭하게) 그린다.
   const AVATAR_ASSET_DIR = "assets/avatar/";
-  const AVATAR_ASSET_VERSION = "v11-ny2027-kr-bg";   // 2026-12-31 v11: 2027 영어왕 배경 한국풍(한옥 기와·소나무·방패연·동해 일출) 교체 캐시 버스팅
+  const AVATAR_ASSET_VERSION = "v15-new-faces";   // 2027-01-01 v15: 기존 눈·코·입·볼터치·face_clean 전면 수정 + mouth_smile·mouth_tongue 삭제 + 다른 얼굴 12종·헤어별 얼굴 마스크 추가 캐시 버스팅
 
   /* ---------- 🎖️ 레벨 시스템 (공부로 모은 포인트 = earned 기준, 구매해도 레벨은 그대로) ---------- */
   const LEVEL_XP_STEP = 100;        // 레벨 1단계당 필요한 XP(공부 적립 포인트)
@@ -8872,6 +8886,14 @@
       fc.src = avatarAssetUrl("face_clean");
       avatarImgCache["face_clean"] = fc;
     }
+    // v15: '다른 얼굴' 풀페이스가 현재 헤어의 얼굴 영역에만 그려지도록 자르는 헤어별 마스크 미리 받기
+    SHOP_ITEMS.forEach((it) => {
+      if (it && it.cat === "hair" && !it.id.endsWith("_none")) {
+        const fm = new Image();
+        fm.decoding = "async";
+        fm.src = avatarAssetUrl("facemask_" + it.id);
+      }
+    });
   }
 
   /* ---------- 🎨 머리색 리컬러 엔진 (v8) — 160×160 오프스크린 캔버스, hairId+colorId 캐시 ---------- */
@@ -9027,7 +9049,7 @@
     el.classList.add("minime-stack");
     const frag = document.createDocumentFragment();
     let tintPending = false;
-    const addUrlLayer = (layerId, src, cat) => {
+    const addUrlLayer = (layerId, src, cat, maskHairId) => {
       const img = document.createElement("img");
       img.className = "minime-layer layer-" + cat;
       img.src = src;
@@ -9035,6 +9057,19 @@
       img.draggable = false;
       img.decoding = "async";
       img.dataset.layer = layerId;
+      if (maskHairId) {
+        // v15: '다른 얼굴' 풀페이스 — 현재 헤어의 실제 얼굴(피부+이목구비+귀) 영역 마스크로 클립해 앞머리·머리카락을 덮지 않는다
+        const mu = avatarAssetUrl("facemask_" + maskHairId);
+        img.style.webkitMaskImage = 'url("' + mu + '")';
+        img.style.maskImage = 'url("' + mu + '")';
+        img.style.webkitMaskSize = "100% 100%";
+        img.style.maskSize = "100% 100%";
+        img.style.webkitMaskRepeat = "no-repeat";
+        img.style.maskRepeat = "no-repeat";
+        img.style.webkitMaskPosition = "center";
+        img.style.maskPosition = "center";
+        img.dataset.faceMask = maskHairId;
+      }
       frag.appendChild(img);
     };
     const addLayer = (cat, id) => {
@@ -9046,6 +9081,14 @@
         if (col !== "hc_brown" && HAIR_COLOR_BY_ID[col] && HAIR_COLOR_BY_ID[col].ramp && src === avatarAssetUrl(layerId)) tintPending = true;
         addUrlLayer(layerId, src, cat);
         return;
+      }
+      if (cat === "face") {
+        const fit = SHOP_ITEM_BY_ID[layerId];
+        if (fit && fit.otherFace) {
+          const hairLayerId = resolveAvatarLayerId("hair", eq.hair) || "hair_messy";
+          addUrlLayer(layerId, avatarAssetUrl(layerId), cat, hairLayerId);
+          return;
+        }
       }
       addUrlLayer(layerId, avatarAssetUrl(layerId), cat);
     };
@@ -10626,7 +10669,9 @@
 
   function buildFaceModeHintEl(category) {
     let text = "";
-    if (category === "face") {
+    if (category === "otherface") {
+      text = "🎭 다른 얼굴은 피부·눈·코·입이 통째로 바뀌는 풀페이스 상품이에요. 하나만 고르면 얼굴 인상이 확 바뀌고(헤어·모자·옷·배경은 그대로), 눈·입·코·볼터치를 바꾸면 믹스매치 얼굴로 전환돼요.";
+    } else if (category === "face") {
       text = "😊 표정 프리셋 모드예요. 눈·입·코·볼터치 중 하나라도 기본과 다르게 바꾸면 믹스매치 얼굴로 전환되고, 표정은 ‘기본 미소’로 돌아가요.";
     } else if (MODULAR_FACE_CATS.indexOf(category) !== -1) {
       text = "🧩 믹스매치 얼굴 모드예요. 눈·입·코·볼터치를 자유롭게 조합할 수 있고, 하나라도 바꾸면 표정 프리셋 대신 이 조합으로 보여요.";
@@ -10948,7 +10993,8 @@
 
     const grid = document.createElement("div");
     grid.className = "shop-grid";
-    const items = SHOP_ITEMS.filter((it) => avatarModalCategory === "all" || it.cat === avatarModalCategory);
+    const items = SHOP_ITEMS.filter((it) => avatarModalCategory === "all" ||
+      (avatarModalCategory === "otherface" ? (it.cat === "face" && !!it.otherFace) : it.cat === avatarModalCategory));
     items.forEach((item) => {
       grid.appendChild(buildShopItemCard(item, member.id, {
         previewCombo: avatarModalPreviewCombo,
@@ -11004,7 +11050,7 @@
       t.textContent = "🛍️ 로그인하고 내 미니미를 꾸며 보세요!";
       const s = document.createElement("div");
       s.className = "shop-login-gate-sub";
-      s.textContent = "인증으로 모은 포인트로 옷·머리·머리색·눈·입·코·볼터치·표정·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
+      s.textContent = "인증으로 모은 포인트로 옷·머리·머리색·눈·입·코·볼터치·표정·다른 얼굴·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
       gate.appendChild(t);
       gate.appendChild(s);
       const row = document.createElement("div");
@@ -11267,6 +11313,7 @@
     const items = SHOP_ITEMS.filter((it) =>
       shopCategory === "all" ? true :
       shopCategory === "new" ? isNewItem(it) :
+      shopCategory === "otherface" ? (it.cat === "face" && !!it.otherFace) :
       it.cat === shopCategory);
     if (countEl) countEl.textContent = `${items.length}개 아이템 · 총 ${SHOP_ITEMS.length}개`;
     const oldHint = document.getElementById("shopFaceModeHint");
