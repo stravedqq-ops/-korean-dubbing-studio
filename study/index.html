@@ -4024,6 +4024,44 @@
   #myroomPreviewModal .modal { max-width: 480px; max-height: 92vh; overflow-y: auto; }
   .room-preview-btn { background: #fff7e6; color: #7a5200; border-color: #e5bf6c; }
   .room-preview-btn:active { transform: scale(0.98); }
+
+  /* 👀 v17.4: 마이룸 꾸미기 모달 — 방 프리뷰를 모달 맨 위에 sticky 고정 (포인트 상점 '코디 미리보기' 바와 같은 방식)
+     + 잠긴(미보유) 배경·가구 카드의 '👀 미리보기' 버튼 + 구매 확인 모달 '👀 미리보기' 버튼 */
+  .myroom-sticky-room {
+    position: sticky; top: -18px; z-index: 25; flex-shrink: 0;   /* 모달 위쪽 패딩(18px)까지 올라가 모달 맨 위에 딱 붙는다 */
+    margin: 0 -16px;                 /* 모달 좌우 패딩 바깥까지 꽉 차서 스크롤 내용이 옆으로 비치지 않게 */
+    padding: 8px 16px 8px;
+    background: rgba(255, 251, 244, 0.98);
+    border-bottom: 1.5px solid #f0d3a8;
+    box-shadow: 0 6px 14px rgba(96, 64, 32, 0.14);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .myroom-sticky-room .myroom-stage { max-width: 420px; margin: 0 auto; }
+  .myroom-sticky-room .myroom-selected-bar { max-width: 420px; width: 100%; margin: 0 auto; }
+  .myroom-stage.is-edit.is-placing { box-shadow: inset 0 0 0 3px rgba(255, 159, 28, 0.55), 0 3px 12px rgba(96, 64, 32, 0.2); }
+  .myroom-placing-ribbon {
+    position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 7;
+    max-width: 92%; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255, 159, 28, 0.96); color: #fff; font-size: 10.5px; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+    box-shadow: 0 2px 6px rgba(96, 64, 32, 0.25);
+  }
+  .myroom-tile-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .myroom-tile-wrap > .myroom-bg-tile, .myroom-tile-wrap > .myroom-tray-item { flex: 1 1 auto; }
+  .myroom-tile-preview-btn {
+    width: 100%; padding: 4px 6px; border-radius: 9px; border: 1.5px solid #e5bf6c;
+    font-size: 11px; font-weight: 800; font-family: inherit; line-height: 1.25;
+    cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  }
+  .myroom-tile-preview-btn:active { transform: scale(0.98); background: #fff1d6; }
+  /* 구매 확인 모달 버튼 3개: [취소] [👀 미리보기] [구매하기] */
+  .buy-confirm-actions.is-three button { padding: 11px 4px; font-size: 13px; white-space: nowrap; }
+  .buy-preview-btn { background: #fff7e6; color: #7a5200; border-color: #e5bf6c !important; }
+  .buy-preview-btn:active { transform: scale(0.98); }
+  @media (max-width: 360px) {
+    .buy-confirm-actions.is-three { flex-wrap: wrap; }
+    .buy-confirm-actions.is-three .buy-preview-btn { order: 3; flex: 1 1 100%; }
+  }
   .myroom-preview-ribbon {
     position: absolute; left: 6px; top: 6px; z-index: 6; padding: 2px 8px; border-radius: 999px;
     background: rgba(255, 159, 28, 0.95); color: #fff; font-size: 9.5px; font-weight: 800;
@@ -4816,8 +4854,9 @@
       <span class="buy-bal-arrow">→</span>
       <span class="after"><em>구매 후</em><b id="myroomBuyAfter">0P</b></span>
     </div>
-    <div class="buy-confirm-actions">
+    <div class="buy-confirm-actions is-three" id="myroomBuyActions">
       <button type="button" class="buy-cancel-btn" id="myroomBuyCancelBtn">취소</button>
+      <button type="button" class="buy-preview-btn" id="myroomBuyPreviewBtn">👀 미리보기</button>
       <button type="button" class="buy-ok-btn" id="myroomBuyOkBtn">구매하기</button>
     </div>
   </div>
@@ -10397,6 +10436,30 @@
     if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
   }
 
+  // 👀 v17.4: 잠긴(미보유) 마이룸 배경·가구 카드에 포인트 상점과 같은 '👀 미리보기' 버튼을 붙여 한 칸으로 묶는다.
+  // 보유 중인 카드는 기존 선택·배치 동작 그대로(버튼 없음). 누르면 읽기 전용 #myroomPreviewModal 이 바로 열린다(Firebase 쓰기 0).
+  function wrapMyroomTileForPreview(tile, item, memberId, owned) {
+    if (owned) return tile;
+    const wrap = document.createElement("div");
+    wrap.className = "myroom-tile-wrap";
+    wrap.dataset.myroomTileFor = item.id;
+    wrap.appendChild(tile);
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "myroom-tile-preview-btn room-preview-btn";
+    prevBtn.id = "myroomEditPreviewBtn_" + item.id;
+    prevBtn.dataset.myroomEditPreview = item.id;
+    prevBtn.textContent = "👀 미리보기";
+    prevBtn.title = `${item.name} 미리보기 — 실제 내 마이룸에서 배치해 봐요`;
+    prevBtn.setAttribute("aria-label", `${item.name} 미리보기`);
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openMyroomPreview(item, memberId);
+    });
+    wrap.appendChild(prevBtn);
+    return wrap;
+  }
+
   function renderMyroomModalContent() {
     const body = document.getElementById("myroomModalBody");
     if (!body || !myroomModalMemberId) return;
@@ -10417,25 +10480,27 @@
 
     body.textContent = "";
 
-    const ptsRow = document.createElement("div");
-    ptsRow.appendChild(buildPointsChips(pts));
-    body.appendChild(ptsRow);
-
-    const hint = document.createElement("div");
-    hint.className = "myroom-hint" + (myroomSelectedDecor ? " is-active" : "");
-    if (myroomSelectedDecor) {
-      const sd = ROOM_ITEM_BY_ID[myroomSelectedDecor];
-      hint.textContent = `✨ 「${sd ? sd.name : "가구"}」 선택됨 — 방 안 원하는 곳을 콕 누르면 그 자리에 놓여요!`;
-    } else {
-      hint.textContent = "가구를 고른 뒤 방 안 원하는 곳을 누르면 배치돼요. 놓은 가구는 끌어서 옮기거나, 눌러서 미세조정·회수할 수 있어요.";
-    }
-    body.appendChild(hint);
+    // 👀 v17.4: 방 프리뷰(내 미니미 + 배경 + 가구)를 모달 맨 위에 sticky 고정 —
+    // 아래로 스크롤해 배경·가구 목록을 보면서도 스크롤을 위로 올리지 않고 그 자리에서 방 안 변화를 바로 볼 수 있다.
+    // (포인트 상점의 '코디 미리보기' 고정 바와 같은 방식 · DOM 순서: 고정 방 → 포인트 → 안내 → 목록)
+    const stickyRoom = document.createElement("div");
+    stickyRoom.className = "myroom-sticky-room";
+    stickyRoom.id = "myroomStickyRoom";
+    body.appendChild(stickyRoom);
 
     // 방 미리보기(편집)
     const stage = document.createElement("div");
     stage.className = "myroom-stage is-edit" + (myroomSelectedDecor ? " is-placing" : "");
     stage.id = "myroomEditStage";
     renderMyroomStage(stage, member.id, myroomDraft, { editable: true });
+    if (myroomSelectedDecor) {
+      // v17.4: 고정된 방에서 바로 놓을 자리를 누르도록 안내 리본
+      const placingRibbon = document.createElement("span");
+      placingRibbon.className = "myroom-placing-ribbon";
+      placingRibbon.id = "myroomPlacingRibbon";
+      placingRibbon.textContent = "👇 방 안 원하는 곳을 누르면 여기에 놓여요";
+      stage.appendChild(placingRibbon);
+    }
     if (myroomSelectedPlaced) {
       const sel = stage.querySelector('.myroom-furni[data-decor-id="' + myroomSelectedPlaced + '"]');
       if (sel) sel.classList.add("is-selected");
@@ -10501,7 +10566,22 @@
         showShopToast(`🛋️ 「${def ? def.name : "가구"}」을(를) 방에 놓았어요!`);
       }
     });
-    body.appendChild(stage);
+    stickyRoom.appendChild(stage);
+
+    // 👀 v17.4: 포인트·안내는 고정 방 아래에 (스크롤하면 자연스럽게 지나가고, 방은 맨 위에 남는다)
+    const ptsRow = document.createElement("div");
+    ptsRow.appendChild(buildPointsChips(pts));
+    body.appendChild(ptsRow);
+
+    const hint = document.createElement("div");
+    hint.className = "myroom-hint" + (myroomSelectedDecor ? " is-active" : "");
+    if (myroomSelectedDecor) {
+      const sd = ROOM_ITEM_BY_ID[myroomSelectedDecor];
+      hint.textContent = `✨ 「${sd ? sd.name : "가구"}」 선택됨 — 방 안 원하는 곳을 콕 누르면 그 자리에 놓여요!`;
+    } else {
+      hint.textContent = "가구를 고른 뒤 방 안 원하는 곳을 누르면 배치돼요. 놓은 가구는 끌어서 옮기거나, 눌러서 미세조정·회수할 수 있어요.";
+    }
+    body.appendChild(hint);
 
     // 선택한 가구: 미세조정(◀▶▲▼) · 회수
     if (myroomSelectedPlaced) {
@@ -10554,7 +10634,7 @@
           showShopToast(`🗑️ 「${selDef.name}」을(를) 회수했어요 (보유 목록에 남아 있어요)`);
         });
         bar.appendChild(rm);
-        body.appendChild(bar);
+        stickyRoom.appendChild(bar);   // v17.4: 미세조정 바도 고정 방과 함께 항상 보이게
       }
     }
 
@@ -10610,7 +10690,7 @@
         await commitMyroomChange(prev);
         showShopToast(`🏠 배경을 「${bg.name}」으로 바꿨어요!`);
       });
-      bgGrid.appendChild(tile);
+      bgGrid.appendChild(wrapMyroomTileForPreview(tile, bg, member.id, owned));
     });
     body.appendChild(bgGrid);
 
@@ -10668,7 +10748,7 @@
         myroomFocusStage = Boolean(myroomSelectedDecor);
         renderMyroomModalContent();
       });
-      furGrid.appendChild(tile);
+      furGrid.appendChild(wrapMyroomTileForPreview(tile, it, member.id, owned));
     });
     body.appendChild(furGrid);
 
@@ -10685,8 +10765,9 @@
 
     if (modalEl) modalEl.scrollTop = keepScroll;
     if (myroomFocusStage) {
+      // 👀 v17.4: 방 프리뷰가 모달 맨 위에 sticky 고정돼 항상 보이므로 스크롤을 옮기지 않는다 —
+      // 목록을 내려 보던 바로 그 자리에서 고정된 방을 누르면 배치된다.
       myroomFocusStage = false;
-      try { stage.scrollIntoView({ block: "center" }); } catch (e) {}
     }
   }
 
@@ -10697,6 +10778,16 @@
     if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
   }
   function cancelMyroomBuy() { closeMyroomBuyConfirm(); }
+  // 👀 v17.4: 구매 확인 모달([가구·소품을 살까요?] / [마이룸 배경을 살까요?])의 '👀 미리보기' 버튼 —
+  // 구매 확인을 닫고 바로 읽기 전용 #myroomPreviewModal 을 연다(Firebase 쓰기 0).
+  // 거기서 [바로 구매 · NP]를 누르면 closeMyroomPreview → openMyroomBuyConfirm 으로 구매 확인에 다시 이어진다.
+  function previewFromMyroomBuyConfirm() {
+    const p = pendingMyroomBuy;
+    if (!p || !p.item) return false;
+    const item = p.item, mid = p.memberId;
+    closeMyroomBuyConfirm();
+    return openMyroomPreview(item, mid);
+  }
   function openMyroomBuyConfirm(item, memberId) {
     if (!item) return false;
     const member = getMembersList().find((m) => m.id === memberId);
@@ -13847,6 +13938,8 @@
   });
   document.getElementById("myroomBuyCancelBtn")?.addEventListener("click", cancelMyroomBuy);
   document.getElementById("myroomBuyOkBtn")?.addEventListener("click", confirmMyroomBuy);
+  // 👀 v17.4: 구매 확인 모달의 '👀 미리보기' → 읽기 전용 미리보기 모달(쓰기 0회)
+  document.getElementById("myroomBuyPreviewBtn")?.addEventListener("click", previewFromMyroomBuyConfirm);
   document.getElementById("myroomBuyModal")?.addEventListener("click", (e) => {
     if (e.target.id === "myroomBuyModal") cancelMyroomBuy();
   });
@@ -14017,7 +14110,9 @@
     getMyroomPreviewDefaultPos: getMyroomPreviewDefaultPos,
     setMyroomPreviewPos: setMyroomPreviewPos,
     nudgeMyroomPreview: nudgeMyroomPreview,
-    resetMyroomPreviewPos: resetMyroomPreviewPos
+    resetMyroomPreviewPos: resetMyroomPreviewPos,
+    // 👀 v17.4 추가 (마이룸 꾸미기 카드·구매 확인 모달 미리보기 검증용)
+    previewFromMyroomBuyConfirm: previewFromMyroomBuyConfirm
   };
 
   preloadAvatarAssets();
