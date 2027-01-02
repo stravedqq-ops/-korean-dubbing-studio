@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 오이네 스터디 v17.9-points-up (2027-01-02): 포인트 상향 — 일반 인증 20P · 주간 목표 달성 보너스 40P · 추가·만회 인증 25P · 영어 퀴즈 정답 1문제 +2P(5문제=10P). 새해 100P 이벤트는 그대로. -->
+<!-- 오이네 스터디 v17.10-no-img-callout (2027-01-02): iOS 이미지 길게 누르기(이미지 공유/저장/복사) 팝업 차단 — 마이룸 꾸미기·미리보기 방 무대의 가구를 래퍼 div(myroom-furni)로 감싸고 안쪽 img는 pointer-events:none + -webkit-touch-callout:none, 썸네일·미니미 이미지에도 callout 차단, contextmenu/dragstart 차단. -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v17.9-points-up">
+<meta name="app-version" content="v17.10-no-img-callout">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -4034,18 +4034,39 @@
     border: 2px solid #e3d3b8; background: #efe4d2; cursor: pointer; user-select: none; -webkit-user-select: none;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(96, 64, 32, 0.12);
     touch-action: manipulation;
+    /* v17.10: iOS Safari/WebView 이미지 길게 누르기 팝업(이미지 공유/저장/복사) 차단 */
+    -webkit-touch-callout: none; -webkit-user-drag: none;
   }
   .myroom-stage.is-edit { border-color: #c9a86b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 3px 12px rgba(96, 64, 32, 0.2); }
   .myroom-stage.is-placing { cursor: crosshair; }
-  .myroom-stage img { image-rendering: pixelated; -webkit-user-drag: none; user-select: none; }
+  /* v17.10: 무대 안의 모든 img는 장식 전용 — 터치는 항상 래퍼(.myroom-furni div)·무대 div가 받는다(iOS가 img를 직접 길게 누르지 않게) */
+  .myroom-stage img { image-rendering: pixelated; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
   .myroom-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; z-index: 0; }
   /* v17.2: 레이어 순서 — 배경(0) → 바닥 아이템(1) → 입체 가구(2) → 미니미(3) → 강조/드래그 중인 미리보기 가구(5) → 리본(6) */
-  .myroom-furni { position: absolute; transform: translateX(-50%); display: block; height: auto; pointer-events: none; z-index: 2; }
+  /* v17.10: .myroom-furni 는 가구 img를 감싸는 래퍼 div — 위치·크기·변형·선택/드래그 클래스는 래퍼가 갖고, 안쪽 img는 pointer-events:none */
+  .myroom-furni { position: absolute; transform: translateX(-50%); display: block; height: auto; pointer-events: none; z-index: 2; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+  .myroom-furni > img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
   .myroom-furni.is-floor-item { z-index: 1; }   /* v17.2: 바닥 아이템(러그·신문지)은 맨 뒤 레이어 */
-  .myroom-stage.is-edit .myroom-furni { cursor: grab; touch-action: none; }
+  .myroom-stage.is-edit .myroom-furni { cursor: grab; touch-action: none; pointer-events: auto; }
   .myroom-furni.is-selected { outline: 2px dashed #ff9f1c; outline-offset: 1px; border-radius: 3px; filter: drop-shadow(0 0 3px rgba(255, 190, 60, 0.9)); }
-  .myroom-minime { position: absolute; left: 50%; bottom: 6.25%; height: 70%; aspect-ratio: 1 / 1; transform: translateX(-50%); pointer-events: none; z-index: 3; }
+  /* v17.10: 미니미 래퍼 — height 70% × aspect-ratio 1/1 정사각형(무대 너비의 35%) · 기본 left 50% bottom 6.25% 는 예전과 똑같은 자리 */
+  .myroom-minime { position: absolute; left: 50%; bottom: 6.25%; height: 70%; width: auto; aspect-ratio: 1 / 1; transform: translateX(-50%); pointer-events: none; z-index: 3; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .myroom-minime > .minime-stack { width: 100%; height: 100%; overflow: visible; }
+  /* v17.10: 꾸미기 모드에서만 미니미 래퍼가 터치·드래그를 받는다(안쪽 .minime-layer img는 pointer-events:none) */
+  .myroom-stage.is-edit .myroom-minime.is-avatar-editable { pointer-events: auto; touch-action: none; cursor: grab; }
+  .myroom-minime.is-avatar-editable.is-selected { outline: 2px dashed #ff9f1c; outline-offset: 2px; border-radius: 10px; filter: drop-shadow(0 0 4px rgba(255, 190, 60, 0.9)); }
+  .myroom-avatar-row { display: flex; justify-content: center; max-width: 420px; width: 100%; margin: 0 auto; }
+  .myroom-avatar-pill {
+    padding: 4px 11px; border-radius: 999px; border: 1.5px solid #c9a86b; background: #fff7e6; color: #7a5200;
+    font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  }
+  .myroom-avatar-pill.is-on { background: #ffedd0; border-color: #d97706; color: #8a4b00; }
+  .myroom-avatar-pill:active { transform: scale(0.97); }
+  .myroom-avatar-reset-btn {
+    margin-left: auto; padding: 5px 10px; border-radius: 8px; border: 1.5px solid #d8c4a0; background: #faf4e8; color: #6b4a00;
+    font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  }
+  .myroom-avatar-reset-btn:active { background: #fff3d6; transform: scale(0.97); }
 
   /* 마이룸 꾸미기 모달 */
   #myroomModal .modal { max-width: 520px; max-height: 92vh; overflow-y: auto; }
@@ -4078,6 +4099,11 @@
   .myroom-bg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
   .myroom-fur-thumb { width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; border: 1px solid #eadfce; background: linear-gradient(160deg, #fff8ee 0%, #fbead8 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .myroom-fur-thumb img { max-width: 86%; max-height: 86%; width: auto; height: auto; image-rendering: pixelated; display: block; }
+  /* v17.10: 마이룸 카드·썸네일·구매 확인 썸네일·상점 마이룸 카드 안의 장식 img — iOS 길게 누르기 팝업/선택/드래그 차단(터치는 감싸는 button/card가 받는다) */
+  .myroom-bg-thumb img, .myroom-fur-thumb img, .myroom-buy-thumb img, .myroom-shop-thumb img, .myroom-bg-tile img, .myroom-tray-item img, .myroom-tile-wrap img {
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+  .minime-layer, .minime-stack img { -webkit-touch-callout: none; -webkit-user-select: none; }
   .myroom-tile-name { font-size: 11px; font-weight: 800; color: var(--ink); line-height: 1.25; word-break: keep-all; }
   .myroom-tile-meta { font-size: 10px; font-weight: 800; color: #8a6100; line-height: 1.25; }
   .myroom-tile-meta.owned { color: #24624a; }
@@ -9002,7 +9028,7 @@
   /* ============================================================
      🧍 도트 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
      ============================================================ */
-  const STUDY_APP_VERSION = "v17.9-points-up";   // 2027-01-02 v17.9: 포인트 상향(인증 20P·주간 보너스 40P·추가/만회 25P·퀴즈 정답 +2P)
+  const STUDY_APP_VERSION = "v17.10-no-img-callout";   // 2027-01-02 v17.10: iOS 이미지 길게 누르기 팝업 차단 + 마이룸 미니미 위치 옮겨 저장(avatarPos)
   const SHOP_PTS_BASE = 20;      // v17.9: 기본 인증 1회 (10P → 20P)
   const SHOP_PTS_EXTRA = 25;     // v17.9: 주간 목표 초과(추가·만회) 인증 1회 (15P → 25P)
   const SHOP_PTS_WEEK_BONUS = 40; // v17.9: 주간 목표 달성 보너스 (20P → 40P)
@@ -10306,6 +10332,7 @@
   let myroomDraft = null;
   let myroomSelectedDecor = null;    // 꾸미기 목록에서 고른(방 클릭 시 배치할) 가구 id
   let myroomSelectedPlaced = null;   // 방 안에서 고른(이동·회수할) 가구 id
+  let myroomSelectedAvatar = false;  // v17.10: 방 안에서 미니미(아바타)를 골라 이동 중인지
   let pendingMyroomBuy = null;       // { item, memberId }
   let myroomFocusStage = false;      // 가구 타일을 고르면 방 미리보기로 바로 스크롤
 
@@ -10383,11 +10410,31 @@
   }
   function clampRoomX(x) { const v = Number(x); return Math.min(0.94, Math.max(0.06, isFinite(v) ? v : 0.5)); }
   function clampRoomY(y) { const v = Number(y); return Math.min(0.55, Math.max(0, isFinite(v) ? v : 0.06)); }
+  // 🧍 v17.10: 미니미(아바타) 자리 — 지금까지의 기본 자리(left 50%, bottom 6.25%)를 그대로 기본값으로 두고,
+  // 저장된 room.avatarPos 가 없으면(기존 방) 정확히 이 기본 자리로 그린다. 좌표는 가구와 같은 규칙(무대 왼쪽 0~1 · 아래부터 0~1).
+  // 미니미는 무대 높이의 70%(정사각형 = 무대 너비의 35%)라서, 화면 밖으로 나가지 않는 안전 범위로 제한한다.
+  const MYROOM_AVATAR_DEFAULT = { x: 0.5, y: 0.0625 };
+  const MYROOM_AVATAR_X_MIN = 0.18, MYROOM_AVATAR_X_MAX = 0.82;
+  const MYROOM_AVATAR_Y_MIN = 0.0, MYROOM_AVATAR_Y_MAX = 0.30;
+  function clampAvatarX(x) { const v = Number(x); return Math.min(MYROOM_AVATAR_X_MAX, Math.max(MYROOM_AVATAR_X_MIN, isFinite(v) ? v : MYROOM_AVATAR_DEFAULT.x)); }
+  function clampAvatarY(y) { const v = Number(y); return Math.min(MYROOM_AVATAR_Y_MAX, Math.max(MYROOM_AVATAR_Y_MIN, isFinite(v) ? v : MYROOM_AVATAR_DEFAULT.y)); }
+  function normalizeAvatarPos(pos) {
+    const p = (pos && typeof pos === "object") ? pos : {};
+    const x = Number(p.x), y = Number(p.y);
+    const nx = isFinite(x) ? clampAvatarX(x) : MYROOM_AVATAR_DEFAULT.x;
+    const ny = isFinite(y) ? clampAvatarY(y) : MYROOM_AVATAR_DEFAULT.y;
+    return { x: Math.round(nx * 10000) / 10000, y: Math.round(ny * 10000) / 10000 };
+  }
+  function isDefaultAvatarPos(pos) {
+    const p = normalizeAvatarPos(pos);
+    return Math.abs(p.x - MYROOM_AVATAR_DEFAULT.x) < 1e-9 && Math.abs(p.y - MYROOM_AVATAR_DEFAULT.y) < 1e-9;
+  }
   function cloneMyroomState(room) {
     const r = room || getMyroomState(null);
     return {
       bg: r.bg,
       items: (r.items || []).map((it) => ({ id: it.id, x: it.x, y: it.y })),
+      avatarPos: normalizeAvatarPos(r.avatarPos),
       owned: (r.owned || []).slice(),
       spent: Number(r.spent) || 0,
       updatedAt: Number(r.updatedAt) || 0
@@ -10419,6 +10466,7 @@
     return {
       bg: bg,
       items: items,
+      avatarPos: normalizeAvatarPos(raw.avatarPos),
       owned: owned,
       spent: Math.max(0, Number(raw.spent) || 0),
       updatedAt: Number(raw.updatedAt) || 0
@@ -10426,6 +10474,9 @@
   }
   async function persistMyroom(memberId, room) {
     const payload = { bg: room.bg, items: room.items, owned: room.owned, spent: room.spent, updatedAt: room.updatedAt };
+    // v17.10: avatarPos 는 선택 필드 — 기본 자리(가운데)일 때는 저장하지 않는다(기존 방과 똑같은 데이터 유지·되돌리면 필드 제거).
+    const ap = normalizeAvatarPos(room.avatarPos);
+    if (!isDefaultAvatarPos(ap)) payload.avatarPos = { x: ap.x, y: ap.y };
     if (!state.myrooms || typeof state.myrooms !== "object") state.myrooms = {};
     state.myrooms[memberId] = payload;
     try {
@@ -10445,6 +10496,12 @@
     const rm = room || getMyroomState(memberId);
     stageEl.textContent = "";
     stageEl.dataset.bg = rm.bg;
+    // v17.10: iOS 길게 누르기 이미지 팝업 차단 — 무대 위 contextmenu/드래그(고스트 이미지) 차단
+    stageEl.oncontextmenu = (e) => { e.preventDefault(); return false; };
+    if (!stageEl.__myroomTouchGuard) {
+      stageEl.__myroomTouchGuard = true;
+      stageEl.addEventListener("dragstart", (e) => { e.preventDefault(); });
+    }
     const bgDef = ROOM_ITEM_BY_ID[rm.bg] || ROOM_ITEM_BY_ID[ROOM_DEFAULT_BG];
     const bgImg = document.createElement("img");
     bgImg.className = "myroom-bg";
@@ -10457,27 +10514,44 @@
     rm.items.slice().sort((a, b) => (isRoomFloorItem(a.id) ? 0 : 1) - (isRoomFloorItem(b.id) ? 0 : 1)).forEach((it) => {
       const def = ROOM_ITEM_BY_ID[it.id];
       if (!def) return;
-      const img = document.createElement("img");
-      img.className = "myroom-furni";
-      img.src = myroomAssetUrl(def.id);
-      img.alt = def.name;
-      img.draggable = false;
-      img.dataset.decorId = def.id;
-      img.dataset.x = String(it.x);
-      img.dataset.y = String(it.y);
-      img.style.left = (it.x * 100) + "%";
-      img.style.bottom = (it.y * 100) + "%";
-      img.style.width = (def.w / ROOM_GRID_W * 100) + "%";
-      img.style.transform = myroomFurniTransform(def, it.x);
-      if (o.editable) img.style.pointerEvents = "auto";
+      // v17.10: 가구는 래퍼 div(.myroom-furni)가 터치·클릭·드래그를 받고, 안쪽 img는 pointer-events:none + draggable=false
+      // (iOS가 img를 직접 길게 눌러 '이미지 공유/저장/복사' 시트를 띄우지 않게)
+      const wrap = document.createElement("div");
+      wrap.className = "myroom-furni";
+      wrap.dataset.decorId = def.id;
+      wrap.dataset.x = String(it.x);
+      wrap.dataset.y = String(it.y);
+      wrap.setAttribute("role", "img");
+      wrap.setAttribute("aria-label", def.name);
+      wrap.style.left = (it.x * 100) + "%";
+      wrap.style.bottom = (it.y * 100) + "%";
+      wrap.style.width = (def.w / ROOM_GRID_W * 100) + "%";
+      wrap.style.transform = myroomFurniTransform(def, it.x);
+      if (o.editable) wrap.style.pointerEvents = "auto";
       // v17.2: 바닥 아이템은 맨 뒤 레이어(z-index 1), 입체 가구는 미니미(z-index 3) 뒤 — 클래스로 둬서 드래그 중 z-index 승격이 먹는다
-      if (isRoomFloorItem(def.id)) img.classList.add("is-floor-item");
-      stageEl.appendChild(img);
+      if (isRoomFloorItem(def.id)) wrap.classList.add("is-floor-item");
+      const img = document.createElement("img");
+      img.className = "myroom-furni-img";
+      img.src = myroomAssetUrl(def.id);
+      img.alt = "";
+      img.draggable = false;
+      img.setAttribute("draggable", "false");
+      img.decoding = "async";
+      wrap.appendChild(img);
+      stageEl.appendChild(wrap);
     });
     const member = getMembersList().find((m) => m.id === memberId);
     const eq = member ? getAvatarState(member.id).equipped : SHOP_FREE_DEFAULT;
+    const avatarPos = normalizeAvatarPos(rm.avatarPos);
     const holder = document.createElement("div");
-    holder.className = "myroom-minime";
+    holder.className = "myroom-minime" + (o.avatarEditable ? " is-avatar-editable" : "");
+    holder.dataset.avatarX = String(avatarPos.x);
+    holder.dataset.avatarY = String(avatarPos.y);
+    holder.style.left = (avatarPos.x * 100) + "%";
+    holder.style.bottom = (avatarPos.y * 100) + "%";
+    holder.style.transform = "translateX(-50%)";
+    holder.setAttribute("role", "img");
+    holder.setAttribute("aria-label", member ? `${member.name} 미니미` : "미니미");
     renderMinime(holder, eq, { transparentBg: true });
     stageEl.appendChild(holder);
   }
@@ -10556,10 +10630,12 @@
         x: Math.round(clampRoomX(it.x) * 1000) / 1000,
         y: Math.round(clampRoomY(it.y) * 1000) / 1000
       })),
+      avatarPos: normalizeAvatarPos(myroomDraft.avatarPos),
       owned: myroomDraft.owned.slice(),
       spent: Number(myroomDraft.spent) || 0,
       updatedAt: Date.now()
     };
+    myroomDraft.avatarPos = next.avatarPos;
     myroomDraft.updatedAt = next.updatedAt;
     if (!state.myrooms || typeof state.myrooms !== "object") state.myrooms = {};
     state.myrooms[memberId] = next;
@@ -10587,6 +10663,7 @@
     myroomDraft = cloneMyroomState(getMyroomState(memberId));
     myroomSelectedDecor = (opts && opts.selectDecor) ? opts.selectDecor : null;
     myroomSelectedPlaced = null;
+    myroomSelectedAvatar = false;
     renderMyroomModalContent();
     const modal = document.getElementById("myroomModal");
     if (modal) { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); }
@@ -10598,6 +10675,7 @@
     myroomDraft = null;
     myroomSelectedDecor = null;
     myroomSelectedPlaced = null;
+    myroomSelectedAvatar = false;
     myroomFocusStage = false;
     const modal = document.getElementById("myroomModal");
     if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
@@ -10625,6 +10703,61 @@
     });
     wrap.appendChild(prevBtn);
     return wrap;
+  }
+
+  // 🧍 v17.10: 마이룸 꾸미기 — 미니미(아바타) 선택·드래그(가구와 같은 Pointer Events · touch-action:none · setPointerCapture)
+  // 래퍼(.myroom-minime.is-avatar-editable)가 터치를 받고 안쪽 아바타 img는 pointer-events:none 이라 iOS 이미지 팝업이 없다.
+  function attachEditAvatarDrag(stage, el, member) {
+    el.addEventListener("click", (e) => { e.stopPropagation(); });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.stopPropagation();
+      const cur = normalizeAvatarPos(myroomDraft && myroomDraft.avatarPos);
+      const startX = e.clientX, startY = e.clientY;
+      const r0 = stage.getBoundingClientRect();
+      if (!r0.width || !r0.height) return;
+      const px0 = (e.clientX - r0.left) / r0.width, py0 = 1 - (e.clientY - r0.top) / r0.height;
+      const offX = cur.x - px0, offY = cur.y - py0;   // 잡은 지점과 미니미 자리의 차이를 유지해 처음에 튀지 않게
+      let moved = false;
+      const prev = state.myrooms[member.id];
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.style.cursor = "grabbing";
+      const onMove = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        if (!moved && Math.sqrt((ev.clientX - startX) * (ev.clientX - startX) + (ev.clientY - startY) * (ev.clientY - startY)) < 4) return;
+        moved = true;
+        const r = stage.getBoundingClientRect();
+        const nx = clampAvatarX((ev.clientX - r.left) / r.width + offX);
+        const ny = clampAvatarY(1 - (ev.clientY - r.top) / r.height + offY);
+        myroomDraft.avatarPos = { x: nx, y: ny };
+        el.style.left = (nx * 100) + "%";
+        el.style.bottom = (ny * 100) + "%";
+        el.dataset.avatarX = String(nx);
+        el.dataset.avatarY = String(ny);
+      };
+      const onUp = (ev) => {
+        if (ev && ev.pointerId !== undefined && ev.pointerId !== e.pointerId) return;
+        el.removeEventListener("pointermove", onMove);
+        el.removeEventListener("pointerup", onUp);
+        el.removeEventListener("pointercancel", onUp);
+        el.style.cursor = "grab";
+        if (moved) {
+          myroomSelectedAvatar = true;
+          myroomSelectedPlaced = null;
+          myroomSelectedDecor = null;
+          commitMyroomChange(prev);
+          showShopToast("🧍 미니미 위치를 옮겼어요!");
+        } else {
+          myroomSelectedAvatar = !myroomSelectedAvatar;
+          myroomSelectedPlaced = null;
+          myroomSelectedDecor = null;
+          renderMyroomModalContent();
+        }
+      };
+      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointercancel", onUp);
+    });
   }
 
   function renderMyroomModalContent() {
@@ -10659,7 +10792,7 @@
     const stage = document.createElement("div");
     stage.className = "myroom-stage is-edit" + (myroomSelectedDecor ? " is-placing" : "");
     stage.id = "myroomEditStage";
-    renderMyroomStage(stage, member.id, myroomDraft, { editable: true });
+    renderMyroomStage(stage, member.id, myroomDraft, { editable: true, avatarEditable: true });
     if (myroomSelectedDecor) {
       // v17.4: 고정된 방에서 바로 놓을 자리를 누르도록 안내 리본
       const placingRibbon = document.createElement("span");
@@ -10672,18 +10805,22 @@
       const sel = stage.querySelector('.myroom-furni[data-decor-id="' + myroomSelectedPlaced + '"]');
       if (sel) sel.classList.add("is-selected");
     }
-    stage.querySelectorAll(".myroom-furni").forEach((img) => {
-      const id = img.dataset.decorId;
-      img.addEventListener("click", (e) => { e.stopPropagation(); });
-      img.addEventListener("pointerdown", (e) => {
+    // v17.10: 미니미(아바타) 선택 표시 — 선택하면 가구처럼 점선 테두리
+    const editAvatarEl = stage.querySelector(".myroom-minime.is-avatar-editable");
+    if (editAvatarEl && myroomSelectedAvatar) editAvatarEl.classList.add("is-selected");
+    // v17.10: 가구는 래퍼 div(.myroom-furni)가 이벤트를 받는다 — 안쪽 img는 pointer-events:none
+    stage.querySelectorAll(".myroom-furni").forEach((el) => {
+      const id = el.dataset.decorId;
+      el.addEventListener("click", (e) => { e.stopPropagation(); });
+      el.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         const it = myroomDraft.items.find((x) => x.id === id);
         if (!it) return;
         const startX = e.clientX, startY = e.clientY;
         let moved = false;
         const prev = state.myrooms[member.id];
-        try { img.setPointerCapture(e.pointerId); } catch (err) {}
-        img.style.cursor = "grabbing";
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        el.style.cursor = "grabbing";
         const onMove = (ev) => {
           const dx = ev.clientX - startX, dy = ev.clientY - startY;
           if (!moved && Math.sqrt(dx * dx + dy * dy) < 4) return;
@@ -10691,34 +10828,38 @@
           const r = stage.getBoundingClientRect();
           it.x = clampRoomX((ev.clientX - r.left) / r.width);
           it.y = clampRoomY(1 - (ev.clientY - r.top) / r.height);
-          img.style.left = (it.x * 100) + "%";
-          img.style.bottom = (it.y * 100) + "%";
-          img.style.transform = myroomFurniTransform(ROOM_ITEM_BY_ID[id], it.x);
+          el.style.left = (it.x * 100) + "%";
+          el.style.bottom = (it.y * 100) + "%";
+          el.style.transform = myroomFurniTransform(ROOM_ITEM_BY_ID[id], it.x);
         };
         const onUp = () => {
-          img.removeEventListener("pointermove", onMove);
-          img.removeEventListener("pointerup", onUp);
-          img.removeEventListener("pointercancel", onUp);
-          img.style.cursor = "grab";
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerup", onUp);
+          el.removeEventListener("pointercancel", onUp);
+          el.style.cursor = "grab";
           if (moved) {
             myroomSelectedPlaced = id;
             myroomSelectedDecor = null;
+            myroomSelectedAvatar = false;
             commitMyroomChange(prev);
             showShopToast("🛋️ 가구 위치를 옮겼어요!");
           } else {
             myroomSelectedPlaced = (myroomSelectedPlaced === id) ? null : id;
             myroomSelectedDecor = null;
+            myroomSelectedAvatar = false;
             renderMyroomModalContent();
           }
         };
-        img.addEventListener("pointermove", onMove);
-        img.addEventListener("pointerup", onUp);
-        img.addEventListener("pointercancel", onUp);
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+        el.addEventListener("pointercancel", onUp);
       });
     });
+    // v17.10: 미니미도 눌러서 선택하고 끌어서 옮긴다(pointer-events:auto는 래퍼 .myroom-minime, 안쪽 img는 none)
+    if (editAvatarEl) attachEditAvatarDrag(stage, editAvatarEl, member);
     stage.addEventListener("click", (e) => {
       if (!myroomSelectedDecor) {
-        if (myroomSelectedPlaced) { myroomSelectedPlaced = null; renderMyroomModalContent(); }
+        if (myroomSelectedPlaced || myroomSelectedAvatar) { myroomSelectedPlaced = null; myroomSelectedAvatar = false; renderMyroomModalContent(); }
         return;
       }
       const r = stage.getBoundingClientRect();
@@ -10729,6 +10870,7 @@
       if (placeDecorInDraft(decorId, x, y)) {
         myroomSelectedPlaced = decorId;
         myroomSelectedDecor = null;
+        myroomSelectedAvatar = false;
         commitMyroomChange(prev);
         const def = ROOM_ITEM_BY_ID[decorId];
         showShopToast(`🛋️ 「${def ? def.name : "가구"}」을(를) 방에 놓았어요!`);
@@ -10742,12 +10884,14 @@
     body.appendChild(ptsRow);
 
     const hint = document.createElement("div");
-    hint.className = "myroom-hint" + (myroomSelectedDecor ? " is-active" : "");
+    hint.className = "myroom-hint" + ((myroomSelectedDecor || myroomSelectedAvatar) ? " is-active" : "");
     if (myroomSelectedDecor) {
       const sd = ROOM_ITEM_BY_ID[myroomSelectedDecor];
       hint.textContent = `✨ 「${sd ? sd.name : "가구"}」 선택됨 — 방 안 원하는 곳을 콕 누르면 그 자리에 놓여요!`;
+    } else if (myroomSelectedAvatar) {
+      hint.textContent = "✨ 미니미 선택됨 — 손가락으로 끌어서 옮기거나 화살표로 미세조정, ↺ 가운데로 되돌릴 수 있어요!";
     } else {
-      hint.textContent = "가구를 고른 뒤 방 안 원하는 곳을 누르면 배치돼요. 놓은 가구는 끌어서 옮기거나, 눌러서 미세조정·회수할 수 있어요.";
+      hint.textContent = "가구를 고른 뒤 방 안 원하는 곳을 누르면 배치돼요. 놓은 가구·미니미는 끌어서 옮기거나, 눌러서 미세조정·회수할 수 있어요.";
     }
     body.appendChild(hint);
 
@@ -10804,6 +10948,74 @@
         bar.appendChild(rm);
         stickyRoom.appendChild(bar);   // v17.4: 미세조정 바도 고정 방과 함께 항상 보이게
       }
+    }
+
+    // 🧍 v17.10: 미니미 위치 — 아무것도 선택 안 했을 때는 고정 방 아래 작은 pill(눌러서 선택),
+    // 미니미를 선택하면 가구와 같은 미세조정 바(◀▶▲▼ · ↺ 가운데로)가 뜬다. (가구 선택 중에는 pill을 숨겨 고정 띠가 커지지 않게)
+    if (myroomSelectedAvatar) {
+      const aBar = document.createElement("div");
+      aBar.className = "myroom-selected-bar";
+      aBar.id = "myroomAvatarBar";
+      const aNm = document.createElement("span");
+      aNm.className = "myroom-selected-name";
+      aNm.textContent = `선택한 미니미: 🧍 ${member.name}`;
+      aBar.appendChild(aNm);
+      [
+        { key: "left", label: "◀", dx: -0.03, dy: 0, title: "왼쪽으로" },
+        { key: "right", label: "▶", dx: 0.03, dy: 0, title: "오른쪽으로" },
+        { key: "up", label: "▲", dx: 0, dy: 0.03, title: "위로" },
+        { key: "down", label: "▼", dx: 0, dy: -0.03, title: "아래로" }
+      ].forEach((n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "myroom-nudge-btn";
+        b.dataset.avatarNudge = n.key;
+        b.id = "myroomAvatarNudge" + n.key.charAt(0).toUpperCase() + n.key.slice(1);
+        b.textContent = n.label;
+        b.title = `미니미 ${n.title}`;
+        b.setAttribute("aria-label", `미니미 ${n.title}`);
+        b.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const prev = state.myrooms[member.id];
+          const cur = normalizeAvatarPos(myroomDraft.avatarPos);
+          myroomDraft.avatarPos = normalizeAvatarPos({ x: cur.x + n.dx, y: cur.y + n.dy });
+          await commitMyroomChange(prev);
+        });
+        aBar.appendChild(b);
+      });
+      const rst = document.createElement("button");
+      rst.type = "button";
+      rst.className = "myroom-avatar-reset-btn";
+      rst.id = "myroomAvatarResetBtn";
+      rst.textContent = "↺ 가운데로";
+      rst.title = "미니미를 기본 자리(가운데)로 되돌려요";
+      rst.setAttribute("aria-label", "미니미를 가운데로 되돌리기");
+      rst.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const prev = state.myrooms[member.id];
+        myroomDraft.avatarPos = { x: MYROOM_AVATAR_DEFAULT.x, y: MYROOM_AVATAR_DEFAULT.y };
+        await commitMyroomChange(prev);
+        showShopToast("↺ 미니미를 가운데로 되돌렸어요!");
+      });
+      aBar.appendChild(rst);
+      stickyRoom.appendChild(aBar);
+    } else if (!myroomSelectedPlaced) {
+      const avatarRow = document.createElement("div");
+      avatarRow.className = "myroom-avatar-row";
+      const avatarPill = document.createElement("button");
+      avatarPill.type = "button";
+      avatarPill.id = "myroomAvatarPill";
+      avatarPill.className = "myroom-avatar-pill";
+      avatarPill.setAttribute("aria-pressed", "false");
+      avatarPill.textContent = "🧍 미니미 위치 옮기기";
+      avatarPill.title = "눌러서 미니미를 고른 뒤 방 안에서 끌어 옮기거나 화살표로 미세조정해요";
+      avatarPill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        myroomSelectedAvatar = true; myroomSelectedPlaced = null; myroomSelectedDecor = null;
+        renderMyroomModalContent();
+      });
+      avatarRow.appendChild(avatarPill);
+      stickyRoom.appendChild(avatarRow);
     }
 
     // 방 배경 고르기
@@ -10913,6 +11125,7 @@
         if (!isRoomItemOwned(myroomDraft, it)) { openMyroomBuyConfirm(it, member.id); return; }
         myroomSelectedDecor = (myroomSelectedDecor === it.id) ? null : it.id;
         myroomSelectedPlaced = null;
+        myroomSelectedAvatar = false;
         myroomFocusStage = Boolean(myroomSelectedDecor);
         renderMyroomModalContent();
       });
@@ -11036,6 +11249,7 @@
     const next = {
       bg: item.cat === "roombg" ? item.id : room.bg,
       items: room.items.map((x) => ({ id: x.id, x: x.x, y: x.y })),
+      avatarPos: normalizeAvatarPos(room.avatarPos),
       owned: room.owned.concat([item.id]),
       spent: room.spent + item.price,
       updatedAt: Date.now()
@@ -11070,7 +11284,7 @@
     if (!item || item.cat !== "roombg" || !isRoomItemOwned(room, item)) return false;
     if (room.bg === bgId) return false;
     const prev = state.myrooms[memberId];
-    const next = { bg: bgId, items: room.items.map((x) => ({ id: x.id, x: x.x, y: x.y })), owned: room.owned, spent: room.spent, updatedAt: Date.now() };
+    const next = { bg: bgId, items: room.items.map((x) => ({ id: x.id, x: x.x, y: x.y })), avatarPos: normalizeAvatarPos(room.avatarPos), owned: room.owned, spent: room.spent, updatedAt: Date.now() };
     state.myrooms[memberId] = next;
     if (myroomModalMemberId === memberId && myroomDraft) myroomDraft.bg = bgId;
     render();
@@ -14299,7 +14513,7 @@
     isRoomItemOwned: isRoomItemOwned,
     getMyroomModalMemberId: () => myroomModalMemberId,
     getMyroomDraft: () => myroomDraft ? cloneMyroomState(myroomDraft) : null,
-    getMyroomSelection: () => ({ decor: myroomSelectedDecor, placed: myroomSelectedPlaced }),
+    getMyroomSelection: () => ({ decor: myroomSelectedDecor, placed: myroomSelectedPlaced, avatar: myroomSelectedAvatar }),
     openMyroomModal: openMyroomModal,
     closeMyroomModal: closeMyroomModal,
     openMyroomBuyConfirm: openMyroomBuyConfirm,
@@ -14332,6 +14546,17 @@
     previewFromMyroomBuyConfirm: previewFromMyroomBuyConfirm,
     // 🛋️ v17.7 추가 (벽걸이 아이소 아이템 좌우 반전 검증용)
     myroomFurniTransform: myroomFurniTransform,
+    // 🧍 v17.10 추가 (미니미 위치 이동·저장·iOS 이미지 팝업 차단 검증용)
+    MYROOM_AVATAR_DEFAULT: MYROOM_AVATAR_DEFAULT,
+    MYROOM_AVATAR_X_MIN: MYROOM_AVATAR_X_MIN,
+    MYROOM_AVATAR_X_MAX: MYROOM_AVATAR_X_MAX,
+    MYROOM_AVATAR_Y_MIN: MYROOM_AVATAR_Y_MIN,
+    MYROOM_AVATAR_Y_MAX: MYROOM_AVATAR_Y_MAX,
+    clampAvatarX: clampAvatarX,
+    clampAvatarY: clampAvatarY,
+    normalizeAvatarPos: normalizeAvatarPos,
+    isDefaultAvatarPos: isDefaultAvatarPos,
+    getMyroomSelectedAvatar: () => myroomSelectedAvatar,
     // 💰 v17.9 추가 (포인트 상향·퀴즈 정답 +2P 검증용)
     STUDY_APP_VERSION: STUDY_APP_VERSION,
     SHOP_PTS_BASE: SHOP_PTS_BASE,
@@ -14342,6 +14567,22 @@
     renderPointRewardGuides: renderPointRewardGuides
   };
 
+  // 📱 v17.10: MyRoom 이미지·무대에서 iOS/안드로이드 길게 누르기 메뉴(이미지 공유/저장/복사·텍스트 선택) 차단 — 한 곳에서 위임 처리
+  function installMyroomTouchGuards() {
+    if (window.__myroomTouchGuardsInstalled) return;
+    window.__myroomTouchGuardsInstalled = true;
+    const MYROOM_GUARD_SEL = ".myroom-stage, .myroom-furni, .myroom-panel, #myroomModal, #myroomPreviewModal, #myroomBuyModal, .room-shop-item";
+    document.addEventListener("contextmenu", (e) => {
+      const t = e.target;
+      if (t && t.closest && t.closest(MYROOM_GUARD_SEL)) e.preventDefault();
+    }, true);
+    document.addEventListener("selectstart", (e) => {
+      const t = e.target;
+      if (t && t.closest && t.closest(MYROOM_GUARD_SEL)) e.preventDefault();
+    }, true);
+  }
+
+  installMyroomTouchGuards();
   preloadAvatarAssets();
   preloadHairMasks();
   preloadMyroomAssets();
