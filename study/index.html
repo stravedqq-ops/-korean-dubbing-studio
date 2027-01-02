@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+<!-- 오이네 스터디 v17.9-points-up (2027-01-02): 포인트 상향 — 일반 인증 20P · 주간 목표 달성 보너스 40P · 추가·만회 인증 25P · 영어 퀴즈 정답 1문제 +2P(5문제=10P). 새해 100P 이벤트는 그대로. -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="app-version" content="v17.9-points-up">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -3806,6 +3808,74 @@
      ============================================================ */
   .shop-pt-chip.event100 { background: #eafbe0; border-color: #8fd070; color: #1f6a3a; }
 
+  /* ============================================================
+     💰 v17.9 (2027-01-02): 포인트 적립 상향 — 적립 안내 카드 · 퀴즈 보상 배너
+     ============================================================ */
+  .shop-pt-chip.quizpts { background: #e8f3ff; border-color: #93c5fd; color: #1d4f91; }
+  .point-guide-card {
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fffdf4 0%, #f3fbf5 100%);
+    border: 1.5px solid #d9e9c9;
+    box-shadow: var(--shadow);
+  }
+  .point-guide-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #2f5a2a;
+    margin-bottom: 7px;
+  }
+  .point-guide-sub { font-size: 11px; font-weight: 800; color: #6b8a5e; }
+  .point-guide-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .point-guide-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 4px 9px;
+    background: #ffffff;
+    border: 1px solid #cfe4d8;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .point-guide-chip.base { background: #eafbe0; border-color: #8fd070; color: #1f6a3a; }
+  .point-guide-chip.bonus { background: #fff4cc; border-color: #ecc24a; color: #8a5300; }
+  .point-guide-chip.extra { background: #fdeede; border-color: #f0b47a; color: #8a4a12; }
+  .point-guide-chip.quiz { background: #e8f3ff; border-color: #93c5fd; color: #1d4f91; }
+  .point-guide-chip.event { background: #eafbe0; border-color: #8fd070; color: #1f6a3a; }
+  .point-guide-note {
+    margin-top: 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  .quiz-reward-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    text-align: center;
+    padding: 8px 12px;
+    border-radius: 13px;
+    background: linear-gradient(120deg, #e8f3ff 0%, #f3fbf5 100%);
+    border: 1.5px solid #a9d2f5;
+    color: #1d4f91;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .quiz-reward-banner b { font-weight: 900; color: #12407a; }
+
   /* 🥒 이벤트 배너 (헤더 아래: 12/31 예고 · 1/1~1/7 진행 중) */
   .oi-ev-banner {
     display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
@@ -4321,6 +4391,8 @@
   <section class="goals-grid" id="goalsGrid"></section>
 
   <div class="foot-tip">목표 횟수(주 1~7회)만큼 인증 칸이 생겨요 · 칸을 눌러 그 주 인증을 체크/취소할 수 있어요</div>
+  <!-- 💰 v17.9: 포인트 적립률 한 줄 요약 (값은 JS가 상수에서 채운다) -->
+  <div class="foot-tip" id="studyFootPoints"></div>
   </div><!-- /studyMainView -->
 
   <!-- Collaborative Unit 1~75 Quiz View -->
@@ -4347,11 +4419,14 @@
       </div>
     </section>
 
+    <!-- 💰 v17.9: 퀴즈 정답 포인트 안내 (값은 JS가 상수에서 채운다) -->
+    <div class="quiz-reward-banner" id="quizRewardBanner" role="note"></div>
+
     <section class="rank-grid" aria-label="퀴즈 랭킹 및 명예의 전당">
       <div class="rank-card">
         <div class="rank-head">
           <span>🏆 퀴즈 정답 랭킹</span>
-          <span class="rank-sub">맞힐 때마다 자동 누적</span>
+          <span class="rank-sub" id="quizRankRewardSub">맞힐 때마다 +2P · 자동 누적</span>
         </div>
         <div class="rank-list" id="quizRankList"></div>
       </div>
@@ -4461,6 +4536,16 @@
   <div id="shopMainView" style="display:none; flex-direction:column; gap:13px;">
     <section class="board-card" aria-label="내 미니미와 포인트">
       <div class="shop-hero" id="shopHero"></div>
+    </section>
+
+    <!-- 💰 v17.9: 포인트 적립 안내 (상향된 적립률 — 값은 JS가 상수에서 채운다) -->
+    <section class="point-guide-card" id="shopPointGuide" aria-label="포인트 적립 안내">
+      <div class="point-guide-head">
+        <span>💰 포인트 적립 안내</span>
+        <span class="point-guide-sub">v17.9 상향 적립률</span>
+      </div>
+      <div class="point-guide-chips" id="shopPointGuideChips"></div>
+      <div class="point-guide-note">레벨 XP는 인증으로 모은 포인트(일반·추가·주간 보너스) 기준 · 퀴즈 정답 포인트와 새해 이벤트 보너스는 잔액에만 반영돼요</div>
     </section>
 
     <div class="shop-subtabs" id="shopSubtabs" role="tablist" aria-label="상점 메뉴">
@@ -6161,9 +6246,9 @@
       .filter((x) => x.correct > 0)
       .sort((a, b) => b.correct - a.correct || b.bestStreak - a.bestStreak);
 
-    // 📋 v16.3: 접었을 때 한 줄 요약 (영어 문장 퀴즈 랭킹)
+    // 📋 v16.3: 접었을 때 한 줄 요약 (영어 문장 퀴즈 랭킹) — v17.9: 정답 1문제당 +2P 병기
     setFoldCardSummary("quizRank", ranked.length
-      ? `누적 정답 수 · ${ranked.length}명 참여 · 1등 ${ranked[0].member.name} ${ranked[0].correct}문제`
+      ? `누적 정답 수 · ${ranked.length}명 참여 · 1등 ${ranked[0].member.name} ${ranked[0].correct}문제 (+${ranked[0].correct * SHOP_PTS_QUIZ_CORRECT}P)`
       : "누적 정답 수 · 아직 정답 기록 없음");
 
     [document.getElementById("quizRankListStudy"), document.getElementById("quizRankList")].forEach((el) => {
@@ -6180,7 +6265,7 @@
         const pill = document.createElement("span");
         pill.className = "rank-pill" + (idx === 0 ? " top1" : "");
         const medal = MEDALS[idx] || `${idx + 1}위`;
-        pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.correct}문제</span>`;
+        pill.innerHTML = `${medal} ${escapeHtml(item.member.emoji || "🥒")} ${escapeHtml(item.member.name)} <span class="rank-time">${item.correct}문제 · +${item.correct * SHOP_PTS_QUIZ_CORRECT}P</span>`;
         el.appendChild(pill);
       });
     });
@@ -6256,6 +6341,8 @@
     if (oiEventPrevBtn) oiEventPrevBtn.style.display = masterOn ? "inline-flex" : "none";
     if (typeof renderNewYearGiftBanner === "function") renderNewYearGiftBanner();
     if (typeof renderOiEventBanner === "function") renderOiEventBanner();
+    // 💰 v17.9: 포인트 적립 안내(상점 가이드 카드 · 퀴즈 배너 · 인증표 하단 한 줄) — 숫자는 상수에서 채운다
+    if (typeof renderPointRewardGuides === "function") renderPointRewardGuides();
 
     const navTabsEl = document.getElementById("mainNavTabs");
     const navAdminBtn = document.getElementById("navAdminMembersBtn");
@@ -8590,7 +8677,7 @@
       const activeMember = getLoggedInMember();
       const totalAcc = activeMember ? Number(state.quizScores[activeMember.id]?.correct || 0) : qRoundCorrect;
       document.getElementById("qSumSub").textContent = activeMember
-        ? `Unit ${quizUnitStart}~${quizUnitEnd} · ${qRoundCorrect}문제 맞혔어요 (누적 ${totalAcc}문제)`
+        ? `Unit ${quizUnitStart}~${quizUnitEnd} · ${qRoundCorrect}문제 맞혔어요 (+${qRoundCorrect * SHOP_PTS_QUIZ_CORRECT}P) · 누적 ${totalAcc}문제 (+${totalAcc * SHOP_PTS_QUIZ_CORRECT}P)`
         : `Unit ${quizUnitStart}~${quizUnitEnd} · ${qQueue.length}문제 중 ${qRoundCorrect}문제 정답`;
       const rBtn = document.getElementById("qRetryWrongBtn");
       if (qWrongInRound.length) {
@@ -8637,7 +8724,7 @@
           updatedAt: Date.now()
         };
         state.quizScores[activeMember.id] = updated;
-        totalCorrectTxt = ` (누적 ${updated.correct}문제!)`;
+        totalCorrectTxt = ` (+${SHOP_PTS_QUIZ_CORRECT}P · 누적 ${updated.correct}문제!)`;
         renderQuizRankings(getMembersList());
         fb.className = "q-feedback show ok";
         fb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>🎉 정답이에요!${escapeHtml(totalCorrectTxt)}</strong><br/>${escapeHtml(item.en)}</div><button type="button" class="btn-ghost" style="padding:5px 9px;font-size:12px;flex-shrink:0;" id="fbSpeakBtn">🔊 듣기</button></div>`;
@@ -8678,7 +8765,7 @@
     const activeMember = getLoggedInMember();
     const totalAcc = activeMember ? Number(state.quizScores[activeMember.id]?.correct || 0) : qRoundCorrect;
     document.getElementById("qSumSub").textContent = activeMember
-      ? `이번에 ${qRoundCorrect}문제 맞혔어요 · ${activeMember.name}님 누적 정답 ${totalAcc}문제`
+      ? `이번에 ${qRoundCorrect}문제 맞혔어요 (+${qRoundCorrect * SHOP_PTS_QUIZ_CORRECT}P) · ${activeMember.name}님 누적 정답 ${totalAcc}문제 (+${totalAcc * SHOP_PTS_QUIZ_CORRECT}P)`
       : `이번에 ${qRoundCorrect}문제 맞혔어요`;
     const rBtn = document.getElementById("qRetryWrongBtn");
     if (qWrongInRound.length) {
@@ -8915,9 +9002,11 @@
   /* ============================================================
      🧍 도트 미니미 · 🛍️ 포인트 상점 · 💡 희망물품 리퀘스트
      ============================================================ */
-  const SHOP_PTS_BASE = 10;      // 기본 인증 1회
-  const SHOP_PTS_EXTRA = 15;     // 주간 목표 초과(추가·만회) 인증 1회
-  const SHOP_PTS_WEEK_BONUS = 20; // 주간 목표 달성 보너스
+  const STUDY_APP_VERSION = "v17.9-points-up";   // 2027-01-02 v17.9: 포인트 상향(인증 20P·주간 보너스 40P·추가/만회 25P·퀴즈 정답 +2P)
+  const SHOP_PTS_BASE = 20;      // v17.9: 기본 인증 1회 (10P → 20P)
+  const SHOP_PTS_EXTRA = 25;     // v17.9: 주간 목표 초과(추가·만회) 인증 1회 (15P → 25P)
+  const SHOP_PTS_WEEK_BONUS = 40; // v17.9: 주간 목표 달성 보너스 (20P → 40P)
+  const SHOP_PTS_QUIZ_CORRECT = 2; // v17.9: 영어 문장 퀴즈 정답 1문제당 +2P (5문제 = +10P)
 
   const SHOP_CATS = [
     { id: "all", label: "전체" },
@@ -9817,7 +9906,13 @@
     //   레벨 XP(earned)에는 넣지 않고 총 적립(totalEarned)·잔액(balance)에만 더한다(레벨업 축하 포인트와 같은 보너스 취급).
     const eventBonus = getOiEventBonusForMember(member && member.id);
     const eventPts = eventBonus.pts;
-    const totalEarned = earned + levelBonus + eventPts;
+    // 🧩 v17.9: 영어 문장 퀴즈 정답 1문제당 +2P — Firebase /quiz_scores/{memberId}.correct(누적 정답 수)에서 그때그때 계산한다.
+    //   state.checks 와 같은 방식이라 몇 번을 다시 계산해도 멱등이고, 기존 누적 정답에도 소급 적용된다.
+    //   새해 이벤트(eventPts)와 같은 보너스 취급 — 레벨 XP(earned)에는 넣지 않고 총 적립(totalEarned)·잔액(balance)에만 더한다.
+    //   (퀴즈는 같은 문제를 다시 풀어도 정답 수가 늘어나므로 레벨 XP에 넣으면 레벨 파밍이 가능해진다)
+    const quizCorrect = Math.max(0, Math.floor(Number((state.quizScores && state.quizScores[member && member.id] && state.quizScores[member && member.id].correct) || 0)));
+    const quizPts = quizCorrect * SHOP_PTS_QUIZ_CORRECT;
+    const totalEarned = earned + levelBonus + eventPts + quizPts;
     const balance = Math.max(0, totalEarned - spent);
     return {
       earned: earned,
@@ -9825,6 +9920,8 @@
       eventPts: eventPts,
       eventDays: eventBonus.days,
       eventDates: eventBonus.dates,
+      quizPts: quizPts,
+      quizCorrect: quizCorrect,
       totalEarned: totalEarned,
       level: lv.level,
       levelXp: lv.xp,
@@ -11456,7 +11553,52 @@
       ev.title = `2027 새해 공부 독려 이벤트 · 1/1~1/7 인증한 날 ${pts.eventDays}일 × 100P (잔액에 반영, 레벨 XP에는 들어가지 않아요)`;
       wrap.appendChild(ev);
     }
+    // 🧩 v17.9: 영어 퀴즈 정답 포인트 칩 (정답 1문제당 +2P · 잔액에만 반영)
+    if (pts.quizPts > 0) {
+      const qz = mk(`🧩 퀴즈 정답 +${pts.quizPts}P`, "quizpts");
+      qz.title = `영어 문장 퀴즈 정답 1문제당 +${SHOP_PTS_QUIZ_CORRECT}P · 정답 ${pts.quizCorrect}문제 = +${pts.quizPts}P (잔액에 반영, 레벨 XP에는 들어가지 않아요)`;
+      wrap.appendChild(qz);
+    }
     return wrap;
+  }
+
+  // 💰 v17.9: 포인트 적립 내역 한 줄 (인증 내역 + 퀴즈 정답 포인트)
+  function formatPointsBreakdown(pts) {
+    const base = `인증 ${pts.totalChecks}회 · 목표 달성 ${pts.goalWeeks}주 (기본 ${pts.basePts}P + 초과 ${pts.extraPts}P + 주간 보너스 ${pts.bonusPts}P)`;
+    return pts.quizPts > 0 ? `${base} · 퀴즈 정답 ${pts.quizCorrect}개 +${pts.quizPts}P` : base;
+  }
+
+  // 💰 v17.9: 포인트 적립률 안내 — 숫자는 전부 상수(SHOP_PTS_*)에서 읽어 화면과 계산이 항상 같도록 한다.
+  function renderPointRewardGuides() {
+    const chips = document.getElementById("shopPointGuideChips");
+    if (chips) {
+      chips.textContent = "";
+      const add = (txt, cls, title) => {
+        const s = document.createElement("span");
+        s.className = "point-guide-chip " + cls;
+        s.textContent = txt;
+        if (title) s.title = title;
+        chips.appendChild(s);
+      };
+      add(`📋 일반 인증 1회 +${SHOP_PTS_BASE}P`, "base", "인증표에서 그 주 목표 칸 안의 인증 1회당 적립 (레벨 XP에도 반영)");
+      add(`🏆 주간 목표 달성 보너스 +${SHOP_PTS_WEEK_BONUS}P`, "bonus", "한 주(월~일)에 주간 목표를 채우면 그 주에 한 번 더 적립 (레벨 XP에도 반영)");
+      add(`✅ 추가·만회 인증 1회 +${SHOP_PTS_EXTRA}P`, "extra", "주간 목표를 넘긴 추가 인증·벌점 만회 인증 1회당 적립 (레벨 XP에도 반영)");
+      add(`🧩 영어 퀴즈 정답 1문제 +${SHOP_PTS_QUIZ_CORRECT}P (5문제 = +${SHOP_PTS_QUIZ_CORRECT * 5}P)`, "quiz", "영어 문장 퀴즈 탭에서 정답 1문제당 적립 (잔액에만 반영, 레벨 XP 제외)");
+      const phase = typeof getOiEventPhaseKST === "function" ? getOiEventPhaseKST() : "none";
+      if (phase !== "none") {
+        add(`🥒 새해 이벤트 1/1~1/7 하루 인증 +${OI_EVENT_100P_BONUS}P`, "event", "2027 새해 공부 독려 이벤트 · 인증한 날 하루 1번 (잔액에만 반영, 레벨 XP 제외)");
+      }
+    }
+    const banner = document.getElementById("quizRewardBanner");
+    if (banner) {
+      banner.innerHTML = `🧩 정답 1문제당 <b>+${SHOP_PTS_QUIZ_CORRECT}P</b> · 5문제 맞히면 <b>+${SHOP_PTS_QUIZ_CORRECT * 5}P</b> — 퀴즈 정답 포인트는 포인트 상점 잔액에 쌓여요!`;
+    }
+    const rankSub = document.getElementById("quizRankRewardSub");
+    if (rankSub) rankSub.textContent = `맞힐 때마다 +${SHOP_PTS_QUIZ_CORRECT}P · 자동 누적`;
+    const foot = document.getElementById("studyFootPoints");
+    if (foot) {
+      foot.textContent = `💰 포인트 적립: 일반 인증 1회 ${SHOP_PTS_BASE}P · 주간 목표 달성 +${SHOP_PTS_WEEK_BONUS}P · 추가·만회 인증 ${SHOP_PTS_EXTRA}P · 영어 퀴즈 정답 1문제 +${SHOP_PTS_QUIZ_CORRECT}P (5문제 = +${SHOP_PTS_QUIZ_CORRECT * 5}P)`;
+    }
   }
 
   /* ---------- 🎖️ 레벨 배지 · XP 바 ---------- */
@@ -12860,7 +13002,8 @@
     info.appendChild(buildPointsChips(pts));
     const breakdown = document.createElement("div");
     breakdown.style.cssText = "font-size:10.5px; color:var(--ink-muted); font-weight:600; line-height:1.35;";
-    breakdown.textContent = `인증 ${pts.totalChecks}회 · 목표 달성 ${pts.goalWeeks}주 (기본 ${pts.basePts}P + 초과 ${pts.extraPts}P + 주간 보너스 ${pts.bonusPts}P)`;
+    breakdown.id = "avatarPointsBreakdown";
+    breakdown.textContent = formatPointsBreakdown(pts);
     info.appendChild(breakdown);
     prevRow.appendChild(cw);
     prevRow.appendChild(info);
@@ -12970,7 +13113,7 @@
       t.textContent = "🛍️ 로그인하고 내 미니미를 꾸며 보세요!";
       const s = document.createElement("div");
       s.className = "shop-login-gate-sub";
-      s.textContent = "인증으로 모은 포인트로 옷·머리·머리색·눈·컬러렌즈·입·코·볼터치·표정·다른 얼굴·모자·소품·배경을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
+      s.textContent = "인증과 영어 퀴즈로 모은 포인트로 옷·머리·머리색·눈·컬러렌즈·입·코·볼터치·표정·다른 얼굴·모자·소품·배경·마이룸을 살 수 있어요. 스터디원 4자리 비번으로 로그인해 주세요.";
       gate.appendChild(t);
       gate.appendChild(s);
       const row = document.createElement("div");
@@ -13107,7 +13250,8 @@
     info.appendChild(buildPointsChips(pts));
     const sub = document.createElement("div");
     sub.style.cssText = "font-size:10.5px; color:var(--ink-muted); font-weight:600; line-height:1.35;";
-    sub.textContent = `인증 ${pts.totalChecks}회 · 목표 달성 ${pts.goalWeeks}주 (기본 ${pts.basePts}P + 초과 ${pts.extraPts}P + 주간 보너스 ${pts.bonusPts}P)`;
+    sub.id = "shopHeroPointsBreakdown";
+    sub.textContent = formatPointsBreakdown(pts);
     info.appendChild(sub);
     prevRow.appendChild(cw);
     prevRow.appendChild(info);
@@ -13588,6 +13732,7 @@
   }
 
   function renderShop() {
+    renderPointRewardGuides();
     renderShopHero();
     renderShopFitBar();
     renderShopSubtabsState();
@@ -14186,7 +14331,15 @@
     // 👀 v17.4 추가 (마이룸 꾸미기 카드·구매 확인 모달 미리보기 검증용)
     previewFromMyroomBuyConfirm: previewFromMyroomBuyConfirm,
     // 🛋️ v17.7 추가 (벽걸이 아이소 아이템 좌우 반전 검증용)
-    myroomFurniTransform: myroomFurniTransform
+    myroomFurniTransform: myroomFurniTransform,
+    // 💰 v17.9 추가 (포인트 상향·퀴즈 정답 +2P 검증용)
+    STUDY_APP_VERSION: STUDY_APP_VERSION,
+    SHOP_PTS_BASE: SHOP_PTS_BASE,
+    SHOP_PTS_EXTRA: SHOP_PTS_EXTRA,
+    SHOP_PTS_WEEK_BONUS: SHOP_PTS_WEEK_BONUS,
+    SHOP_PTS_QUIZ_CORRECT: SHOP_PTS_QUIZ_CORRECT,
+    formatPointsBreakdown: formatPointsBreakdown,
+    renderPointRewardGuides: renderPointRewardGuides
   };
 
   preloadAvatarAssets();
